@@ -1,0 +1,27 @@
+version = "2.0"
+expert_time_estimate_hours = 2.0
+name = "enterprise-sql-query-debugging"
+artifacts = ["/app/fixed_query.sql", "/app/expected_results.csv"]
+[metadata]
+author_name = "anonymous"
+author_email = "anonymous"
+category = "Software"
+subcategory = "Databases"
+difficulty = "advanced"
+languages = ["sql", "bash", "python"]
+tags = ["sql-debugging", "window-functions", "joins", "query-optimization", "sqlite"]
+difficulty_explanation = "Requires identifying broken join conditions, window function partition logic, missing filters, and optimizing SQL queries for SQLite."
+solution_explanation = "Rewrite the query using SUM aggregation grouped by product and month, filter completed orders in 2024, and apply DENSE_RANK over category and month ordering by revenue descending."
+verification_explanation = "Executes the fixed query against SQLite analytics database and checks that the output columns and rows match expected reference results exactly."
+relevant_experience = "SQL query optimization, window functions, and database debugging."
+[verifier]
+timeout_sec = 1800
+environment_mode = "separate"
+[agent]
+timeout_sec = 1800
+[environment]
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+network_mode = "public"

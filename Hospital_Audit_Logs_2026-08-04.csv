@@ -1,0 +1,6 @@
+Log ID,Timestamp,Type,Category,User,Role,Details,Severity
+LOG-5001,"2026-08-04 14:15:22","Report Upload","Radiology","Elena Rostova","Lab Tech","Uploaded 'Chest Radiograph X-Ray Report' for Patient Eleanor Vance (PAT-2024-089)",info
+LOG-5002,"2026-08-04 13:40:10","Vitals Recorded","Clinical","Marcus Vance, RN","Nurse","Vitals logged for James Harrison: BP 138/88 mmHg, HR 84 bpm, SpO2 98%, Temp 98.6°F",info
+LOG-5003,"2026-08-04 12:30:00","Report Upload","Lab Results","Marcus Vance, RN","Nurse","Uploaded 'Comprehensive Metabolic Panel' for Patient James Harrison (PAT-2024-112). Flagged for Urgent Review.",warning
+LOG-5004,"2026-08-04 08:00:00","Shift Change","Staff Management","System Administrator","Admin","Morning Shift initiated. 4 staff members marked On Duty.",info
+LOG-5005,"2026-08-03 17:10:45","Staff Added","Staff Management","David Kim","Admin Staff","Added new staff member: Elena Rostova (Lab Technician - Radiology)",info

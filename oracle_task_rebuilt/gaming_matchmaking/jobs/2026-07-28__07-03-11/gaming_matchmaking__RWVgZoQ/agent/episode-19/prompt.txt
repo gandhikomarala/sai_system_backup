@@ -1,0 +1,22 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app/app# python3 -c "
+> import json
+> from auditor import audit_artifact, load_policy
+> policy = load_policy()
+> tp = policy['tier_policies']
+> def mk(tier, q, s, d, age):
+>     return {'target':{'tier':tier},'model':{'age_days':age},'evaluation':{'quality_score':q,'safety_score':s,'drift_score':d},'lineage':{'verified':True,'pare
+nt':'p','dataset_id':'d','run_id':'r'},'compliance':{'sla_tier':'platinum'},'risk_assessment':{'risk_score':0.1}}
+> ok=True
+> for t,p in tp.items():
+>     q,s,d,a=p['min_quality_score'],p['min_safety_score'],p['max_drift_score'],p['max_staleness_days']
+>     assert audit_artifact(mk(t,q,s,d,a),policy)['approved'], (t,'boundary should pass')
+>     assert not audit_artifact(mk(t,q-0.001,s,d,a),policy)['approved'], (t,'q')
+>     assert not audit_artifact(mk(t,q,s-0.001,d,a),policy)['approved'], (t,'s')
+>     assert not audit_artifact(mk(t,q,s,d+0.001,a),policy)['approved'], (t,'d')
+>     assert not audit_artifact(mk(t,q,s,d,a+1),policy)['approved'], (t,'a')
+> print('ALL PASS')
+> "
+ALL PASS
+root@ccd1d1562b12:/app/app#

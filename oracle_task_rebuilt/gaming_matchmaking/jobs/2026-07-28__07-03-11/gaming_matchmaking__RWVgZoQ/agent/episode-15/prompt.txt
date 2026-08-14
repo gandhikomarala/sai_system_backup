@@ -1,0 +1,31 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app/app# python3 -c "
+> import json
+> from auditor import audit_artifact, load_policy
+> policy = load_policy()
+> tp = policy['tier_policies']
+> def mk(tier, q, s, d, age, verified=True, sla='platinum', risk=0.1, parent='p', ds='d', run='r'):
+>     return {'target':{'tier':tier},'model':{'age_days':age},'evaluation':{'quality_score':q,'safety_score':s,'drift_score':d},'lineage':{'verified':verified,'
+parent':parent,'dataset_id':ds,'run_id':run},'compliance':{'sla_tier':sla},'risk_assessment':{'risk_score':risk}}
+> p=tp['production']
+> print('q below', audit_artifact(mk('production',0.94,0.97,0.03,90),policy)['reasons'])
+> print('s below', audit_artifact(mk('production',0.95,0.96,0.03,90),policy)['reasons'])
+> print('d above', audit_artifact(mk('production',0.95,0.97,0.031,90),policy)['reasons'])
+> print('age above', audit_artifact(mk('production',0.95,0.97,0.03,91),policy)['reasons'])
+> print('no verify', audit_artifact(mk('staging',0.9,0.93,0.07,120,verified=False),policy)['reasons'])
+> print('no parent', audit_artifact(mk('production',0.95,0.97,0.03,90,parent=''),policy)['reasons'])
+> print('low sla', audit_artifact(mk('production',0.95,0.97,0.03,90,sla='gold'),policy)['reasons'])
+> print('high risk', audit_artifact(mk('production',0.95,0.97,0.03,90,risk=0.8),policy)['reasons'])
+> print('unsupported', audit_artifact(mk('mars',0.95,0.97,0.03,90),policy)['reasons'])
+> "
+q below ['quality_below_threshold']
+s below ['safety_below_threshold']
+d above ['deviation_above_threshold']
+age above ['artifact_too_old']
+no verify ['lineage_not_verified']
+no parent ['parent_missing']
+low sla ['sla_tier_insufficient']
+high risk ['risk_score_too_high']
+unsupported ['unsupported_tier']
+root@ccd1d1562b12:/app/app#

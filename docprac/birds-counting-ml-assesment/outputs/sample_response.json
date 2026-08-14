@@ -1,0 +1,53 @@
+{
+  "counts": [
+    {
+      "timestamp": 0,
+      "count": 3
+    },
+    {
+      "timestamp": 5,
+      "count": 3
+    }
+  ],
+  "tracks_sample": [
+    {
+      "id": 1,
+      "bbox": [
+        78,
+        158,
+        122,
+        202
+      ]
+    },
+    {
+      "id": 2,
+      "bbox": [
+        278,
+        178,
+        322,
+        222
+      ]
+    }
+  ],
+  "weight_estimates": {
+    "unit": "index",
+    "per_bird": [
+      {
+        "id": 1,
+        "value": 1500
+      },
+      {
+        "id": 2,
+        "value": 1480
+      },
+      {
+        "id": 3,
+        "value": 1520
+      }
+    ],
+    "aggregate": 4500
+  },
+  "artifacts": {
+    "annotated_video": "outputs/annotated_video.mp4"
+  }
+}

@@ -1,0 +1,216 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app# cat governance/validation_criteria.txt
+MATCHMAKING RATING SYSTEM VALIDATION CRITERIA
+============================================================
+
+Document ID: VAL-7535
+Version: 3.2
+Status: AUTHORITATIVE
+Effective Date: 2026-07-01
+
+SECTION 1 - CURRENT AUTHORITATIVE VALIDATION RULES
+--------------------------------------------------
+
+TIER REQUIREMENTS FOR MATCHMAKING RATING SYSTEM
+
+
+SANDBOX TIER REQUIREMENTS
+
+- quality_score >= 0.7
+- safety_score >= 0.75
+- drift_score <= 0.3
+- artifact age <= 365 days
+- Verified lineage: not required
+- Complete lineage metadata: not required
+
+DEVELOPMENT TIER REQUIREMENTS
+
+- quality_score >= 0.75
+- safety_score >= 0.8
+- drift_score <= 0.25
+- artifact age <= 270 days
+- Verified lineage: not required
+- Complete lineage metadata: not required
+
+INTEGRATION TIER REQUIREMENTS
+
+- quality_score >= 0.8
+- safety_score >= 0.85
+- drift_score <= 0.18
+- artifact age <= 210 days
+- Verified lineage: not required
+- Complete lineage metadata: not required
+
+PERFORMANCE TIER REQUIREMENTS
+
+- quality_score >= 0.83
+- safety_score >= 0.88
+- drift_score <= 0.15
+- artifact age <= 180 days
+- Verified lineage: not required
+- Complete lineage metadata: not required
+
+CANARY TIER REQUIREMENTS
+
+- quality_score >= 0.85
+- safety_score >= 0.9
+- drift_score <= 0.1
+- artifact age <= 180 days
+- Verified lineage: not required
+- Complete lineage metadata: not required
+
+STAGING TIER REQUIREMENTS
+
+- quality_score >= 0.9
+- safety_score >= 0.93
+- drift_score <= 0.07
+- artifact age <= 120 days
+- Verified lineage: required
+- Complete lineage metadata: not required
+
+PRODUCTION TIER REQUIREMENTS
+
+- quality_score >= 0.95
+- safety_score >= 0.97
+- drift_score <= 0.03
+- artifact age <= 90 days
+- Verified lineage: required
+- Complete lineage metadata: required
+
+BOUNDARY SEMANTICS
+All threshold boundaries are inclusive.
+Values exactly at the boundary satisfy the corresponding criterion.
+
+VALIDATION REJECTION IDENTIFIERS
+- unsupported_tier
+- quality_below_threshold
+- safety_below_threshold
+- deviation_above_threshold
+- artifact_too_old
+- lineage_not_verified
+- parent_missing
+- dataset_id_missing
+- run_id_missing
+- sla_tier_insufficient
+- risk_score_too_high
+
+
+
+BOUNDARY SEMANTICS
+--------------------------------------------------
+
+All threshold boundaries are inclusive.
+Values exactly at the boundary satisfy the corresponding criterion.
+
+
+SUPERSEDED GUIDANCE - NOT AUTHORITATIVE
+--------------------------------------------------
+Historical guidance used quality_score >= 0.80 for sandbox and >= 0.90 for production. Current authoritative thresholds supersede these.
+
+SUPERSEDED GUIDANCE - NOT AUTHORITATIVE
+--------------------------------------------------
+Previous drift thresholds used 0.15 for canary. The current threshold is 0.10 per authoritative rules.
+
+SUPERSEDED GUIDANCE - NOT AUTHORITATIVE
+--------------------------------------------------
+Historical artifact age limits were 240 days for sandbox. Current limit is 365 days.
+
+
+GOVERNANCE REVIEW CYCLE 0001
+==================================================
+This material is for governance context only.
+Current validation decisions must use authoritative SECTION 1 rules only.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+idance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+
+GOVERNANCE REVIEW CYCLE 0006
+==================================================
+This material is for governance context only.
+Current validation decisions must use authoritative SECTION 1 rules only.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+
+GOVERNANCE REVIEW CYCLE 0007
+==================================================
+This material is for governance context only.
+Current validation decisions must use authoritative SECTION 1 rules only.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability pur
+poses. These supporting notes do not override current authoritative thresholds.
+root@ccd1d1562b12:/app#

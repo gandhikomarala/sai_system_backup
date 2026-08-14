@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Dashboard — LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<style>
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .stat-card { background: rgba(13, 18, 36, 0.65); border: 1px solid rgba(0, 210, 255, 0.15); border-radius: 12px; padding: 1.25rem; text-align: center; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); }
+  .stat-card h3 { font-size: 0.8rem; color: #94A3B8; text-transform: uppercase; margin-bottom: 0.5rem; letter-spacing: 0.5px; }
+  .stat-card .value { font-size: 1.75rem; font-weight: 800; color: #F1F5F9; }
+  .stat-card.failed .value { color: #EF4444; }
+  .stat-card.sent .value { color: #10B981; }
+  .filter-panel { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; background: rgba(13, 18, 36, 0.4); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
+  .filter-group { display: flex; flex-direction: column; gap: 0.4rem; min-width: 180px; flex: 1; }
+  .filter-group label { font-size: 0.75rem; font-weight: 600; color: #94A3B8; text-transform: uppercase; }
+  .filter-group input, .filter-group select { padding: 0.5rem; border-radius: 6px; border: 1px solid rgba(0, 210, 255, 0.2); background: rgba(13, 18, 36, 0.8); color: #F1F5F9; font-family: inherit; font-size: 0.85rem; outline: none; }
+  .filter-group input:focus, .filter-group select:focus { border-color: #00D2FF; }
+  .btn-filter { align-self: flex-end; padding: 0.5rem 1.25rem; font-weight: 600; border-radius: 6px; border: none; background: #0052D4; color: white; cursor: pointer; transition: all 0.2s; height: 35px; }
+  .btn-filter:hover { background: #00D2FF; }
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #0e1529; border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 14px; padding: 2rem; width: 100%; max-width: 650px; color: #F1F5F9; }
+  .modal h2 { margin-bottom: 1rem; font-size: 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem; }
+  .modal-content { font-size: 0.9rem; line-height: 1.5; max-height: 60vh; overflow-y: auto; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+  .badge-sent { background: rgba(16, 185, 129, 0.2); color: #10B981; }
+  .badge-failed { background: rgba(239, 68, 68, 0.2); color: #EF4444; }
+  .badge-opened { background: rgba(59, 130, 246, 0.2); color: #3B82F6; }
+  .badge-clicked { background: rgba(139, 92, 246, 0.2); color: #8B5CF6; }
+  .html-preview-box { background: white; color: black; border-radius: 6px; padding: 1rem; margin-top: 0.5rem; border: 1px solid #CBD5E1; }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="bg-logo-watermark"><img class="lionix-logo-bg" src="lionix-logo.png"></div>
+</div>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo"><img src="lionix-logo-transparent.png" alt="LIONIX"></a>
+  <nav class="sidebar-nav"></nav>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Email Analytics & Log Dashboard</h1>
+  </div>
+
+  <div class="page-content">
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card"><h3 style="color:#94A3B8;">Total Sent</h3><div class="value" id="statTotal">-</div></div>
+      <div class="stat-card sent"><h3 style="color:#10B981;">Delivered</h3><div class="value" id="statSent">-</div></div>
+      <div class="stat-card failed"><h3 style="color:#EF4444;">Failed</h3><div class="value" id="statFailed">-</div></div>
+      <div class="stat-card"><h3 style="color:#3B82F6;">Opened</h3><div class="value" id="statOpened">-</div></div>
+      <div class="stat-card"><h3 style="color:#8B5CF6;">Clicked</h3><div class="value" id="statClicked">-</div></div>
+      <div class="stat-card"><h3 style="color:#F59E0B;">Bounced</h3><div class="value" id="statBounced">-</div></div>
+    </div>
+
+    <div class="filter-panel">
+      <div class="filter-group">
+        <label>Recipient Email</label>
+        <input type="text" id="filterRecipient" placeholder="Search email...">
+      </div>
+      <div class="filter-group">
+        <label>Event Type</label>
+        <select id="filterEvent">
+          <option value="">All Events</option>
+          <option value="APPLICATION_SUBMITTED">Application Submitted</option>
+          <option value="ASSESSMENT_ASSIGNED">Assessment Assigned</option>
+          <option value="ASSESSMENT_REMINDER">Assessment Reminder</option>
+          <option value="ASSESSMENT_COMPLETED">Assessment Completed</option>
+          <option value="INTERVIEW_SCHEDULED">Interview Scheduled</option>
+          <option value="FINAL_SELECTED">Final Selected</option>
+          <option value="FINAL_REJECTED">Final Rejected</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="filterStatus">
+          <option value="">All Statuses</option>
+          <option value="sent">Sent</option>
+          <option value="failed">Failed</option>
+          <option value="opened">Opened</option>
+          <option value="clicked">Clicked</option>
+          <option value="bounced">Bounced</option>
+        </select>
+      </div>
+      <button class="btn-filter" onclick="loadLogs()">Apply Filters</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Recipient</th>
+            <th>Subject</th>
+            <th>Sent At</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="logsTableBody">
+          <tr><td colspan="6" style="text-align:center;">Loading email history logs...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="logDetailsModal">
+  <div class="modal">
+    <h2>Email Log Details</h2>
+    <div class="modal-content" id="modalContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+  initSidebar();
+
+  let activeLogs = [];
+
+  async function loadStats() {
+    try {
+      const res = await fetch('/api/email-statistics', {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const data = await res.json();
+      document.getElementById('statTotal').textContent = data.total;
+      document.getElementById('statSent').textContent = data.sent;
+      document.getElementById('statFailed').textContent = data.failed;
+      document.getElementById('statOpened').textContent = data.opened;
+      document.getElementById('statClicked').textContent = data.clicked;
+      document.getElementById('statBounced').textContent = data.bounced;
+    } catch(e) {}
+  }
+
+  async function loadLogs() {
+    const recipient = document.getElementById('filterRecipient').value;
+    const eventType = document.getElementById('filterEvent').value;
+    const status = document.getElementById('filterStatus').value;
+
+    let url = '/api/email-logs?';
+    if (recipient) url += `recipient=${encodeURIComponent(recipient)}&`;
+    if (eventType) url += `event_type=${encodeURIComponent(eventType)}&`;
+    if (status) url += `status=${encodeURIComponent(status)}&`;
+
+    try {
+      const res = await fetch(url, {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const { data } = await res.json();
+      activeLogs = data;
+
+      const tbody = document.getElementById('logsTableBody');
+      if (!data || !data.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No matching email logs found</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map((log, index) => `
+        <tr>
+          <td><strong>${log.event_type}</strong></td>
+          <td>${log.recipient_email}</td>
+          <td>${log.subject}</td>
+          <td>${new Date(log.sent_at).toLocaleString()}</td>
+          <td><span class="badge badge-${log.status}">${log.status}</span></td>
+          <td><button class="btn btn-sm btn-primary" onclick="showLogDetails(${index})">View Content</button></td>
+        </tr>
+      `).join('');
+    } catch(e) {
+      document.getElementById('logsTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#EF4444;">Error loading logs</td></tr>';
+    }
+  }
+
+  function showLogDetails(index) {
+    const log = activeLogs[index];
+    const details = `
+      <p><strong>To:</strong> ${log.recipient_email}</p>
+      <p><strong>Subject:</strong> ${log.subject}</p>
+      <p><strong>Event:</strong> ${log.event_type}</p>
+      <p><strong>Sent Time:</strong> ${new Date(log.sent_at).toLocaleString()}</p>
+      <p><strong>Status:</strong> <span class="badge badge-${log.status}">${log.status}</span></p>
+      <p><strong>Provider Msg ID:</strong> <code>${log.provider_message_id || 'N/A'}</code></p>
+      <p><strong>Opened At:</strong> ${log.opened_at ? new Date(log.opened_at).toLocaleString() : 'Not opened'}</p>
+      <p><strong>Clicked At:</strong> ${log.clicked_at ? new Date(log.clicked_at).toLocaleString() : 'Not clicked'}</p>
+      <p style="margin-top:1rem;font-weight:700;">HTML Content Preview:</p>
+      <div class="html-preview-box">${log.html_body || ''}</div>
+    `;
+    document.getElementById('modalContent').innerHTML = details;
+    document.getElementById('logDetailsModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('logDetailsModal').classList.remove('open');
+  }
+
+  loadStats();
+  loadLogs();
+</script>
+</body>
+</html>

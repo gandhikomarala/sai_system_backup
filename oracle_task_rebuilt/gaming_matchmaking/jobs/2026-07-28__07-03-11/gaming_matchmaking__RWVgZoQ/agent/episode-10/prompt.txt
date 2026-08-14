@@ -1,0 +1,37 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app# sed -n '72,104p' app/auditor.py
+    if risk_score > 0.7:
+        reasons.append("risk_score_too_high")
+
+    if thresholds.get("max_kfactor"):
+        k = artifact.get("rating", {}).get("k_factor", 32)
+        if k > thresholds["max_kfactor"]:
+            reasons.append("kfactor_too_high")
+
+    if thresholds.get("max_decay"):
+        decay = artifact.get("rating", {}).get("mmr_decay", 0)
+        if decay > 0:
+            reasons.append("decay_applied")
+
+    if thresholds.get("max_latency"):
+        net = artifact.get("network", {})
+        latencies = net.get("region_latencies", [100])
+        hmean = len(latencies) / sum(1.0 / l for l in latencies) if latencies else 0
+        if hmean > thresholds["max_latency"]:
+            reasons.append("latency_too_high")
+
+    if thresholds.get("max_party_bonus"):
+        party = artifact.get("matchmaking", {}).get("party_size", 1)
+        bonus = 1.0 / (party ** 0.5)
+        if bonus > thresholds["max_party_bonus"]:
+            reasons.append("party_bonus_too_high")
+
+    if thresholds.get("max_uncertainty"):
+        unc = artifact.get("rating", {}).get("uncertainty", 0)
+        if unc < thresholds["max_uncertainty"]:
+            reasons.append("uncertainty_acceptable")
+
+    # Deduplicate
+    unique_reasons = list(dict.fromkeys(reasons))
+root@ccd1d1562b12:/app#

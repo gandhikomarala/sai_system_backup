@@ -1,0 +1,6 @@
+{
+  "analysis": "I've made all the necessary fixes and verified them thoroughly. Let me do one final sanity check to confirm the code files are consistent and the policy is regenerated, then confirm completion.\n\nFixes applied:\n1. pipeline.py: drift_ok now uses `<= max_d` (inclusive boundary per document).\n2. pipeline.py: compute_decision `approved` based only on threshold gates.\n3. auditor.py: removed non-authoritative rejection reasons.\n\nAll boundary tests pass at every tier, correct rejection reasons emitted, HTTP endpoints work, fixture approved.",
+  "plan": "Confirm task complete.",
+  "commands": [],
+  "task_complete": true
+}

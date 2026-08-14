@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatbot Admin ?" LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<link rel="shortcut icon" href="images/logo.png" type="image/jpeg">
+<style>
+  .tabs { display:flex; gap:16px; margin-bottom:24px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:12px; }
+  .tab-btn { background:none; border:none; color:rgba(255,255,255,0.6); font-size:1rem; font-weight:600; cursor:pointer; padding:8px 16px; border-radius:8px; transition:all 0.2s; }
+  .tab-btn.active { color:#fff; background:rgba(0,210,255,0.1); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; color: #fff; background: rgba(0,0,0,0.2); border-radius: 8px; overflow: hidden; }
+  th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  th { background: rgba(0,0,0,0.3); font-weight: 600; }
+  .action-btn { background: #3b82f6; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+  .action-btn.danger { background: #ef4444; }
+  input, textarea { width:100%; padding:8px; margin-bottom:12px; border-radius:4px; border:1px solid #ccc; background:#fff; color:#000; }
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; z-index:5000; }
+  .modal-content { background:#1e293b; padding:24px; border-radius:12px; width:400px; color:#fff; }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="bg-logo-watermark"><img class="lionix-logo-bg" src="lionix-logo.png"></div>
+</div>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo"><img src="lionix-logo-transparent.png" alt="LIONIX"></a>
+  <nav class="sidebar-nav"></nav>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Chatbot Management</h1>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('kb')">Knowledge Base</button>
+    <button class="tab-btn" onclick="switchTab('logs')">Chat Logs</button>
+  </div>
+
+  <div id="kb-tab" class="tab-content active">
+    <button class="action-btn" onclick="openKbModal()">+ Add Knowledge</button>
+    <table>
+      <thead><tr><th>Intent</th><th>Keywords</th><th>Response</th><th>Action</th></tr></thead>
+      <tbody id="kb-tbody"></tbody>
+    </table>
+  </div>
+
+  <div id="logs-tab" class="tab-content">
+    <table>
+      <thead><tr><th>Time</th><th>Session</th><th>User Message</th><th>Bot Response</th></tr></thead>
+      <tbody id="logs-tbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<div id="kbModal" class="modal-overlay">
+  <div class="modal-content">
+    <h3 id="modalTitle">Add Knowledge</h3>
+    <input type="hidden" id="kbId">
+    <label>Intent</label>
+    <input type="text" id="kbIntent" placeholder="e.g. careers">
+    <label>Keywords (comma separated)</label>
+    <input type="text" id="kbKeywords" placeholder="e.g. job,career,apply">
+    <label>Response</label>
+    <textarea id="kbResponse" rows="3" placeholder="Bot's answer"></textarea>
+    <label>Action Link (Optional)</label>
+    <input type="text" id="kbLink" placeholder="/careers.html">
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="action-btn" style="background:#64748b" onclick="closeKbModal()">Cancel</button>
+      <button class="action-btn" onclick="saveKb()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+  initSidebar();
+  
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById(tab + '-tab').classList.add('active');
+    if (tab === 'kb') fetchKb();
+    if (tab === 'logs') fetchLogs();
+  }
+
+  async function fetchKb() {
+    const res = await fetch('/api/chatbot/knowledge', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+    const { data } = await res.json();
+    const tbody = document.getElementById('kb-tbody');
+    tbody.innerHTML = data.map(r => `
+      <tr>
+        <td>${r.intent}</td>
+        <td>${r.keywords}</td>
+        <td>${r.response.substring(0,50)}...</td>
+        <td>
+          <button class="action-btn" onclick='editKb(${JSON.stringify(r).replace(/'/g,"&#39;")})'>Edit</button>
+          <button class="action-btn danger" onclick="deleteKb(${r.id})">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function fetchLogs() {
+    const res = await fetch('/api/chatbot/logs', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+    const { data } = await res.json();
+    const tbody = document.getElementById('logs-tbody');
+    tbody.innerHTML = data.map(r => `
+      <tr>
+        <td>${new Date(r.created_at).toLocaleString()}</td>
+        <td><small>${r.session_id}</small></td>
+        <td>${r.user_message}</td>
+        <td><small>${r.bot_response}</small></td>
+      </tr>
+    `).join('');
+  }
+
+  function openKbModal() {
+    document.getElementById('kbId').value = '';
+    document.getElementById('kbIntent').value = '';
+    document.getElementById('kbKeywords').value = '';
+    document.getElementById('kbResponse').value = '';
+    document.getElementById('kbLink').value = '';
+    document.getElementById('modalTitle').textContent = 'Add Knowledge';
+    document.getElementById('kbModal').style.display = 'flex';
+  }
+
+  function editKb(row) {
+    document.getElementById('kbId').value = row.id;
+    document.getElementById('kbIntent').value = row.intent;
+    document.getElementById('kbKeywords').value = row.keywords;
+    document.getElementById('kbResponse').value = row.response;
+    document.getElementById('kbLink').value = row.action_link || '';
+    document.getElementById('modalTitle').textContent = 'Edit Knowledge';
+    document.getElementById('kbModal').style.display = 'flex';
+  }
+
+  function closeKbModal() { document.getElementById('kbModal').style.display = 'none'; }
+
+  async function saveKb() {
+    const id = document.getElementById('kbId').value;
+    const payload = {
+      intent: document.getElementById('kbIntent').value,
+      keywords: document.getElementById('kbKeywords').value,
+      response: document.getElementById('kbResponse').value,
+      action_link: document.getElementById('kbLink').value
+    };
+    
+    const url = id ? '/api/chatbot/knowledge/' + id : '/api/chatbot/knowledge';
+    const method = id ? 'PUT' : 'POST';
+
+    await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+      body: JSON.stringify(payload)
+    });
+    closeKbModal();
+    fetchKb();
+  }
+
+  async function deleteKb(id) {
+    if(!confirm('Delete this entry?')) return;
+    await fetch('/api/chatbot/knowledge/' + id, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+    });
+    fetchKb();
+  }
+
+  fetchKb();
+</script>
+</body>
+</html>

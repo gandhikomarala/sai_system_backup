@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance — LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<style>
+.tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(59, 130, 246, 0.1); }
+.tab-btn { padding: 0.75rem 1.5rem; background: none; border: none; color: #64748B; font-weight: 600; font-size: 0.9rem; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-family: inherit; }
+.tab-btn:hover { color: #0052D4; }
+.tab-btn.active { color: #0052D4; border-bottom-color: #0052D4; font-weight: 700; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.btn { padding: 0.7rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.btn-primary { background: #0052D4; color: #fff; }
+.btn-primary:hover { background: #0052D4; }
+.btn-success { background: #10B981; color: #fff; }
+.btn-success:hover { background: #059669; }
+.btn-danger { background: #EF4444; color: #fff; }
+.btn-danger:hover { background: #DC2626; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.spinner { display: flex; align-items: center; justify-content: center; padding: 3rem; }
+.spinner::after { content: ''; width: 32px; height: 32px; border: 3px solid rgba(0, 210, 255, 0.2); border-top-color: #0052D4; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { text-align: center; padding: 3rem; color: #64748B; font-size: 0.95rem; }
+.empty-state svg { width: 48px; height: 48px; stroke: #475569; margin-bottom: 1rem; }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+.card { background: rgba(13, 18, 36, 0.7); border: 1px solid rgba(0, 210, 255, 0.15); border-radius: 14px; padding: 1.5rem; transition: all 0.3s; }
+.card:hover { border-color: rgba(59, 130, 246, 0.3); transform: translateY(-2px); }
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+.card-icon { width: 44px; height: 44px; border-radius: 10px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(0, 210, 255, 0.25); display: flex; align-items: center; justify-content: center; }
+.card-icon svg { width: 22px; height: 22px; stroke: #0052D4; }
+.card-value { font-size: 2rem; font-weight: 800; color: #F1F5F9; line-height: 1; }
+.card-label { color: #94A3B8; font-size: 0.85rem; margin-top: 4px; }
+.card-sub { color: #64748B; font-size: 0.8rem; margin-top: 8px; }
+.actions { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.badge-present { background: rgba(16, 185, 129, 0.15); color: #10B981; }
+.badge-absent { background: rgba(239, 68, 68, 0.15); color: #EF4444; }
+.badge-late { background: rgba(245, 158, 11, 0.15); color: #F59E0B; }
+.badge-halfday { background: rgba(0, 210, 255, 0.25); color: #0052D4; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo">
+    <img src="lionix-logo-transparent.png" alt="LIONIX">
+    
+  </a>
+  <nav class="sidebar-nav"></nav>
+  <div class="sidebar-footer">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Attendance</h1>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <span>User</span>
+        <div class="topbar-avatar">US</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-content">
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg></div>
+        </div>
+        <div class="card-value" id="daysPresent">—</div>
+        <div class="card-label">Days Present This Month</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        </div>
+        <div class="card-value" id="checkInStatus">—</div>
+        <div class="card-label" id="checkInLabel">Status</div>
+      </div>
+    </div>
+    <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:1.5rem;">
+      <div id="clockActions" style="display:flex;gap:10px;"></div>
+      <button class="btn btn-secondary" onclick="downloadReport({ endpoint: '/api/reports/attendance/export', format: 'csv', filename: 'attendance-records-report' })" style="margin-left:auto;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export CSV
+      </button>
+      <button class="btn btn-secondary" onclick="downloadReport({ endpoint: '/api/reports/attendance/export', format: 'pdf', filename: 'attendance-records-report' })">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Export PDF
+      </button>
+    </div>
+    <div class="tabs" id="tabsContainer"></div>
+    <div id="tabMyAttendance" class="tab-content active"></div>
+    <div id="tabAllAttendance" class="tab-content"></div>
+  </div>
+</main>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+initSidebar();
+(function() {
+  var token = sessionStorage.getItem('token');
+  if (!token) return;
+  var payload;
+  try { payload = JSON.parse(atob(token.split('.')[1])); } catch(e) { return; }
+  var role = payload.role || 'employee';
+  var canViewAll = ['admin', 'hr_manager'].indexOf(role) !== -1;
+
+  function showTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(function(t) { t.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.getElementById(tabId).classList.add('active');
+    document.querySelector('.tab-btn[data-tab="' + tabId + '"]').classList.add('active');
+  }
+  window.showTab = showTab;
+
+  function statusBadge(status) {
+    var cls = 'badge-present';
+    if (status === 'absent') cls = 'badge-absent';
+    else if (status === 'late') cls = 'badge-late';
+    else if (status === 'half-day') cls = 'badge-halfday';
+    var label = status ? status.charAt(0).toUpperCase() + status.slice(1) : '—';
+    return '<span class="badge ' + cls + '">' + label + '</span>';
+  }
+
+  function formatTime(t) {
+    if (!t) return '—';
+    var parts = t.split(':');
+    if (parts.length < 2) return t;
+    var h = parseInt(parts[0], 10);
+    var m = parts[1];
+    var ampm = h >= 12 ? 'PM' : 'AM';
+    if (h > 12) h -= 12;
+    if (h === 0) h = 12;
+    return h + ':' + m + ' ' + ampm;
+  }
+
+  function formatDate(d) {
+    if (!d) return '—';
+    var dt = new Date(d);
+    return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function loadSummary() {
+    fetch('/api/dashboard', { headers: { Authorization: 'Bearer ' + token } })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var present = data.attendance && data.attendance.present;
+        document.getElementById('daysPresent').textContent = present !== null && present !== undefined ? present : '—';
+      })
+      .catch(function() {});
+  }
+
+  function localDateStr(date) {
+    var d = new Date(date);
+    var y = d.getFullYear();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return y + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function shiftEnd(checkIn) {
+    if (!checkIn) return Date.now() + 9 * 3600 * 1000;
+    var parts = String(checkIn).split(':');
+    var d = new Date();
+    return Date.UTC(
+      d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(),
+      parseInt(parts[0], 10) || 0, parseInt(parts[1], 10) || 0, parseInt(parts[2], 10) || 0
+    ) + 9 * 3600 * 1000;
+  }
+
+  function loadMyAttendance() {
+    var container = document.getElementById('tabMyAttendance');
+    container.innerHTML = '<div class="spinner"></div>';
+    api('/api/attendance?mine=1').then(function(resp) {
+      var items = resp.data || resp;
+      if (!items || !items.length) {
+        container.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg><br>No attendance records found</div>';
+        return;
+      }
+      var today = localDateStr(new Date());
+      var checkedIn = false;
+      var todayCheckIn = null;
+      items.forEach(function(r) {
+        var rd = r.date ? localDateStr(r.date) : '';
+        if (rd === today && r.check_in) { checkedIn = true; todayCheckIn = r.check_in; }
+      });
+      renderClockButtons(checkedIn, todayCheckIn);
+      var html = '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Check In</th><th>Check Out</th><th>Status</th></tr></thead><tbody>';
+      items.forEach(function(r) {
+        html += '<tr><td>' + formatDate(r.date) + '</td><td>' + formatTime(r.check_in) + '</td><td>' + formatTime(r.check_out) + '</td><td>' + statusBadge(r.status) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      container.innerHTML = html;
+    }).catch(function(e) {
+      container.innerHTML = '<div class="empty-state" style="color:#EF4444">Error loading attendance: ' + e.message + '</div>';
+    });
+  }
+
+  function renderClockButtons(checkedIn, checkInTime) {
+    var container = document.getElementById('clockActions');
+    var statusEl = document.getElementById('checkInStatus');
+    var labelEl = document.getElementById('checkInLabel');
+    if (checkedIn) {
+      container.innerHTML = '<button class="btn btn-danger" id="btnCheckout">Sign Out</button>';
+      document.getElementById('btnCheckout').addEventListener('click', function() {
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Processing...';
+        api('/api/attendance/checkout', { method: 'POST' }).then(function() {
+          toast('Signed out successfully', 'success');
+          loadMyAttendance();
+          loadSummary();
+        }).catch(function(e) {
+          toast(e.message || 'Submit your daily report before signing out', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Sign Out';
+        });
+      });
+      statusEl.textContent = 'Signed In';
+      var endTs = shiftEnd(checkInTime);
+      var tick = function() {
+        var remain = endTs - Date.now();
+        if (remain <= 0) {
+          labelEl.textContent = 'Logout time';
+          clearInterval(timer);
+          return;
+        }
+        var s = Math.max(0, Math.floor(remain / 1000));
+        labelEl.textContent = 'Sign Out in ' + pad2(Math.floor(s / 3600)) + ':' + pad2(Math.floor((s % 3600) / 60)) + ':' + pad2(s % 60);
+      };
+      var timer = setInterval(tick, 1000);
+      tick();
+    } else {
+      container.innerHTML = '<button class="btn btn-success" id="btnCheckin">Sign Check-in</button>';
+      document.getElementById('btnCheckin').addEventListener('click', function() {
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Processing...';
+        api('/api/attendance/checkin', { method: 'POST' }).then(function() {
+          toast('Signed in successfully', 'success');
+          loadMyAttendance();
+          loadSummary();
+        }).catch(function(e) {
+          toast(e.message || 'Failed to sign in', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Sign Check-in';
+        });
+      });
+      statusEl.textContent = 'Not Signed In';
+      labelEl.textContent = 'You are not signed in yet';
+    }
+  }
+
+  function loadAllAttendance() {
+    var container = document.getElementById('tabAllAttendance');
+    container.innerHTML = '<div class="spinner"></div>';
+    api('/api/attendance').then(function(resp) {
+      var items = resp.data || resp;
+      if (!items || !items.length) {
+        container.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg><br>No attendance records found</div>';
+        return;
+      }
+      var html = '<div class="table-wrap"><table><thead><tr><th>Employee</th><th>Date</th><th>Check In</th><th>Check Out</th><th>Status</th></tr></thead><tbody>';
+      items.forEach(function(r) {
+        html += '<tr><td>' + (r.name || '—') + '</td><td>' + formatDate(r.date) + '</td><td>' + formatTime(r.check_in) + '</td><td>' + formatTime(r.check_out) + '</td><td>' + statusBadge(r.status) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      container.innerHTML = html;
+    }).catch(function(e) {
+      container.innerHTML = '<div class="empty-state" style="color:#EF4444">Error loading attendance: ' + e.message + '</div>';
+    });
+  }
+
+  function buildTabs() {
+    var html = '<button class="tab-btn active" data-tab="tabMyAttendance" onclick="showTab(\'tabMyAttendance\')">My Attendance</button>';
+    if (canViewAll) {
+      html += '<button class="tab-btn" data-tab="tabAllAttendance" onclick="showTab(\'tabAllAttendance\')">All Attendance</button>';
+    }
+    document.getElementById('tabsContainer').innerHTML = html;
+  }
+
+  buildTabs();
+  loadSummary();
+  loadMyAttendance();
+  if (canViewAll) loadAllAttendance();
+})();
+</script>
+</body>
+</html>

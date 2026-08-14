@@ -1,0 +1,215 @@
+Traceback (most recent call last):
+  File "/home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/harbor/trial/trial.py", line 1252, in run
+    await self._setup_environment()
+  File "/home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/harbor/trial/trial.py", line 337, in _setup_environment
+    await self._start_environment_with_retry()
+  File "/home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/tenacity/asyncio/__init__.py", line 193, in async_wrapped
+    return await copy(fn, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/tenacity/asyncio/__init__.py", line 112, in __call__
+    do = await self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/tenacity/asyncio/__init__.py", line 157, in iter
+    result = await action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/tenacity/_utils.py", line 111, in inner
+    return call(*args, **kwargs)
+  File "/home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/tenacity/__init__.py", line 393, in <lambda>
+    self._add_action_func(lambda rs: rs.outcome.result())
+                                     ~~~~~~~~~~~~~~~~~^^
+  File "/home/balas/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 453, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/balas/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/tenacity/asyncio/__init__.py", line 116, in __call__
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/harbor/trial/trial.py", line 349, in _start_environment_with_retry
+    await asyncio.wait_for(
+    ...<4 lines>...
+    )
+  File "/home/balas/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/asyncio/tasks.py", line 507, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/harbor/environments/docker/docker.py", line 460, in start
+    await self._run_docker_compose_command(["build"])
+  File "/home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/harbor/environments/docker/docker.py", line 362, in _run_docker_compose_command
+    raise RuntimeError(
+    ...<5 lines>...
+    )
+RuntimeError: Docker compose command failed for environment task_5. Command: docker compose --project-name task_5__2azc8a6 --project-directory /mnt/c/Users/balas/Downloads/task_5/environment -f /home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/harbor/environments/docker/docker-compose-base.yaml -f /home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/harbor/environments/docker/docker-compose-build.yaml -f /tmp/tmpbai_bjui/docker-compose-mounts.json -f /home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/harbor/environments/docker/docker-compose-no-network.yaml build. Return code: 1. Stdout:  Image task_5__2azc8a6-main Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 554B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 530B 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for public.ecr.aws/docker/library/python:3.13-slim-bookworm@sha256:01f42367a0a94ad4bc17111776fd66e3500c1d87c15bbd6055b7371d39c124fb
+#3 DONE 5.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 156B 0.0s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [1/7] FROM public.ecr.aws/docker/library/python:3.13-slim-bookworm@sha256:01f42367a0a94ad4bc17111776fd66e3500c1d87c15bbd6055b7371d39c124fb
+#6 resolve public.ecr.aws/docker/library/python:3.13-slim-bookworm@sha256:01f42367a0a94ad4bc17111776fd66e3500c1d87c15bbd6055b7371d39c124fb 0.0s done
+#6 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 6.47kB 0.0s done
+#5 DONE 0.1s
+
+#7 [2/7] RUN apt-get update     && apt-get install -y --no-install-recommends         tmux         asciinema     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [3/7] COPY requirements.txt /tmp/requirements.txt
+#8 DONE 0.1s
+
+#9 [4/7] RUN python -m pip install --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt
+#9 3.700 Collecting scikit-learn==1.3.0 (from -r /tmp/requirements.txt (line 1))
+#9 4.597   Downloading scikit-learn-1.3.0.tar.gz (7.5 MB)
+#9 5.708      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.5/7.5 MB 10.3 MB/s  0:00:01
+#9 6.487   Installing build dependencies: started
+#9 15.81   Installing build dependencies: finished with status 'done'
+#9 15.82   Getting requirements to build wheel: started
+#9 16.93   Getting requirements to build wheel: finished with status 'done'
+#9 16.94   Preparing metadata (pyproject.toml): started
+#9 17.56   Preparing metadata (pyproject.toml): finished with status 'error'
+#9 17.57   error: subprocess-exited-with-error
+#9 17.57   
+#9 17.57   × Preparing metadata (pyproject.toml) did not run successfully.
+#9 17.57   │ exit code: 1
+#9 17.57   ╰─> [81 lines of output]
+#9 17.57       Partial import of sklearn during the build process.
+#9 17.57       Traceback (most recent call last):
+#9 17.57         File "/tmp/pip-build-env-n4nmz7uz/overlay/lib/python3.13/site-packages/setuptools/_distutils/spawn.py", line 83, in spawn
+#9 17.57           subprocess.check_call(cmd, env=_inject_macos_ver(env))
+#9 17.57           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#9 17.57         File "/usr/local/lib/python3.13/subprocess.py", line 414, in check_call
+#9 17.57           retcode = call(*popenargs, **kwargs)
+#9 17.57         File "/usr/local/lib/python3.13/subprocess.py", line 395, in call
+#9 17.57           with Popen(*popenargs, **kwargs) as p:
+#9 17.57                ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+#9 17.57         File "/usr/local/lib/python3.13/subprocess.py", line 1039, in __init__
+#9 17.57           self._execute_child(args, executable, preexec_fn, close_fds,
+#9 17.57           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#9 17.57                               pass_fds, cwd, env,
+#9 17.57                               ^^^^^^^^^^^^^^^^^^^
+#9 17.57           ...<5 lines>...
+#9 17.57                               gid, gids, uid, umask,
+#9 17.57                               ^^^^^^^^^^^^^^^^^^^^^^
+#9 17.57                               start_new_session, process_group)
+#9 17.57                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#9 17.57         File "/usr/local/lib/python3.13/subprocess.py", line 1991, in _execute_child
+#9 17.57           raise child_exception_type(errno_num, err_msg, err_filename)
+#9 17.57       FileNotFoundError: [Errno 2] No such file or directory: 'gcc'
+#9 17.57       
+#9 17.57       The above exception was the direct cause of the following exception:
+#9 17.57       
+#9 17.57       Traceback (most recent call last):
+#9 17.57         File "/tmp/pip-build-env-n4nmz7uz/overlay/lib/python3.13/site-packages/setuptools/_distutils/compilers/C/unix.py", line 221, in _compile
+#9 17.57           self.spawn(compiler_so + cc_args + [src, '-o', obj] + extra_postargs)
+#9 17.57           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#9 17.57         File "/tmp/pip-build-env-n4nmz7uz/overlay/lib/python3.13/site-packages/setuptools/_distutils/compilers/C/base.py", line 1152, in spawn
+#9 17.57           spawn(cmd, **kwargs)
+#9 17.57           ~~~~~^^^^^^^^^^^^^^^
+#9 17.57         File "/tmp/pip-build-env-n4nmz7uz/overlay/lib/python3.13/site-packages/setuptools/_distutils/spawn.py", line 85, in spawn
+#9 17.57           raise DistutilsExecError(
+#9 17.57               f"command {_debug(cmd)!r} failed: {exc.args[-1]}"
+#9 17.57           ) from exc
+#9 17.57       distutils.errors.DistutilsExecError: command 'gcc' failed: No such file or directory
+#9 17.57       
+#9 17.57       During handling of the above exception, another exception occurred:
+#9 17.57       
+#9 17.57       Traceback (most recent call last):
+#9 17.57         File "/usr/local/lib/python3.13/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 389, in <module>
+#9 17.57           main()
+#9 17.57           ~~~~^^
+#9 17.57         File "/usr/local/lib/python3.13/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 373, in main
+#9 17.57           json_out["return_val"] = hook(**hook_input["kwargs"])
+#9 17.57                                    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+#9 17.57         File "/usr/local/lib/python3.13/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 175, in prepare_metadata_for_build_wheel
+#9 17.57           return hook(metadata_directory, config_settings)
+#9 17.57         File "/tmp/pip-build-env-n4nmz7uz/overlay/lib/python3.13/site-packages/setuptools/build_meta.py", line 380, in prepare_metadata_for_build_wheel
+#9 17.57           self.run_setup()
+#9 17.57           ~~~~~~~~~~~~~~^^
+#9 17.57         File "/tmp/pip-build-env-n4nmz7uz/overlay/lib/python3.13/site-packages/setuptools/build_meta.py", line 520, in run_setup
+#9 17.57           super().run_setup(setup_script=setup_script)
+#9 17.57           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#9 17.57         File "/tmp/pip-build-env-n4nmz7uz/overlay/lib/python3.13/site-packages/setuptools/build_meta.py", line 317, in run_setup
+#9 17.57           exec(code, locals())
+#9 17.57           ~~~~^^^^^^^^^^^^^^^^
+#9 17.57         File "<string>", line 626, in <module>
+#9 17.57         File "<string>", line 620, in setup_package
+#9 17.57         File "<string>", line 554, in configure_extension_modules
+#9 17.57         File "/tmp/pip-install-st_c0p6t/scikit-learn_fbb4d0931ccc44b4b18783e0aa34cbee/sklearn/_build_utils/__init__.py", line 46, in cythonize_extensions
+#9 17.57           basic_check_build()
+#9 17.57           ~~~~~~~~~~~~~~~~~^^
+#9 17.57         File "/tmp/pip-install-st_c0p6t/scikit-learn_fbb4d0931ccc44b4b18783e0aa34cbee/sklearn/_build_utils/pre_build_helpers.py", line 73, in basic_check_build
+#9 17.57           compile_test_program(code)
+#9 17.57           ~~~~~~~~~~~~~~~~~~~~^^^^^^
+#9 17.57         File "/tmp/pip-install-st_c0p6t/scikit-learn_fbb4d0931ccc44b4b18783e0aa34cbee/sklearn/_build_utils/pre_build_helpers.py", line 31, in compile_test_program
+#9 17.57           ccompiler.compile(
+#9 17.57           ~~~~~~~~~~~~~~~~~^
+#9 17.57               ["test_program.c"], output_dir="objects", extra_postargs=extra_postargs
+#9 17.57               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#9 17.57           )
+#9 17.57           ^
+#9 17.57         File "/tmp/pip-build-env-n4nmz7uz/overlay/lib/python3.13/site-packages/setuptools/_distutils/compilers/C/base.py", line 649, in compile
+#9 17.57           self._compile(obj, src, ext, cc_args, extra_postargs, pp_opts)
+#9 17.57           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+#9 17.57         File "/tmp/pip-build-env-n4nmz7uz/overlay/lib/python3.13/site-packages/setuptools/_distutils/compilers/C/unix.py", line 223, in _compile
+#9 17.57           raise CompileError(msg)
+#9 17.57       distutils.compilers.C.errors.CompileError: command 'gcc' failed: No such file or directory
+#9 17.57       [end of output]
+#9 17.57   
+#9 17.57   note: This error originates from a subprocess, and is likely not a problem with pip.
+#9 17.75 
+#9 17.75 [notice] A new release of pip is available: 25.3 -> 26.1.2
+#9 17.75 [notice] To update, run: pip install --upgrade pip
+#9 17.75 error: metadata-generation-failed
+#9 17.75 
+#9 17.75 × Encountered error while generating package metadata.
+#9 17.75 ╰─> scikit-learn
+#9 17.75 
+#9 17.75 note: This is an issue with the package mentioned above, not pip.
+#9 17.75 hint: See above for details.
+#9 ERROR: process "/bin/sh -c python -m pip install --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt" did not complete successfully: exit code: 1
+------
+ > [4/7] RUN python -m pip install --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt:
+17.75 
+17.75 [notice] A new release of pip is available: 25.3 -> 26.1.2
+17.75 [notice] To update, run: pip install --upgrade pip
+17.75 error: metadata-generation-failed
+17.75 
+17.75 × Encountered error while generating package metadata.
+17.75 ╰─> scikit-learn
+17.75 
+17.75 note: This is an issue with the package mentioned above, not pip.
+17.75 hint: See above for details.
+------
+Dockerfile:10
+
+--------------------
+
+   8 |     
+
+   9 |     COPY requirements.txt /tmp/requirements.txt
+
+  10 | >>> RUN python -m pip install --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt
+
+  11 |     
+
+  12 |     COPY setup.sh /setup.sh
+
+--------------------
+
+failed to solve: process "/bin/sh -c python -m pip install --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt" did not complete successfully: exit code: 1
+
+. Stderr: None. 

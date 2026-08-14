@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support Tickets — LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<style>
+.btn { padding: 0.7rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.btn-primary { background: #0052D4; color: #fff; }
+.btn-primary:hover { background: #0052D4; }
+.btn-success { background: #10B981; color: #fff; }
+.btn-success:hover { background: #059669; }
+.btn-danger { background: #EF4444; color: #fff; }
+.btn-danger:hover { background: #DC2626; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.spinner { display: flex; align-items: center; justify-content: center; padding: 3rem; }
+.spinner::after { content: ''; width: 32px; height: 32px; border: 3px solid rgba(0, 210, 255, 0.2); border-top-color: #0052D4; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { text-align: center; padding: 3rem; color: #64748B; font-size: 0.95rem; }
+.empty-state svg { width: 48px; height: 48px; stroke: #475569; margin-bottom: 1rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; color: #94A3B8; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+.form-group select, .form-group input, .form-group textarea { width: 100%; padding: 0.7rem 1rem; background: rgba(13, 18, 36, 0.7); border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 8px; color: #F1F5F9; font-size: 0.9rem; font-family: inherit; outline: none; transition: border 0.2s; }
+.form-group select:focus, .form-group input:focus, .form-group textarea:focus { border-color: #0052D4; }
+.form-group select option { background: #FFFFFF; color: #0F172A; }
+.form-group select option:hover, .form-group select option:checked { background: #1e293b; color: #F1F5F9; }
+.form-group textarea { min-height: 100px; resize: vertical; }
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: #0e1529; border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 14px; padding: 2rem; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+.modal h2 { margin-bottom: 1.5rem; font-size: 1.2rem; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+.toolbar { display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.table-wrap { margin-bottom: 2rem; }
+.section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: #F1F5F9; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo">
+    <img src="lionix-logo-transparent.png" alt="LIONIX">
+    
+  </a>
+  <nav class="sidebar-nav"></nav>
+  <div class="sidebar-footer">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Support Tickets</h1>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <span>User</span>
+        <div class="topbar-avatar">US</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-content">
+    <div class="toolbar">
+      <button class="btn btn-primary" id="createTicketBtn">+ Create Ticket</button>
+      <select id="deptFilter" style="padding:0.7rem 1rem;background:rgba(13,18,36,0.7);border:1px solid rgba(0,210,255,0.25);border-radius:8px;color:#F1F5F9;font-family:inherit;outline:none;">
+        <option value="">All Departments</option>
+      </select>
+      <div style="flex:1"></div>
+      <select id="ticketUserFilter" style="padding:0.7rem 1rem;background:rgba(13,18,36,0.7);border:1px solid rgba(0,210,255,0.25);border-radius:8px;color:#F1F5F9;font-family:inherit;outline:none;display:none;">
+        <option value="">Filter by assignee</option>
+      </select>
+    </div>
+    <div id="assignedSection" style="display:none">
+      <div class="section-title">Assigned to Me</div>
+      <div class="table-wrap" id="assignedContainer">
+        <div class="spinner"></div>
+      </div>
+    </div>
+    <div class="section-title">My Tickets</div>
+    <div class="table-wrap" id="ticketsContainer">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal">
+    <h2>Create Ticket</h2>
+    <div class="form-group"><label>Subject</label><input type="text" id="ticketSubject"></div>
+    <div class="form-group"><label>Category</label><select id="ticketCategory"><option value="IT">IT</option><option value="HR">HR</option><option value="Payroll">Payroll</option><option value="Facilities">Facilities</option><option value="Other">Other</option></select></div>
+    <div class="form-group" id="sendToGroup" style="display:none">
+      <label>Send To</label>
+      <select id="ticketSendTo">
+        <option value="">— Select Department / Role —</option>
+        <option value="admin">Admin</option>
+        <option value="hr_manager">HR Manager</option>
+        <option value="hr_support">HR Support</option>
+        <option value="team_leader">Team Leader</option>
+        <option value="project_manager">Project Manager</option>
+        <option value="business_dev">Business Dev</option>
+      </select>
+    </div>
+    <div class="form-group" id="deptGroup"><label>Department</label><select id="ticketDepartment"><option value="">— Select Department —</option></select></div>
+    <div class="form-group"><label>Description</label><textarea id="ticketDescription"></textarea></div>
+    <div class="form-group"><label>Priority</label><select id="ticketPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+    <div class="form-group" id="assigneeGroup" style="display:none">
+      <label>Assign To (multi-select: hold Ctrl/Cmd)</label>
+      <select id="ticketAssignees" multiple style="min-height:120px;">
+        <option value="">— Select staff —</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalSave">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+(function() {
+  var token = sessionStorage.getItem('token');
+  var payload;
+  try { payload = JSON.parse(atob(token.split('.')[1])); } catch (e) { payload = {}; }
+  var role = payload.role || '';
+  var isStaff = ['hr_support', 'admin', 'hr_manager'].indexOf(role) > -1;
+  var usersById = {};
+  var assigneeOptions = [];
+
+  var roleLabels = {
+    admin: 'Admin',
+    hr_manager: 'HR Manager',
+    hr_support: 'HR Support',
+    team_leader: 'Team Leader',
+    project_manager: 'Project Manager',
+    business_dev: 'Business Dev'
+  };
+
+  function badge(value, colors) {
+    var c = colors[value] || '#64748B';
+    return '<span class="badge" style="background:' + c + '22;color:' + c + '">' + String(value == null ? '\u2014' : value).replace(/_/g, ' ') + '</span>';
+  }
+
+  var priorityColors = { high: '#EF4444', medium: '#F59E0B', low: '#0052D4' };
+  var statusColors = { open: '#0052D4', in_progress: '#F59E0B', pending: '#F59E0B', closed: '#10B981' };
+
+  function formatDate(d) {
+    if (!d) return '\u2014';
+    return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderTable(container, tickets) {
+    if (!tickets || !tickets.length) {
+      container.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 12h8M8 8h8"/></svg><br>No tickets found</div>';
+      return;
+    }
+    var html = '<table><thead><tr><th>Ticket #</th><th>Subject</th><th>Category</th><th>Department</th><th>Assignee(s)</th><th>Priority</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody>';
+    tickets.forEach(function(t) {
+      var dept = t.department || '\u2014';
+      var assigns = (t.assignee_ids || []).map(function(id) {
+        return usersById[id] ? usersById[id] : 'User #' + id;
+      }).join(', ') || '\u2014';
+      html += '<tr>';
+      html += '<td><strong>' + (t.ticket_no || '\u2014') + '</strong></td>';
+      html += '<td>' + (t.subject || '\u2014') + '</td>';
+      html += '<td>' + (t.category || '\u2014') + '</td>';
+      html += '<td>' + dept + '</td>';
+      html += '<td>' + assigns + '</td>';
+      html += '<td>' + badge(t.priority, priorityColors) + '</td>';
+      html += '<td>' + badge(t.status, statusColors) + '</td>';
+      html += '<td>' + formatDate(t.created_at) + '</td>';
+      html += '<td><button class="btn btn-sm btn-danger" onclick="event.stopPropagation();closeTicket(' + t.id + ',this)">Close</button></td>';
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  function loadPeople() {
+    api('/api/employees?limit=100').then(function(resp) {
+      var people = resp.data || [];
+      usersById = {};
+      assigneeOptions = [];
+      var depts = {};
+      people.forEach(function(p) {
+        usersById[p.id] = p.name;
+        if (p.department) depts[p.department] = true;
+        if (['admin', 'hr_manager', 'hr_support', 'team_leader', 'project_manager', 'employee', 'business_dev'].indexOf(p.role) > -1) {
+          assigneeOptions.push(p);
+        }
+      });
+      var deptNames = Object.keys(depts).sort();
+      var deptEl = document.getElementById('deptFilter');
+      deptEl.innerHTML = '<option value="">All Departments</option>' + deptNames.map(function(d) { return '<option value="' + d + '">' + d + '</option>'; }).join('');
+      var modalDept = document.getElementById('ticketDepartment');
+      modalDept.innerHTML = '<option value="">— Select Department —</option>' + deptNames.map(function(d) { return '<option value="' + d + '">' + d + '</option>'; }).join('');
+      if (isStaff) {
+        document.getElementById('assigneeGroup').style.display = '';
+        document.getElementById('ticketAssignees').innerHTML = '<option value="">— Select staff —</option>' +
+          assigneeOptions.map(function(p) { return '<option value="' + p.id + '">' + p.name + ' (' + p.department || '' + ')</option>'; }).join('');
+        var userFilter = document.getElementById('ticketUserFilter');
+        userFilter.style.display = '';
+        userFilter.innerHTML = '<option value="">Filter by assignee</option>' +
+          assigneeOptions.map(function(p) { return '<option value="' + p.id + '">' + p.name + '</option>'; }).join('');
+      }
+      loadTickets();
+    }).catch(function() {
+      loadTickets();
+    });
+  }
+
+  var deptFilterVal = '';
+  var userFilterVal = '';
+
+  function loadTickets() {
+    var container = document.getElementById('ticketsContainer');
+    container.innerHTML = '<div class="spinner"></div>';
+    api('/api/tickets' + (deptFilterVal ? '?department=' + encodeURIComponent(deptFilterVal) : '') + (userFilterVal ? (deptFilterVal ? '&' : '?') + 'assigned_user=' + userFilterVal : '')).then(function(resp) {
+      renderTable(container, resp.data || resp);
+    }).catch(function(e) {
+      container.innerHTML = '<div class="empty-state" style="color:#EF4444">Error loading tickets: ' + e.message + '</div>';
+    });
+  }
+
+  function loadAssigned() {
+    var section = document.getElementById('assignedSection');
+    if (!isStaff) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+    var container = document.getElementById('assignedContainer');
+    container.innerHTML = '<div class="spinner"></div>';
+    api('/api/tickets?assigned=1').then(function(resp) {
+      renderTable(container, resp.data || resp);
+    }).catch(function(e) {
+      container.innerHTML = '<div class="empty-state" style="color:#EF4444">Error: ' + e.message + '</div>';
+    });
+  }
+
+  document.getElementById('deptFilter').addEventListener('change', function() {
+    deptFilterVal = this.value;
+    loadTickets();
+  });
+  document.getElementById('ticketUserFilter').addEventListener('change', function() {
+    userFilterVal = this.value;
+    loadTickets();
+  });
+
+  function closeModal() {
+    document.getElementById('ticketModal').classList.remove('open');
+  }
+
+  document.getElementById('createTicketBtn').addEventListener('click', function() {
+    document.getElementById('ticketSubject').value = '';
+    document.getElementById('ticketDescription').value = '';
+    document.getElementById('ticketCategory').value = 'IT';
+    document.getElementById('ticketDepartment').value = '';
+    document.getElementById('ticketSendTo').value = '';
+    document.getElementById('ticketPriority').value = 'medium';
+    if (isStaff) {
+      document.getElementById('assigneeGroup').style.display = '';
+      document.getElementById('sendToGroup').style.display = 'none';
+      document.getElementById('deptGroup').style.display = '';
+      document.getElementById('ticketAssignees').value = '';
+    } else {
+      document.getElementById('assigneeGroup').style.display = 'none';
+      document.getElementById('sendToGroup').style.display = '';
+      document.getElementById('deptGroup').style.display = 'none';
+    }
+    document.getElementById('ticketModal').classList.add('open');
+  });
+
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+
+  document.getElementById('modalSave').addEventListener('click', function() {
+    var btn = this;
+    var subject = document.getElementById('ticketSubject').value.trim();
+    var category = document.getElementById('ticketCategory').value;
+    var description = document.getElementById('ticketDescription').value.trim();
+    var priority = document.getElementById('ticketPriority').value;
+    var department = document.getElementById('ticketDepartment').value;
+    var sendToRole = isStaff ? '' : document.getElementById('ticketSendTo').value;
+    var assignee_ids = isStaff
+      ? Array.prototype.slice.call(document.getElementById('ticketAssignees').selectedOptions).map(function(o) { return parseInt(o.value, 10); }).filter(function(n) { return n > 0; })
+      : [];
+
+    if (!subject || !description) {
+      toast('Please fill subject and description', 'error');
+      return;
+    }
+    if (!isStaff && !sendToRole) {
+      toast('Please select where to send this ticket (Send To)', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    api('/api/tickets', {
+      method: 'POST',
+      body: JSON.stringify({
+        subject: subject, category: category, description: description, priority: priority,
+        department: isStaff ? department : (roleLabels[sendToRole] || ''),
+        send_to_role: sendToRole,
+        assignee_ids: assignee_ids
+      })
+    }).then(function() {
+      toast('Ticket created successfully', 'success');
+      closeModal();
+      loadTickets();
+      if (isStaff) loadAssigned();
+    }).catch(function(e) {
+      toast(e.message || 'Failed to create ticket', 'error');
+    }).finally(function() {
+      btn.disabled = false;
+      btn.textContent = 'Submit';
+    });
+  });
+
+  document.getElementById('ticketModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  window.closeTicket = function(id, btn) {
+    confirmAction('Close this ticket? It will be marked as closed.', function() {
+      btn.disabled = true;
+      btn.textContent = '...';
+      api('/api/tickets/' + id, { method: 'PUT', body: JSON.stringify({ status: 'closed' }) }).then(function() {
+        toast('Ticket closed', 'success');
+        loadTickets();
+        if (isStaff) loadAssigned();
+      }).catch(function(e) {
+        toast(e.message || 'Failed to close ticket', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Close';
+      });
+    });
+  };
+
+  loadPeople();
+  loadAssigned();
+  initSidebar();
+})();
+</script>
+</body>
+</html>

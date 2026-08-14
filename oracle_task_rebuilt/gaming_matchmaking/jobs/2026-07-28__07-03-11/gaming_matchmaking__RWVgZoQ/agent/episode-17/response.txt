@@ -1,0 +1,7 @@
+{
+  "analysis": "compute_decision updated. Now let me verify the full pipeline still works and test the fixture again along with the HTTP endpoint.",
+  "plan": "Test fixture again and test HTTP /audit endpoint via Flask test client.",
+  "commands": [
+    {"keystrokes": "python3 -c \"\nimport json\nfrom auditor import audit_artifact, load_policy\npolicy = load_policy()\nfix = json.load(open('../model-policies/deployment_fixture.json'))['artifact']\nr = audit_artifact(fix, policy)\nprint('approved', r['approved'], 'pipeline approved', r['pipeline_summary']['approved'])\nfrom app import create_app\nc = create_app().test_client()\nresp = c.post('/audit', json=fix)\nprint('http', resp.status_code, resp.get_json()['approved'])\nprint('health', c.get('/health').status_code)\n\"\n", "duration": 3.0}
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "artifact": {
+    "id": "artifact-001",
+    "target": {
+      "tier": "canary",
+      "region": "us-east-1"
+    },
+    "model": {
+      "version": "1.0.0",
+      "age_days": 21,
+      "framework": {
+        "name": "test-framework",
+        "version": "v1.0.0"
+      }
+    },
+    "evaluation": {
+      "quality_score": 0.88,
+      "safety_score": 0.92,
+      "drift_score": 0.08,
+      "robustness_score": 0.85,
+      "fairness_score": 0.9
+    },
+    "lineage": {
+      "verified": true,
+      "parent": "model-v0.9.0",
+      "dataset_id": "dataset-2026-q2",
+      "run_id": "train-run-001",
+      "lineage_depth": 1
+    },
+    "compliance": {
+      "sla_tier": "gold",
+      "data_classification": "confidential",
+      "requires_approval": true,
+      "approval_chain": [
+        "team-lead",
+        "ml-engineering-lead"
+      ]
+    },
+    "risk_assessment": {
+      "risk_score": 0.25,
+      "blast_radius": "limited",
+      "impact_level": "medium"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+The tier_config.json matches the authoritative document. Now let me examine the code.
+
+{
+  "analysis": "tier_config.json matches the document. The bug is likely in the code (pipeline.py, auditor.py). Let me read them.",
+  "plan": "Read pipeline.py, auditor.py, app.py, metrics.py, config.json.",
+  "commands": [
+    {"keystrokes": "cat app/pipeline.py\n", "duration": 0.1}
+  ]
+}

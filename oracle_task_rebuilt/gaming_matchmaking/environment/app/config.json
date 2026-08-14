@@ -1,0 +1,7 @@
+{
+  "task_id": "gaming_matchmaking",
+  "task_name": "Matchmaking Rating System",
+  "category": "matchmaking_rating",
+  "service": "artifact-auditor",
+  "policy_source": "/app/generated/release_policy.json"
+}

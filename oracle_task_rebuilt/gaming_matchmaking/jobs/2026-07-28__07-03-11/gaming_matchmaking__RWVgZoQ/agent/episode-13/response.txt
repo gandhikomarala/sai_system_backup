@@ -1,0 +1,7 @@
+{
+  "analysis": "The fixture is approved (correct - canary with quality 0.88>=0.85, safety 0.92>=0.9, drift 0.08<=0.1, age 21<=180). Note pipeline_summary.approved is False due to composite_score 0.75 < 0.80, but auditor correctly ignores it. \n\nNow let me test boundary values at each tier to make sure inclusive boundaries work and to check for false approvals/rejections. Let me write a comprehensive test.",
+  "plan": "Test boundary values: for each tier, an artifact exactly at thresholds should be approved. Also test just-below values should be rejected with correct reasons.",
+  "commands": [
+    {"keystrokes": "python3 -c \"\nimport json\nfrom auditor import audit_artifact, load_policy\npolicy = load_policy()\ntp = policy['tier_policies']\ndef mk(tier, q, s, d, age, verified=True, sla='platinum', risk=0.1, parent='p', ds='d', run='r'):\n    return {'target':{'tier':tier},'model':{'age_days':age},'evaluation':{'quality_score':q,'safety_score':s,'drift_score':d},'lineage':{'verified':verified,'parent':parent,'dataset_id':ds,'run_id':run},'compliance':{'sla_tier':sla},'risk_assessment':{'risk_score':risk}}\nfor t,p in tp.items():\n    # exact boundary should pass\n    a = mk(t, p['min_quality_score'], p['min_safety_score'], p['max_drift_score'], p['max_staleness_days'])\n    r = audit_artifact(a, policy)\n    print(t, 'boundary approved=', r['approved'], r['reasons'])\n\"\n", "duration": 3.0}
+  ]
+}

@@ -1,0 +1,11 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app# sed -i 's/(pl.col("drift_score") < max_d)/(pl.col("drift_score") <= max_d)/' app/pipeline.py
+root@ccd1d1562b12:/app# grep -n 'drift_score' app/pipeline.py
+13:        "drift_score": [evaluation.get("drift_score", 0.0)],
+24:         + pl.col("drift_score") * 0.20 + pl.lit(0.15)).alias("composite_score"),
+25:        pl.when(pl.col("drift_score") <= 0.03).then(pl.lit("low"))
+26:        .when(pl.col("drift_score") <= 0.10).then(pl.lit("medium"))
+37:    max_d = thresholds.get("max_drift_score", 0.0)
+43:        (pl.col("drift_score") <= max_d).alias("drift_ok"),
+root@ccd1d1562b12:/app#

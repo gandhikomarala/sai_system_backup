@@ -1,0 +1,6 @@
+{
+  "analysis": "All tests pass. The auditor now correctly:\n- Uses inclusive boundaries for all thresholds (quality >=, safety >=, drift <=, age <=)\n- Enforces lineage verification (staging, production) and complete lineage (production)\n- Enforces SLA tier sufficiency and risk score ceiling\n- Only produces rejection reasons from the authoritative VALIDATION REJECTION IDENTIFIERS list (removed kfactor/decay/latency/party_bonus/uncertainty)\n- No extra non-authoritative gates (composite/drift_risk/freshness) affecting decisions\n- HTTP endpoints work correctly\n\nThe fixture (canary) is approved. All boundary values pass at every tier, and just-below/above values reject with the correct reasons. The task is complete.\n\nSummary of fixes:\n1. pipeline.py: changed drift_ok from `< max_d` to `<= max_d` (inclusive boundary).\n2. pipeline.py: simplified compute_decision to base `approved` only on threshold gates (removed non-authoritative composite/drift_risk/freshness gates).\n3. auditor.py: removed non-authoritative rejection reasons (kfactor_too_high, decay_applied, latency_too_high, party_bonus_too_high, uncertainty_acceptable).",
+  "plan": "The fixes are complete and verified. Task done.",
+  "commands": [],
+  "task_complete": true
+}

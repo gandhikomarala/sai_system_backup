@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIONIX LLP — Enterprise IT Solutions & Business Consulting</title>
+<meta name="description" content="LIONIX Limited Liability Partnership — premium IT consulting, software engineering, cloud & DevOps, and business process solutions.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="shortcut icon" href="images/favicon.png" type="image/png">
+<link rel="icon" href="images/logo-icon.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<div id="preloader" class="preloader-overlay">
+  <div class="preloader-content">
+    <img src="images/logo-icon.png" alt="LIONIX" class="preloader-logo" width="52" height="52">
+    <div class="preloader-bar"><div class="preloader-fill"></div></div>
+  </div>
+</div>
+
+<nav class="navbar">
+  <a href="index.html" class="logo-container" aria-label="LIONIX Home">
+    <div class="logo-badge">
+      <img src="lionix-logo-transparent.png" alt="LionIX Enterprise Solutions" class="nav-logo" width="128" height="48">
+    </div>
+  </a>
+  <div class="menu-toggle" id="mobile-menu-btn" onclick="this.classList.toggle('active'); document.getElementById('navLinks').classList.toggle('active')">
+    <span></span><span></span><span></span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-secondary">Sign In</a>
+    <a href="register.html" class="btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+
+    <h1>Enterprise IT Solutions &amp; <span class="highlight">Business Consulting</span></h1>
+    <p class="hero-tagline">We architect, build, and scale enterprise-grade technology solutions that drive business growth and operational excellence across the globe.</p>
+    <div class="hero-cta">
+      <a href="#services" class="btn-primary">Explore Services</a>
+      <a href="#contact" class="btn-ghost">Talk to Us</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-stat">
+      <div class="hero-stat-num"><span class="counter" data-target="50">0</span>+</div>
+      <div class="hero-stat-label">Enterprise Clients</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num"><span class="counter" data-target="120">0</span>+</div>
+      <div class="hero-stat-label">Projects Delivered</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num"><span class="counter" data-target="98">0</span>%</div>
+      <div class="hero-stat-label">Client Satisfaction</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">24/7</div>
+      <div class="hero-stat-label">Support &amp; Consulting</div>
+    </div>
+  </div>
+</section>
+
+<section class="stats-bar fade-up">
+  <div class="stat-item"><span class="stat-number" data-count="8">0</span><span class="stat-plus">+</span><span class="stat-label">Years Experience</span></div>
+  <div class="stat-item"><span class="stat-number" data-count="120">0</span><span class="stat-plus">+</span><span class="stat-label">Projects Delivered</span></div>
+  <div class="stat-item"><span class="stat-number" data-count="50">0</span><span class="stat-plus">+</span><span class="stat-label">Enterprise Clients</span></div>
+  <div class="stat-item"><span class="stat-number" data-count="98">0</span><span class="stat-percent">%</span><span class="stat-label">Client Satisfaction</span></div>
+</section>
+
+<section class="section" id="services">
+  <div class="section-head fade-up">
+    <div class="label">Our Services</div>
+    <h2>Comprehensive Enterprise Solutions</h2>
+    <p>Deep technical expertise across IT and non-IT domains, delivered with enterprise-grade quality and reliability.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card fade-up">
+      <div class="service-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      </div>
+      <h3>IT Services</h3>
+      <ul class="service-list">
+        <li><span class="check gold">✔</span> <span><strong>Software Engineering:</strong> Enterprise solutions built in Python, Java, and Go.</span></li>
+        <li><span class="check gold">✔</span> <span><strong>Web Development:</strong> Modern applications using React, Node.js, and Next.js.</span></li>
+        <li><span class="check gold">✔</span> <span><strong>Cloud & DevOps:</strong> Multi-cloud architecture, Docker, Kubernetes, CI/CD.</span></li>
+        <li><span class="check gold">✔</span> <span><strong>Database Systems:</strong> PostgreSQL, MySQL, MongoDB — scale-ready design.</span></li>
+        <li><span class="check gold">✔</span> <span><strong>API & Microservices:</strong> Secure backend architecture and integrations.</span></li>
+      </ul>
+    </div>
+    <div class="service-card fade-up">
+      <div class="service-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <h3>Non-IT Services</h3>
+      <ul class="service-list">
+        <li><span class="check gold">✔</span> <span><strong>Customer Support:</strong> 24/7 inbound & outbound telecalling operations.</span></li>
+        <li><span class="check gold">✔</span> <span><strong>Medical Coding:</strong> HIPAA-compliant coding and healthcare audit operations.</span></li>
+        <li><span class="check gold">✔</span> <span><strong>HR Support:</strong> Payroll, benefits administration, and recruitment sourcing.</span></li>
+        <li><span class="check gold">✔</span> <span><strong>Business Operations:</strong> Back-office data handling, transcription, BPM.</span></li>
+        <li><span class="check gold">✔</span> <span><strong>Finance Outsourcing:</strong> Bookkeeping, accounting, and financial reporting.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="process">
+  <div class="section-head fade-up">
+    <div class="label">Our Methodology</div>
+    <h2>How We Deliver</h2>
+    <p>A structured, transparent approach from discovery through deployment and beyond.</p>
+  </div>
+  <div class="process-tabs fade-up">
+    <button class="sol-tab active" onclick="switchSolution('engineering', this)">Software</button>
+    <button class="sol-tab" onclick="switchSolution('cloud', this)">Cloud</button>
+    <button class="sol-tab" onclick="switchSolution('consulting', this)">Consulting</button>
+  </div>
+  <div class="process-grid fade-up">
+    <div class="timeline-grid" id="timelineContainer"></div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="section-head fade-up">
+    <div class="label">About LIONIX</div>
+    <h2>Mission, Vision &amp; Values</h2>
+    <p>Driven by purpose, powered by technology — building solutions that create lasting impact.</p>
+  </div>
+  <div class="mvs-grid">
+    <div class="mvs-card fade-up">
+      <div class="mvs-tag">Our Mission</div>
+      <h3>Mission</h3>
+      <p>To empower enterprises with innovative, reliable, and scalable technology solutions that drive measurable business outcomes.</p>
+      <ul>
+        <li>Enterprise-grade software with uncompromising quality</li>
+        <li>Long-term partnerships built on trust and results</li>
+        <li>Continuous innovation ahead of technology curves</li>
+      </ul>
+    </div>
+    <div class="mvs-card fade-up">
+      <div class="mvs-tag">Our Vision</div>
+      <h3>Vision</h3>
+      <p>To be the most trusted technology partner for enterprises worldwide, recognized for engineering excellence and unwavering commitment to client success.</p>
+    </div>
+    <div class="mvs-card fade-up">
+      <div class="mvs-tag">Our Values</div>
+      <h3>Core Values</h3>
+      <ul>
+        <li><strong>Integrity:</strong> Transparency and honesty in every interaction</li>
+        <li><strong>Excellence:</strong> Relentless pursuit of quality and craftsmanship</li>
+        <li><strong>Innovation:</strong> Embracing new technology and creative problem-solving</li>
+        <li><strong>Collaboration:</strong> Teamwork that amplifies individual strengths</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="gallery">
+  <div class="section-head fade-up">
+    <div class="label">Our Gallery</div>
+    <h2>Life at LIONIX</h2>
+    <p>A glimpse inside our workspace, our people, and the culture we build every day.</p>
+  </div>
+  <div class="gallery-strip-wrap fade-up">
+    <div class="gallery-strip">
+      <div class="gallery-img-wrap"><img src="images/pic1.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic2.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic3.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic4.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic5.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic6.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic1.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic2.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic3.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic4.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic5.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic6.webp" alt="" loading="lazy"></div>
+    </div>
+  </div>
+  <div class="gallery-strip-wrap fade-up" style="margin-top:16px;">
+    <div class="gallery-strip gallery-strip-reverse">
+      <div class="gallery-img-wrap"><img src="images/pic6.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic5.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic4.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic3.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic2.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic1.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic6.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic5.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic4.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic3.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic2.webp" alt="" loading="lazy"></div>
+      <div class="gallery-img-wrap"><img src="images/pic1.webp" alt="" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="section-head fade-up">
+    <div class="label">Contact Us</div>
+    <h2>Let's Build Something Great Together</h2>
+    <p>Have a project in mind? Reach out and let's discuss how LIONIX can help.</p>
+  </div>
+  <div class="contact-grid fade-up">
+    <div class="contact-info">
+      <div>
+        <h4>Email</h4>
+        <p>contact@lionix.com</p>
+      </div>
+      <div>
+        <h4>Phone</h4>
+        <p>+91-XXXXXXXXXX</p>
+      </div>
+      <div>
+        <h4>Location</h4>
+        <p>33, 1st Main, CBI Main Rd, HMT Layout, Ganganagar, Gramatana, Bengaluru, Karnataka 560032</p>
+      </div>
+    </div>
+    <form class="contact-form" onsubmit="event.preventDefault(); alert('Thank you! We will get back to you shortly.');">
+      <input type="text" placeholder="Your Name" required>
+      <input type="email" placeholder="Your Email" required>
+      <textarea rows="4" placeholder="Tell us about your project..." required></textarea>
+      <button type="submit" class="btn-primary" style="width:100%;">Send Message</button>
+    </form>
+  </div>
+</section>
+
+<section class="cta-section fade-up">
+  <div class="cta-content">
+    <h2>Ready to Transform Your Business?</h2>
+    <p>Partner with LIONIX and build enterprise-grade solutions that drive real results.</p>
+    <div class="hero-cta" style="justify-content: center;">
+      <a href="#contact" class="btn-primary">Start Your Project</a>
+      <a href="#services" class="btn-ghost">View Services</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo-badge footer-logo-badge">
+        <img src="lionix-logo-transparent.png" alt="LionIX Enterprise Solutions" class="nav-logo footer-logo" width="101" height="38">
+      </div>
+      <span>LIONIX Limited Liability Partnership</span>
+    </div>
+    <p>&copy; 2025 LIONIX LLP. All rights reserved.</p>
+  </div>
+</footer>
+
+
+
+<script>
+function animateStats() {
+  document.querySelectorAll('.stat-number').forEach(el => {
+    const target = parseInt(el.getAttribute('data-count'));
+    const inc = target / 40;
+    let cur = 0;
+    const update = () => {
+      cur += inc;
+      if (cur < target) { el.textContent = Math.ceil(cur); requestAnimationFrame(update); }
+      else el.textContent = target;
+    };
+    update();
+  });
+}
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { animateStats(); statsObserver.disconnect(); } });
+}, { threshold: 0.5 });
+const statsBar = document.querySelector('.stats-bar');
+if (statsBar) statsObserver.observe(statsBar);
+
+const SOLUTIONS_PROCESS = {
+  engineering: [
+    { step: "01", title: "Requirements & Scope", desc: "We map system requirements, data entities, APIs, and define clear delivery milestones with your team." },
+    { step: "02", title: "Architecture & Design", desc: "Our architects design scalable blueprints, select tech stacks, and create detailed specifications." },
+    { step: "03", title: "Agile Development", desc: "Iterative sprints delivering tested code with modern CI/CD practices and quality gates." },
+    { step: "04", title: "Deployment & Support", desc: "Production deployment with monitoring, performance optimization, and ongoing maintenance." }
+  ],
+  cloud: [
+    { step: "01", title: "Infrastructure Audit", desc: "Analyzing hosting, compute performance, networking, security, and cost optimization opportunities." },
+    { step: "02", title: "Migration Planning", desc: "Detailed roadmaps with risk assessment and rollback strategies for zero-downtime transitions." },
+    { step: "03", title: "Automation & Orchestration", desc: "IaC with Terraform, containerization with Docker/Kubernetes, automated CI/CD pipelines." },
+    { step: "04", title: "Security & Governance", desc: "Security best practices, compliance frameworks, monitoring, and incident response." }
+  ],
+  consulting: [
+    { step: "01", title: "Discovery & Assessment", desc: "Deep-dive into your processes, technology stack, team capabilities, and growth objectives." },
+    { step: "02", title: "Strategy Formulation", desc: "Comprehensive technology roadmap with prioritized initiatives and resource planning." },
+    { step: "03", title: "Implementation Support", desc: "Hands-on guidance through execution with regular checkpoints and course corrections." },
+    { step: "04", title: "Review & Iterate", desc: "Measuring outcomes against KPIs, refining strategy for continuous improvement." }
+  ]
+};
+
+function switchSolution(key, btn) {
+  document.querySelectorAll('.sol-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const container = document.getElementById('timelineContainer');
+  const steps = SOLUTIONS_PROCESS[key];
+  container.style.opacity = 0;
+  setTimeout(() => {
+    container.innerHTML = steps.map(s => `
+      <div class="timeline-step" style="opacity:0; animation: fadeUpStep 0.4s ease forwards;">
+        <div class="step-num">${s.step}</div>
+        <h4>${s.title}</h4>
+        <p>${s.desc}</p>
+      </div>
+    `).join('');
+    container.querySelectorAll('.timeline-step').forEach((el, i) => el.style.animationDelay = (i * 0.08) + 's');
+    container.style.opacity = 1;
+  }, 150);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const t = document.querySelector('.sol-tab');
+  if (t) switchSolution('engineering', t);
+});
+
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('preloader').classList.add('fade-out'), 400);
+});
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('revealed'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+function animateCounters() {
+  document.querySelectorAll('.counter').forEach(c => {
+    const t = parseInt(c.getAttribute('data-target'));
+    const inc = t / 40;
+    let cur = 0;
+    const u = () => {
+      cur += inc;
+      if (cur < t) { c.textContent = Math.ceil(cur); requestAnimationFrame(u); }
+      else c.textContent = t;
+    };
+    u();
+  });
+}
+
+const mo = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { animateCounters(); mo.disconnect(); } });
+}, { threshold: 0.5 });
+const ms = document.querySelector('.hero-right');
+if (ms) mo.observe(ms);
+</script>
+
+<style>
+@keyframes fadeUpStep {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</body>
+</html>

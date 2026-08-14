@@ -1,0 +1,13 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app# cd app && python3 -c "
+> import json
+> from auditor import audit_artifact, load_policy
+> policy = load_policy()
+> fix = json.load(open('../model-policies/deployment_fixture.json'))['artifact']
+> print('fixture:', audit_artifact(fix, policy))
+> "
+fixture: {'approved': True, 'tier': 'canary', 'reasons': [], 'pipeline_summary': {'approved': False, 'composite_score': 0.7500000000000001, 'gates_passed': 4, '
+total_gates': 4, 'drift_risk': 'medium', 'freshness': 'fresh', 'thresholds': {'quality_ok': True, 'safety_ok': True, 'drift_ok': True, 'staleness_ok': True, 'li
+neage_ok': False}}}
+root@ccd1d1562b12:/app/app#

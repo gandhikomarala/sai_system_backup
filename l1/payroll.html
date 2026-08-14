@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payroll — LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<style>
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+.card { background: rgba(13, 18, 36, 0.7); border: 1px solid rgba(0, 210, 255, 0.15); border-radius: 14px; padding: 1.5rem; transition: all 0.3s; }
+.card:hover { border-color: rgba(59, 130, 246, 0.3); transform: translateY(-2px); }
+.card-value { font-size: 2rem; font-weight: 800; color: #F1F5F9; line-height: 1; }
+.card-label { color: #94A3B8; font-size: 0.85rem; margin-top: 4px; }
+.spinner { display: flex; align-items: center; justify-content: center; padding: 3rem; }
+.spinner::after { content: ''; width: 32px; height: 32px; border: 3px solid rgba(0, 210, 255, 0.2); border-top-color: #0052D4; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { text-align: center; padding: 3rem; color: #64748B; font-size: 0.95rem; }
+.empty-state svg { width: 48px; height: 48px; stroke: #475569; margin-bottom: 1rem; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo">
+    <img src="lionix-logo-transparent.png" alt="LIONIX">
+    
+  </a>
+  <nav class="sidebar-nav"></nav>
+  <div class="sidebar-footer">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Payroll</h1>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <span>User</span>
+        <div class="topbar-avatar">US</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-content">
+    <div class="cards-grid" id="summaryCards"></div>
+    <div class="table-wrap" id="payrollContainer">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</main>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+(function() {
+  var token = sessionStorage.getItem('token');
+  var payload;
+  try { payload = JSON.parse(atob(token.split('.')[1])); } catch(e) { return; }
+  var role = payload.role || 'employee';
+  var isAdmin = role === 'admin' || role === 'hr_manager';
+
+  function statusBadge(status) {
+    var colors = { paid: '#10B981', pending: '#F59E0B', cancelled: '#EF4444' };
+    var c = colors[status] || '#64748B';
+    return '<span class="badge" style="background:' + c + '22;color:' + c + '">' + (status ? status.charAt(0).toUpperCase() + status.slice(1) : '—') + '</span>';
+  }
+
+  function monthName(m) {
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return months[(m || 1) - 1] || '—';
+  }
+
+  function formatCurrency(v) {
+    if (v === null || v === undefined) return '—';
+    return '₹ ' + Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function loadPayroll() {
+    var container = document.getElementById('payrollContainer');
+    var cards = document.getElementById('summaryCards');
+    container.innerHTML = '<div class="spinner"></div>';
+    cards.innerHTML = '';
+
+    var endpoint = isAdmin ? '/api/payroll' : '/api/payroll/me';
+
+    api(endpoint).then(function(resp) {
+      var data = resp.data || resp;
+      if (!data || !data.length) {
+        container.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4.5 4.5 0 0 0 0-9H6"/></svg><br>No payroll records found</div>';
+        return;
+      }
+
+      if (isAdmin) {
+        var total = data.reduce(function(sum, r) { return sum + (Number(r.net_pay) || 0); }, 0);
+        cards.innerHTML = '<div class="card"><div class="card-value">' + formatCurrency(total) + '</div><div class="card-label">Total Payroll</div></div>';
+      } else {
+        var latest = data[0];
+        cards.innerHTML = '<div class="card"><div class="card-value">' + formatCurrency(latest.net_pay) + '</div><div class="card-label">Your Latest Payslip — ' + monthName(latest.month) + ' ' + (latest.year || '') + '</div></div>';
+      }
+
+      var html = '<table><thead><tr><th>Employee Name</th><th>Department</th><th>Month</th><th>Year</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net Amount</th><th>Status</th></tr></thead><tbody>';
+      data.forEach(function(r) {
+        html += '<tr>';
+        html += '<td>' + (r.name || '—') + '</td>';
+        html += '<td>' + (r.department || '—') + '</td>';
+        html += '<td>' + monthName(r.month) + '</td>';
+        html += '<td>' + (r.year || '—') + '</td>';
+        html += '<td>' + formatCurrency(r.basic_pay) + '</td>';
+        html += '<td>' + formatCurrency(r.allowances) + '</td>';
+        html += '<td>' + formatCurrency(r.deductions) + '</td>';
+        html += '<td>' + formatCurrency(r.net_pay) + '</td>';
+        html += '<td>' + statusBadge(r.status) + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }).catch(function(e) {
+      container.innerHTML = '<div class="empty-state" style="color:#EF4444">Error loading payroll: ' + e.message + '</div>';
+    });
+  }
+
+  loadPayroll();
+  initSidebar();
+})();
+</script>
+</body>
+</html>

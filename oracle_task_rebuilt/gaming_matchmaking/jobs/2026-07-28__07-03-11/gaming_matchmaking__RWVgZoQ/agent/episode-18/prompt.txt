@@ -1,0 +1,19 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app/app# python3 -c "
+> import json
+> from auditor import audit_artifact, load_policy
+> policy = load_policy()
+> fix = json.load(open('../model-policies/deployment_fixture.json'))['artifact']
+> r = audit_artifact(fix, policy)
+> print('approved', r['approved'], 'pipeline approved', r['pipeline_summary']['approved'])
+> from app import create_app
+> c = create_app().test_client()
+> resp = c.post('/audit', json=fix)
+> print('http', resp.status_code, resp.get_json()['approved'])
+> print('health', c.get('/health').status_code)
+> "
+approved True pipeline approved True
+http 200 True
+health 200
+root@ccd1d1562b12:/app/app#

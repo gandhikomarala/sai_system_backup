@@ -1,0 +1,7 @@
+{
+  "analysis": "drift_ok boundary fixed. Now I'll remove the extra non-authoritative rejection reasons in auditor.py (kfactor, decay, latency, party_bonus, uncertainty). These reference thresholds keys that don't exist, so they're dead code but violate 'no rejection reason outside the list'. Let me remove those blocks.",
+  "plan": "Edit auditor.py to remove the extra reason blocks. I'll use Python to rewrite the file section, or use sed to delete the block of lines. Let me view line numbers first.",
+  "commands": [
+    {"keystrokes": "grep -n 'max_kfactor\\|max_decay\\|max_latency\\|max_party_bonus\\|max_uncertainty\\|# Deduplicate' app/auditor.py\n", "duration": 0.1}
+  ]
+}

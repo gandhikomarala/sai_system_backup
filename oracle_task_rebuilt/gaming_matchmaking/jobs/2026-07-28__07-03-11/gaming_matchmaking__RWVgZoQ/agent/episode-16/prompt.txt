@@ -1,0 +1,19 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app/app# sed -n '58,72p' pipeline.py
+    )
+    return evaluated
+
+def compute_decision(frame: pl.LazyFrame, thresholds: dict[str, Any], has_lineage: bool) -> pl.LazyFrame:
+    return frame.with_columns(
+        (pl.col("gates_passed") == pl.col("total_gates")).alias("thresholds_satisfied"),
+        (pl.col("composite_score") >= 0.80).alias("composite_sufficient"),
+        (pl.col("drift_risk") != pl.lit("high")).alias("drift_acceptable"),
+        (pl.col("freshness") != pl.lit("stale")).alias("freshness_acceptable"),
+        ((pl.col("gates_passed") == pl.col("total_gates"))
+         & (pl.col("composite_score") >= 0.80)
+         & (pl.col("drift_risk") != pl.lit("high"))
+         & (pl.col("freshness") != pl.lit("stale"))).alias("approved"),
+    )
+
+root@ccd1d1562b12:/app/app#

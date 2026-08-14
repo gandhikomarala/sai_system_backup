@@ -1,0 +1,7 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app# cd /app && python3 model-policies/policy_generator.py
+Policy generated: /app/generated/release_policy.json
+root@ccd1d1562b12:/app# ls generated
+release_policy.json
+root@ccd1d1562b12:/app#

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — LIONIX Enterprise Portal</title>
+<meta name="description" content="Secure login to the LIONIX Employee Portal. Access your workspace, attendance, leaves, payroll, and support.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="shortcut icon" href="images/favicon.png" type="image/png">
+<link rel="icon" href="images/logo-icon.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<nav class="flush">
+  <a href="index.html" class="logo-container">
+    <img src="lionix-logo-transparent.png" alt="LIONIX" class="nav-logo" style="height:44px;width:auto;">
+  </a>
+  <div class="nav-right">
+    <a href="index.html" class="btn-ghost" style="padding:6px 16px;font-size:13px;">
+      ← Back to Home
+    </a>
+    <span style="font-size:12px;font-weight:700;color:#0052D4;letter-spacing:1px;text-transform:uppercase;">
+      Secure Workspace
+    </span>
+  </div>
+</nav>
+
+<section class="auth-wrap">
+  <div class="auth-card">
+    <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#0052D4,#00D2FF);border-radius:22px 22px 0 0;"></div>
+
+    <a href="index.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:1.5rem;">
+      <img src="lionix-logo-transparent.png" alt="LIONIX" style="height:42px;width:auto;">
+    </a>
+
+    <h1>Welcome Back</h1>
+    <p class="sub">Sign in to your <strong style="color:#0052D4;">LIONIX</strong> workspace</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="you@company.com" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="password" placeholder="Enter your password" required>
+          <button type="button" class="password-toggle" onclick="togglePassword('password', this)" title="Toggle visibility">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary auth-submit" id="loginBtn">
+        Sign In to Portal
+      </button>
+    </form>
+
+    <div class="msg error" id="errorMsg"></div>
+    <div class="msg success" id="successMsg"></div>
+
+    <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(0,210,255,0.3),transparent);margin:24px 0;"></div>
+
+    <div class="auth-foot">
+      Contact your administrator for account access
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <span>&copy; 2026 LIONIX LLP. All rights reserved. &nbsp;|&nbsp; Enterprise Portal</span>
+  </div>
+</footer>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const errorEl = document.getElementById('errorMsg');
+  const successEl = document.getElementById('successMsg');
+  const btn = document.getElementById('loginBtn');
+
+  errorEl.style.display = 'none';
+  successEl.style.display = 'none';
+
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;display:inline-block;border-radius:50%;animation:spin 0.7s linear infinite;margin-right:8px;"></span> Signing in…';
+
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errorEl.textContent = data.error || 'Invalid credentials';
+      errorEl.style.display = 'block';
+      btn.disabled = false;
+      btn.innerHTML = original;
+      return;
+    }
+    sessionStorage.setItem('token', data.token);
+    sessionStorage.setItem('user', JSON.stringify(data.user));
+    const role = data.user.role;
+    const dashboards = {
+      employee: 'employee-dashboard.html',
+      admin: 'admin-dashboard.html',
+      hr_support: 'hr-support-dashboard.html',
+      hr_manager: 'hr-manager-dashboard.html',
+      project_manager: 'project-manager-dashboard.html',
+      client: 'client-dashboard.html',
+      team_leader: 'team-leader-dashboard.html',
+      business_dev: 'business-dev-dashboard.html'
+    };
+    successEl.textContent = 'Welcome back! Redirecting…';
+    successEl.style.display = 'block';
+    setTimeout(function() { window.location.href = dashboards[role] || 'index.html'; }, 500);
+  } catch (err) {
+    errorEl.textContent = 'Connection error. Please try again.';
+    errorEl.style.display = 'block';
+    btn.disabled = false;
+    btn.innerHTML = original;
+  }
+});
+
+function togglePassword(id, btn) {
+  var inp = document.getElementById(id);
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  } else {
+    inp.type = 'password';
+    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  }
+}
+</script>
+</body>
+</html>

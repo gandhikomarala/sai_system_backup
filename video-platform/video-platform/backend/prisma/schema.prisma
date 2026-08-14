@@ -1,0 +1,73 @@
+// Prisma schema - core entities for the MVP slice.
+// Additional tables (Payments, AuditLogs, Notifications, etc.) are
+// straightforward to add on top of this once the core loop works end-to-end.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  VENDOR
+  CANDIDATE
+}
+
+enum VideoStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id          String   @id @default(uuid())
+  phone       String   @unique
+  role        Role     @default(CANDIDATE)
+  vendorId    String?
+  vendor      Vendor?  @relation(fields: [vendorId], references: [id])
+  deviceId    String?
+  createdAt   DateTime @default(now())
+  refreshTokens RefreshToken[]
+  videos      Video[]
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Vendor {
+  id         String   @id @default(uuid())
+  vendorCode String   @unique
+  vendorName String
+  createdAt  DateTime @default(now())
+  users      User[]
+  videos     Video[]
+}
+
+model Video {
+  id              String      @id @default(uuid())
+  candidateId     String
+  candidate       User        @relation(fields: [candidateId], references: [id])
+  vendorId        String
+  vendor          Vendor      @relation(fields: [vendorId], references: [id])
+  category        String
+  durationSeconds Int
+  fileUrl         String
+  fileSize         Int
+  checksum        String?
+  status          VideoStatus @default(PENDING)
+  rejectionReason String?
+  deviceId        String?
+  latitude        Float?
+  longitude       Float?
+  createdAt       DateTime    @default(now())
+}

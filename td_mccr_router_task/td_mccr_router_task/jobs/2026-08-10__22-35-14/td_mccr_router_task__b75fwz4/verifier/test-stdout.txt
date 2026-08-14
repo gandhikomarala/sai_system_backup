@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.14, pytest-8.4.1, pluggy-1.6.0
+cachedir: /tmp/pytest_cache
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 20 items
+
+test_outputs.py ....................                                     [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_outputs.py::test_input_validation
+PASSED test_outputs.py::test_same_source_and_target
+PASSED test_outputs.py::test_basic_path_routing
+PASSED test_outputs.py::test_departure_window_and_waiting
+PASSED test_outputs.py::test_departure_window_blocked
+PASSED test_outputs.py::test_turn_penalties
+PASSED test_outputs.py::test_capacity_reservation_and_cancellation
+PASSED test_outputs.py::test_piecewise_time_dependent_flow
+PASSED test_outputs.py::test_shortcut_preprocessing
+PASSED test_outputs.py::test_lexicographical_tie_breaking
+PASSED test_outputs.py::test_unreachable_target
+PASSED test_outputs.py::test_dynamic_flow_factor_recalculated_on_each_query
+PASSED test_outputs.py::test_full_capacity_edge_excluded_forces_reroute
+PASSED test_outputs.py::test_turn_penalty_can_push_departure_past_edge_window
+PASSED test_outputs.py::test_tie_break_full_lexicographic_ordering_three_candidates
+PASSED test_outputs.py::test_reserve_path_zero_length_never_touches_capacity
+PASSED test_outputs.py::test_cancel_without_reserve_is_noop_and_clamped_at_zero
+PASSED test_outputs.py::test_interval_boundary_is_half_open
+PASSED test_outputs.py::test_shortcut_preprocessing_preserves_true_minimum_cost
+PASSED test_outputs.py::test_artifact_trailing_newline
+============================== 20 passed in 0.33s ==============================

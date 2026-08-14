@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: lionix-llp
+    runtime: node
+    repo: https://github.com/LionIx-llp95153/Lion-ix-website-
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

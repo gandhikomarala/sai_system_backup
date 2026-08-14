@@ -1,0 +1,180 @@
+{
+  "namespaces": [
+    {
+      "name": "Prod",
+      "labels": {
+        "team": "payments",
+        "env": "prod"
+      }
+    },
+    {
+      "name": "shared",
+      "labels": {
+        "team": "platform",
+        "env": "prod"
+      }
+    },
+    {
+      "name": "dev",
+      "labels": {
+        "team": "payments",
+        "env": "dev"
+      }
+    },
+    {
+      "name": "observability",
+      "labels": {
+        "team": "platform",
+        "env": "prod",
+        "purpose": "monitoring"
+      }
+    },
+    {
+      "name": "bad space",
+      "labels": {
+        "team": "broken"
+      }
+    }
+  ],
+  "pods": [
+    {
+      "namespace": "prod",
+      "name": "api",
+      "labels": {
+        "app": "api",
+        "tier": "frontend",
+        "track": "stable"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        },
+        {
+          "name": "metrics",
+          "port": 9090,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "namespace": "prod",
+      "name": "db",
+      "labels": {
+        "app": "db",
+        "tier": "data"
+      },
+      "ports": [
+        {
+          "name": "postgres",
+          "port": 5432,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "namespace": "prod",
+      "name": "worker",
+      "labels": {
+        "app": "worker",
+        "tier": "backend"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "namespace": "prod",
+      "name": "cache",
+      "labels": {
+        "app": "cache",
+        "tier": "data"
+      },
+      "ports": [
+        {
+          "name": "redis",
+          "port": 6379,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "namespace": "shared",
+      "name": "dns",
+      "labels": {
+        "app": "dns",
+        "tier": "infra"
+      },
+      "ports": [
+        {
+          "name": "dns",
+          "port": 53,
+          "protocol": "UDP"
+        },
+        {
+          "name": "dns-tcp",
+          "port": 53,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "namespace": "shared",
+      "name": "gateway",
+      "labels": {
+        "app": "gateway",
+        "tier": "edge"
+      },
+      "ports": [
+        {
+          "name": "https",
+          "port": 443,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "namespace": "observability",
+      "name": "prometheus",
+      "labels": {
+        "app": "prometheus",
+        "tier": "monitoring"
+      },
+      "ports": [
+        {
+          "name": "metrics",
+          "port": 9090,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "namespace": "dev",
+      "name": "api",
+      "labels": {
+        "app": "api",
+        "tier": "frontend",
+        "track": "canary"
+      },
+      "ports": [
+        {
+          "name": "http",
+          "port": 8080,
+          "protocol": "TCP"
+        }
+      ]
+    },
+    {
+      "namespace": "missing",
+      "name": "ghost",
+      "labels": {
+        "app": "ghost"
+      }
+    }
+  ]
+}

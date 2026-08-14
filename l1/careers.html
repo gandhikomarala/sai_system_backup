@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Careers — LIONIX LLP</title>
+<meta name="description" content="Join LIONIX — open positions across engineering, cloud, consulting, and business operations.">
+<link rel="stylesheet" href="style.css">
+<style>
+.careers-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:20px; margin-top:40px; }
+.job-card { background:#FFFFFF; border:1.5px solid #E2E8F0; border-radius:18px; padding:24px; transition:all .25s ease; position:relative; overflow:hidden; }
+.job-card:hover { transform:translateY(-4px); box-shadow:0 16px 40px rgba(0,82,212,0.10); border-color:rgba(0,82,212,0.35); }
+.job-card h3 { margin:0 0 8px; font-size:1.15rem; color:#0F172A; }
+.job-meta { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.job-tag { font-size:0.72rem; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; padding:5px 12px; border-radius:20px; background:rgba(0,210,255,0.10); color:#0052D4; }
+.job-tag.open { background:rgba(16,185,129,0.12); color:#059669; }
+.job-card p { color:#475569; font-size:0.92rem; line-height:1.65; margin:0 0 16px; }
+.apply-btn { display:inline-block; padding:10px 22px; border-radius:10px; background:linear-gradient(90deg,#0052D4,#00D2FF); color:#fff; font-weight:700; font-size:0.85rem; text-decoration:none; }
+.empty-state { grid-column:1/-1; text-align:center; padding:60px 20px; color:#64748B; }
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); z-index:1000; align-items:center; justify-content:center; padding:20px; }
+.modal-overlay.show { display:flex; }
+.modal-card { background:#fff; border-radius:18px; padding:28px; width:100%; max-width:460px; box-shadow:0 24px 60px rgba(2,6,23,0.3); }
+.modal-card h3 { margin:0 0 6px; color:#0F172A; }
+.modal-card .modal-sub { color:#64748B; font-size:0.88rem; margin:0 0 18px; }
+.modal-card label { display:block; font-size:0.8rem; font-weight:700; color:#334155; margin:12px 0 6px; }
+.modal-card input, .modal-card select { width:100%; padding:10px 12px; border:1.5px solid #E2E8F0; border-radius:10px; font-size:0.92rem; background:#fff; color:#0F172A; box-sizing:border-box; }
+.modal-card input:focus, .modal-card select:focus { outline:none; border-color:#0052D4; }
+.modal-actions { display:flex; gap:10px; margin-top:20px; }
+.modal-actions button { flex:1; padding:11px 0; border:none; border-radius:10px; font-weight:700; font-size:0.88rem; cursor:pointer; }
+.btn-submit { background:linear-gradient(90deg,#0052D4,#00D2FF); color:#fff; }
+.btn-cancel { background:#F1F5F9; color:#334155; }
+.form-msg { font-size:0.85rem; margin-top:12px; padding:10px 12px; border-radius:10px; display:none; }
+.form-msg.ok { display:block; background:rgba(16,185,129,0.1); color:#059669; }
+.form-msg.err { display:block; background:rgba(239,68,68,0.08); color:#DC2626; }
+.assess-box { margin-top:14px; padding:12px; background:rgba(0,210,255,0.08); border:1px dashed rgba(0,82,212,0.4); border-radius:10px; font-size:0.85rem; word-break:break-all; }
+.assess-box a { color:#0052D4; font-weight:700; }
+</style>
+</head>
+<body>
+
+<div class="modal-overlay" id="applyModal">
+  <div class="modal-card">
+    <h3>Apply for <span id="applyPosition"></span></h3>
+    <p class="modal-sub">Fill in your details and upload your resume. After submitting, you'll get an assessment link.</p>
+    <form id="applyForm" autocomplete="off">
+      <input type="hidden" id="applyPositionInput">
+      <label for="apName">Full Name *</label>
+      <input id="apName" required maxlength="255">
+      <label for="apEmail">Email *</label>
+      <input id="apEmail" type="email" required maxlength="255">
+      <label for="apPhone">Phone</label>
+      <input id="apPhone" maxlength="20">
+      <label for="apResume">Resume (PDF / DOC / TXT, max 5 MB) *</label>
+      <input id="apResume" type="file" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg" required>
+      <div class="form-msg" id="applyMsg"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeApplyModal()">Cancel</button>
+        <button type="submit" class="btn-submit" id="applySubmitBtn">Submit Application</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="bg-canvas">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<div id="preloader" class="preloader-overlay">
+  <div class="preloader-content">
+    <div class="preloader-bar"><div class="preloader-fill"></div></div>
+  </div>
+</div>
+
+<nav class="navbar">
+  <a href="index.html" class="logo-container">
+    <img src="lionix-logo-transparent.png" alt="LionIX" class="nav-logo">
+  </a>
+  <div class="menu-toggle" id="mobile-menu-btn" onclick="this.classList.toggle('active'); document.getElementById('navLinks').classList.toggle('active')">
+    <span></span><span></span><span></span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="index.html#services">Services</a></li>
+    <li><a href="blogs.html">Blogs</a></li>
+    <li><a href="careers.html" class="active">Careers</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-primary">Login</a>
+  </div>
+</nav>
+
+<section class="hero" style="padding:110px 6% 70px;">
+  <div class="hero-left">
+    <h1>Build Your Career at <span class="highlight">LIONIX</span></h1>
+    <p class="hero-tagline">We're always looking for talented people across engineering, cloud, consulting, and business operations. Join a team that values growth, craft, and impact.</p>
+    <div class="hero-cta">
+      <a href="#openings" class="btn-primary">View Openings</a>
+      <a href="mailto:careers@lionix.com" class="btn-ghost">Send Your Resume</a>
+    </div>
+  </div>
+  <div class="hero-right" style="position:relative;">
+    <div class="hero-stat">
+      <div class="hero-stat-num">50+</div>
+      <div class="hero-stat-label">Team Members</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">8+</div>
+      <div class="hero-stat-label">Years Experience</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">24/7</div>
+      <div class="hero-stat-label">Global Operations</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="openings">
+  <div class="section-head fade-up">
+    <div class="label">Open Positions</div>
+    <h2>Current Openings</h2>
+    <p>Explore roles across our teams. Don't see a fit? Email your resume to <strong>careers@lionix.com</strong> — we'd love to hear from you.</p>
+  </div>
+  <div class="careers-grid fade-up" id="openingsGrid">
+    <div class="empty-state" style="grid-column:1/-1;">Loading openings…</div>
+  </div>
+</section>
+
+<section class="cta-section fade-up">
+  <div class="cta-content">
+    <h2>Don't see the right role?</h2>
+    <p>Send us your resume and we'll keep you in mind for upcoming opportunities.</p>
+    <div class="hero-cta" style="justify-content: center;">
+      <a href="mailto:careers@lionix.com" class="btn-primary">careers@lionix.com</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="lionix-logo-transparent.png" alt="LIONIX" style="height:32px;width:auto;">
+      <span>LIONIX Limited Liability Partnership</span>
+    </div>
+    <p>&copy; 2026 LIONIX LLP. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fmtDate(d) { try { return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d || ''; } }
+
+document.addEventListener('DOMContentLoaded', function () {
+  fetch('/api/careers')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      var grid = document.getElementById('openingsGrid');
+      var jobs = (data && data.data) || [];
+      if (!jobs.length) {
+        grid.innerHTML = '<div class="empty-state">No open positions right now. Check back soon or email us your resume.</div>';
+        return;
+      }
+      grid.innerHTML = jobs.map(function (j) {
+        var status = (j.status === 'open') ? '<span class="job-tag open">● Open</span>' : '<span class="job-tag">In Progress</span>';
+        return '<div class="job-card">' +
+          '<h3>' + esc(j.position) + '</h3>' +
+          '<div class="job-meta">' + status +
+          (j.department ? '<span class="job-tag">' + esc(j.department) + '</span>' : '') +
+          (j.openings ? '<span class="job-tag">' + j.openings + ' Position' + (j.openings > 1 ? 's' : '') + '</span>' : '') +
+          '</div>' +
+          '<p>Posted ' + fmtDate(j.created_at) + '</p>' +
+          '<button class="apply-btn" style="border:none;cursor:pointer;" onclick="openApplyModal(' + j.id + ', \'' + esc(j.position).replace(/'/g, "\\'") + '\')">Apply Now</button>' +
+          '</div>';
+      }).join('');
+    })
+    .catch(function () {
+      document.getElementById('openingsGrid').innerHTML = '<div class="empty-state">Could not load openings. Please try again later.</div>';
+    });
+});
+
+window.addEventListener('load', function () {
+  setTimeout(function () { document.getElementById('preloader').classList.add('fade-out'); }, 400);
+});
+
+function openApplyModal(id, position) {
+  document.getElementById('applyPosition').textContent = position;
+  document.getElementById('applyPositionInput').value = id;
+  document.getElementById('applyForm').reset();
+  var msg = document.getElementById('applyMsg');
+  msg.className = 'form-msg';
+  msg.textContent = '';
+  document.getElementById('applyModal').classList.add('show');
+}
+
+function closeApplyModal() {
+  document.getElementById('applyModal').classList.remove('show');
+}
+
+document.getElementById('applyForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var btn = document.getElementById('applySubmitBtn');
+  var msg = document.getElementById('applyMsg');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+  var fd = new FormData();
+  fd.append('applicant_name', document.getElementById('apName').value);
+  fd.append('email', document.getElementById('apEmail').value);
+  fd.append('phone', document.getElementById('apPhone').value);
+  fd.append('position', document.getElementById('applyPosition').textContent);
+  fd.append('resume', document.getElementById('apResume').files[0]);
+  fetch('/api/applications', { method: 'POST', body: fd })
+    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+    .then(function (res) {
+      if (res.ok) {
+        msg.className = 'form-msg ok';
+        msg.innerHTML = '<strong>Application received!</strong> ' + esc(res.data.message) +
+          (res.data.assessmentLink
+            ? '<div class="assess-box">Your assessment link: <a href="' + esc(res.data.assessmentLink) + '" target="_blank">Start Assessment (20 min)</a></div>'
+            : '');
+        btn.textContent = 'Done';
+      } else {
+        msg.className = 'form-msg err';
+        msg.textContent = res.data.error || 'Submission failed. Please try again.';
+        btn.disabled = false;
+        btn.textContent = 'Submit Application';
+      }
+    })
+    .catch(function () {
+      msg.className = 'form-msg err';
+      msg.textContent = 'Network error. Please try again.';
+      btn.disabled = false;
+      btn.textContent = 'Submit Application';
+    });
+});
+
+document.getElementById('applyModal').addEventListener('click', function (e) {
+  if (e.target === this) closeApplyModal();
+});
+</script>
+</body>
+</html>

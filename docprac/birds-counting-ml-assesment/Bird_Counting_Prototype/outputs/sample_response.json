@@ -1,0 +1,23 @@
+{
+  "counts": [
+    {
+      "timestamp": 0,
+      "count": 10
+    }
+  ],
+  "tracks_sample": [
+    {
+      "id": 1,
+      "bbox": [
+        100,
+        50,
+        180,
+        160
+      ]
+    }
+  ],
+  "weight_estimates": {
+    "unit": "index",
+    "aggregate": 4200
+  }
+}

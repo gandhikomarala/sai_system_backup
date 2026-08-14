@@ -1,0 +1,20 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app# sed -i '74,102d' app/auditor.py
+root@ccd1d1562b12:/app# sed -n '68,82p' app/auditor.py
+    if sla_order.get(actual_tier, 0) < sla_order.get(min_sla, 0):
+        reasons.append("sla_tier_insufficient")
+
+    risk_score = risk.get("risk_score", 0.0) if risk else 0.0
+    if risk_score > 0.7:
+        reasons.append("risk_score_too_high")
+    # Deduplicate
+    unique_reasons = list(dict.fromkeys(reasons))
+    approved = len(unique_reasons) == 0
+
+    if approved:
+        metrics_collector.increment_counter("artifacts_approved")
+        metrics_collector.increment_counter(f"artifacts_approved_{tier}")
+    else:
+        metrics_collector.increment_counter("artifacts_rejected")
+root@ccd1d1562b12:/app#

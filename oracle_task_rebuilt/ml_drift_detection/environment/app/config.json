@@ -1,0 +1,7 @@
+{
+  "task_id": "ml_drift_detection",
+  "task_name": "Concept Drift Detection Pipeline",
+  "category": "drift_detect",
+  "service": "artifact-auditor",
+  "policy_source": "/app/generated/release_policy.json"
+}

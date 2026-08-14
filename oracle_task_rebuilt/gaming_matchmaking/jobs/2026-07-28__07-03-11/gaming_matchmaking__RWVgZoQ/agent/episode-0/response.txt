@@ -1,0 +1,10 @@
+I'll start by exploring the repository structure and understanding the current state.
+
+{
+  "analysis": "Starting fresh. I need to explore the repository structure to understand the codebase.",
+  "plan": "First explore the directory structure, then read the authoritative governance document, the code files, and run the tests to see what's failing.",
+  "commands": [
+    {"keystrokes": "cd /app && ls -la\n", "duration": 0.1},
+    {"keystrokes": "ls -la governance model-policies app tests\n", "duration": 0.1}
+  ]
+}

@@ -1,0 +1,50 @@
+# Master Pipeline Configuration for Viral Short Video Generation System
+
+pipeline:
+  # Mode: 'mock' (local FFmpeg synthesis) or 'live' (external APIs)
+  mode: "mock"
+  output_directory: "output"
+  cache_directory: "cache"
+
+render:
+  aspect_ratio: "9:16"
+  width: 1080
+  height: 1920
+  fps: 30
+  codec: "libx264"
+  pix_fmt: "yuv420p"
+  crf: 18
+  audio:
+    sample_rate: 44100
+    channels: 2
+    bitrate: "192k"
+
+apis:
+  openai:
+    model: "gpt-4o"
+    temperature: 0.7
+  gemini:
+    model: "gemini-1.5-pro"
+    temperature: 0.3
+  elevenlabs:
+    voice_id: "21m00Tcm4TlvDq8ikWAM" # Rachel default
+    model_id: "eleven_monolingual_v1"
+  leonardo:
+    model_id: "6bef9f1b-71cb-40e7-96a7-2e27c75b22b0" # Leonardo Diffusion XL
+  kling:
+    duration_seconds: 5
+
+characters:
+  - name: "Leo"
+    description: "Leo: 35-year-old explorer, scarred right cheek, dark leather coat, amber eyes, short brown stubble hair."
+    face_reference: "config/templates/leo_reference.png"
+
+subtitles:
+  font_name: "Arial"
+  font_size: 24
+  primary_color: "&H00FFFF" # Yellow in ASS/SSA hex format
+  secondary_color: "&H0000FF" # Red
+  outline_color: "&H000000" # Black
+  back_color: "&H80000000" # Translucent shadow
+  bold: true
+  alignment: 2 # Centered at the bottom

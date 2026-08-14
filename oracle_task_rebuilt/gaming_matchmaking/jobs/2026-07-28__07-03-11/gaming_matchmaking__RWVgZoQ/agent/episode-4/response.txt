@@ -1,0 +1,7 @@
+{
+  "analysis": "Found several bugs in pipeline.py:\n1. `drift_ok` uses `< max_d` (strict) but boundaries should be inclusive -> should be `<= max_d`.\n2. `compute_decision` adds extra gates not defined by document: `composite_sufficient` (composite_score >= 0.80), `drift_acceptable`, `freshness_acceptable`. These are not authoritative gates - the `approved` flag ANDs them in, causing false rejections. Only threshold gates should matter.\n\nNow let me read auditor.py to understand the overall decision flow.",
+  "plan": "Read auditor.py, app.py, metrics.py, config.json.",
+  "commands": [
+    {"keystrokes": "cat app/auditor.py\n", "duration": 0.1}
+  ]
+}

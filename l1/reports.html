@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Reports — LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<style>
+.spinner { display: flex; align-items: center; justify-content: center; padding: 3rem; }
+.spinner::after { content: ''; width: 32px; height: 32px; border: 3px solid rgba(0, 210, 255, 0.2); border-top-color: #0052D4; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { text-align: center; padding: 3rem; color: #64748B; font-size: 0.95rem; }
+.empty-state svg { width: 48px; height: 48px; stroke: #475569; margin-bottom: 1rem; }
+.btn { padding: 0.7rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; font-family: inherit; display: inline-flex; align-items: center; gap: 8px; }
+.btn-primary { background: #0052D4; color: #fff; }
+.btn-success { background: #10B981; color: #fff; }
+.btn-secondary { background: rgba(59, 130, 246, 0.1); color: #94A3B8; border: 1px solid rgba(0, 210, 255, 0.25); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.section { background: rgba(13, 18, 36, 0.7); border: 1px solid rgba(0, 210, 255, 0.15); border-radius: 14px; padding: 1.5rem; margin-bottom: 2rem; }
+.section h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: #F1F5F9; }
+.section-sub { color: #94A3B8; font-size: 0.85rem; margin-bottom: 1.25rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; color: #94A3B8; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+.form-group input, .form-group textarea { width: 100%; padding: 0.7rem 1rem; background: rgba(13, 18, 36, 0.7); border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 8px; color: #F1F5F9; font-size: 0.9rem; font-family: inherit; outline: none; transition: border 0.2s; }
+.form-group input:focus, .form-group textarea:focus { border-color: #0052D4; }
+.form-group textarea { min-height: 140px; resize: vertical; line-height: 1.6; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; align-items: center; }
+.filter-chip { padding: 0.45rem 1.1rem; border-radius: 18px; font-size: 0.8rem; font-weight: 600; cursor: pointer; border: 1px solid rgba(0, 210, 255, 0.25); color: #94A3B8; background: transparent; transition: all 0.2s; font-family: inherit; }
+.filter-chip:hover { color: #F1F5F9; border-color: #0052D4; }
+.filter-chip.active { background: rgba(0, 82, 212, 0.25); border-color: #0052D4; color: #fff; }
+.search-box { flex: 1; min-width: 220px; padding: 0.65rem 1rem; background: rgba(13, 18, 36, 0.7); border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 8px; color: #F1F5F9; font-family: inherit; font-size: 0.9rem; outline: none; }
+.search-box:focus { border-color: #0052D4; }
+.report-card { background: rgba(13, 18, 36, 0.7); border: 1px solid rgba(0, 210, 255, 0.12); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+.report-card:hover { border-color: rgba(59, 130, 246, 0.3); }
+.report-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.report-author { font-weight: 700; color: #F1F5F9; font-size: 0.95rem; }
+.report-meta { color: #64748B; font-size: 0.78rem; margin-top: 2px; }
+.report-title { color: #00D2FF; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; }
+.report-text { color: #CBD5E1; font-size: 0.88rem; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.72rem; font-weight: 600; }
+.badge-submitted { background: rgba(16, 185, 129, 0.15); color: #10B981; }
+.badge-role { background: rgba(0, 82, 212, 0.2); color: #93C5FD; }
+.section-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.25rem; color: #F1F5F9; }
+.date-input { padding: 0.55rem 0.9rem; background: rgba(13, 18, 36, 0.7); border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 8px; color: #F1F5F9; font-family: inherit; font-size: 0.85rem; outline: none; }
+.date-input:focus { border-color: #0052D4; }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo">
+    <img src="lionix-logo-transparent.png" alt="LIONIX">
+  </a>
+  <nav class="sidebar-nav"></nav>
+  <div class="sidebar-footer">
+    <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</a>
+  </div>
+</aside>
+<main class="main-content">
+  <div class="topbar">
+    <h1>Daily Reports</h1>
+    <div class="topbar-right">
+      <div class="topbar-user"><span>User</span><div class="topbar-avatar">US</div></div>
+    </div>
+  </div>
+  <div class="page-content">
+
+    <div class="section" id="todaySection">
+      <h3 id="todayHeading">Today's Report</h3>
+      <p class="section-sub" id="todaySub">Write what you worked on today, from morning to evening.</p>
+      <div id="todayForm">
+        <div class="form-group"><label>Report Title</label><input type="text" id="fTitle" maxlength="255" placeholder="e.g. HRMS Module Development"></div>
+        <div class="form-group"><label>Work Done (Morning → Evening)</label><textarea id="fWork" maxlength="10000" placeholder="Describe in detail everything you did today — tasks completed, meetings attended, progress made, blockers faced..."></textarea></div>
+        <div class="form-group"><label>Work Plan (Tomorrow)</label><textarea id="fPlan" maxlength="5000" placeholder="What do you plan to work on next?"></textarea></div>
+        <button class="btn btn-success" id="submitBtn">Submit Report</button>
+      </div>
+      <div id="todayDone" style="display:none">
+        <div class="report-card">
+          <div class="report-head">
+            <div>
+              <div class="report-author">Your Report — <span id="doneDate"></span></div>
+              <div class="report-meta">Submitted <span id="doneTime"></span></div>
+            </div>
+            <span class="badge badge-submitted">Submitted</span>
+          </div>
+          <div class="report-title" id="doneTitle"></div>
+          <div class="report-text" id="doneWork"></div>
+        </div>
+        <button class="btn btn-secondary" id="editBtn">Edit Report</button>
+      </div>
+    </div>
+
+    <div class="section" id="analyticsSection" style="display:none">
+      <h3>Workflow Analytics</h3>
+      <p class="section-sub">Submission trends and approval rates across your team.</p>
+      <div class="filters">
+        <button class="filter-chip active" data-anrange="7">Last 7 Days</button>
+        <button class="filter-chip" data-anrange="30">Last 30 Days</button>
+        <button class="filter-chip" data-anrange="90">Last 90 Days</button>
+        <button class="btn btn-secondary" id="exportCsvBtn" style="margin-left:auto;">Export CSV</button>
+        <button class="btn btn-secondary" id="exportPdfBtn">Export PDF</button>
+      </div>
+      <div id="analyticsCards" style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;"></div>
+      <div id="analyticsGrid"></div>
+    </div>
+
+    <div class="section">
+      <h3>My Reports</h3>
+      <div class="filters" id="myFilters">
+        <button class="filter-chip active" data-range="today">Today</button>
+        <button class="filter-chip" data-range="week">Last Week</button>
+        <button class="filter-chip" data-range="month">Last Month</button>
+        <button class="filter-chip" data-range="all">All</button>
+      </div>
+      <div id="myReports"></div>
+    </div>
+
+    <div class="section" id="teamSection" style="display:none">
+      <h3>Team Reports</h3>
+      <p class="section-sub" id="teamSub">Daily reports from people you manage.</p>
+      <div class="filters">
+        <input type="text" class="search-box" id="teamSearch" placeholder="Search by name…">
+        <button class="filter-chip active" data-teamrange="today">Today</button>
+        <button class="filter-chip" data-teamrange="week">Last Week</button>
+        <button class="filter-chip" data-teamrange="month">Last Month</button>
+        <button class="filter-chip" data-teamrange="all">All</button>
+      </div>
+      <div class="filters">
+        <button class="filter-chip active" data-teamstatus="">All Status</button>
+        <button class="filter-chip" data-teamstatus="submitted">Pending</button>
+        <button class="filter-chip" data-teamstatus="approved">Approved</button>
+        <button class="filter-chip" data-teamstatus="rejected">Rejected</button>
+      </div>
+      <div id="teamReports"></div>
+    </div>
+
+  </div>
+</main>
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+(function() {
+  var token = sessionStorage.getItem('token');
+  var payload = {};
+  try { payload = JSON.parse(atob(token.split('.')[1])); } catch(e) {}
+  var role = payload.role || 'employee';
+
+  var VIEW = {
+    admin: ['admin','hr_manager','project_manager','hr_support','team_leader','employee','business_dev','client'],
+    hr_manager: ['hr_manager','hr_support','team_leader','employee'],
+    project_manager: ['project_manager','hr_support','team_leader','employee'],
+    team_leader: ['team_leader','employee'],
+    hr_support: ['hr_support'],
+    employee: ['employee'],
+    business_dev: ['business_dev'],
+    client: ['client']
+  };
+  var canViewTeam = (VIEW[role] || []).length > 1;
+  var isAdmin = role === 'admin';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmtDate(d) {
+    if (!d) return '—';
+    var dt = new Date(String(d).length > 10 ? d : d + 'T00:00:00');
+    return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function fmtTime(d) {
+    if (!d) return '—';
+    var dt = new Date(d);
+    return dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  }
+  function rangeDates(range) {
+    var today = new Date();
+    var from = null;
+    if (range === 'today') from = today.toISOString().split('T')[0];
+    if (range === 'week') { var d = new Date(today); d.setDate(d.getDate() - 7); from = d.toISOString().split('T')[0]; }
+    if (range === 'month') { var d2 = new Date(today); d2.setDate(d2.getDate() - 30); from = d2.toISOString().split('T')[0]; }
+    return from;
+  }
+  function roleLabel(r) {
+    return String(r || '').replace(/_/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); });
+  }
+  function statusBadge(status) {
+    var s = status || 'submitted';
+    var label = s === 'approved' ? 'Approved' : s === 'rejected' ? 'Rejected' : 'Pending Approval';
+    return '<span class="badge badge-submitted" style="' +
+      (s === 'approved' ? 'background:rgba(16,185,129,0.15);color:#10B981;' : s === 'rejected' ? 'background:rgba(239,68,68,0.12);color:#F87171;' : 'background:rgba(245,158,11,0.12);color:#F59E0B;') +
+      '">' + label + '</span>';
+  }
+  var canReview = ['admin', 'hr_manager', 'team_leader'].indexOf(role) > -1;
+  var canAnalytics = ['admin', 'hr_manager', 'team_leader', 'project_manager', 'hr_support'].indexOf(role) > -1;
+
+  function renderCards(list, container, showAuthor, allowReview) {
+    if (!list || !list.length) {
+      container.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><br>No reports found</div>';
+      return;
+    }
+    container.innerHTML = list.map(function(r) {
+      var author = showAuthor
+        ? '<div class="report-author">' + esc(r.name) + '</div><div class="report-meta">' + esc(roleLabel(r.role)) + (r.department ? ' · ' + esc(r.department) : '') + '</div>'
+        : '<div class="report-author">Report — ' + fmtDate(r.report_date) + '</div><div class="report-meta">Submitted ' + fmtTime(r.submitted_at) + '</div>';
+      var reviewed = r.approved_by_name
+        ? '<div class="report-meta">Reviewed by ' + esc(r.approved_by_name) + (r.reviewed_at ? ' · ' + fmtTime(r.reviewed_at) : '') + '</div>'
+        : '';
+      var actions = '';
+      if (allowReview && r.status !== 'approved' && r.status !== 'rejected') {
+        actions = '<div class="filters" style="margin-top:0.9rem;margin-bottom:0;">' +
+          '<button class="btn btn-success" style="padding:0.45rem 1.1rem;font-size:0.8rem;" onclick="reviewReport(' + r.id + ',\'approve\',this)">Approve</button>' +
+          '<button class="btn" style="padding:0.45rem 1.1rem;font-size:0.8rem;background:rgba(239,68,68,0.12);color:#F87171;" onclick="reviewReport(' + r.id + ',\'reject\',this)">Reject</button>' +
+          '</div>';
+      }
+      return '<div class="report-card" id="rep-' + r.id + '">' +
+        '<div class="report-head"><div>' + author + '</div>' + statusBadge(r.status) + '</div>' +
+        (r.title ? '<div class="report-title">' + esc(r.title) + '</div>' : '') +
+        '<div class="report-text">' + esc(r.work_done) + '</div>' +
+        (r.work_plan ? '<div class="report-meta" style="margin-top:0.6rem;"><strong style="color:#00D2FF;">Plan:</strong> ' + esc(r.work_plan) + '</div>' : '') +
+        reviewed + actions +
+        '</div>';
+    }).join('');
+  }
+
+  window.reviewReport = function(id, action, btn) {
+    btn.disabled = true;
+    api('/api/reports/daily/' + id + '/' + action, { method: 'PUT' })
+      .then(function() {
+        toast('Report ' + (action === 'approve' ? 'approved' : 'rejected'), action === 'approve' ? 'success' : 'warning');
+        var card = document.getElementById('rep-' + id);
+        if (card) card.style.opacity = '0.35';
+        loadTeam();
+      })
+      .catch(function(e) { toast(e.message || 'Action failed', 'error'); btn.disabled = false; });
+  };
+
+  // ── Workflow analytics ──
+  var anRange = 7;
+  if (canAnalytics) {
+    document.getElementById('analyticsSection').style.display = '';
+    loadAnalytics();
+  }
+  function loadAnalytics() {
+    api('/api/reports/analytics?days=' + anRange).then(function(d) {
+      var cards = document.getElementById('analyticsCards');
+      var s = d.summary || {};
+      var streak = d.streak || 0;
+      cards.innerHTML =
+        '<div class="report-card" style="flex:1;min-width:150px;margin:0;"><div class="report-title">Total Reports</div><div style="font-size:1.7rem;font-weight:800;color:#F1F5F9;">' + (s.total || 0) + '</div></div>' +
+        '<div class="report-card" style="flex:1;min-width:150px;margin:0;"><div class="report-title">Approved</div><div style="font-size:1.7rem;font-weight:800;color:#10B981;">' + (s.approved || 0) + '</div></div>' +
+        '<div class="report-card" style="flex:1;min-width:150px;margin:0;"><div class="report-title">Rejected</div><div style="font-size:1.7rem;font-weight:800;color:#F87171;">' + (s.rejected || 0) + '</div></div>' +
+        '<div class="report-card" style="flex:1;min-width:150px;margin:0;"><div class="report-title">Avg Length</div><div style="font-size:1.7rem;font-weight:800;color:#F1F5F9;">' + (s.avg_length || 0) + ' ch</div></div>' +
+        '<div class="report-card" style="flex:1;min-width:150px;margin:0;"><div class="report-title">Streak (days)</div><div style="font-size:1.7rem;font-weight:800;color:#00D2FF;">' + streak + '</div></div>';
+      var grid = document.getElementById('analyticsGrid');
+      var emps = d.employees || [];
+      if (!emps.length) { grid.innerHTML = ''; return; }
+      grid.innerHTML = '<h3 style="font-size:0.95rem;font-weight:700;margin:0 0 0.8rem;color:#F1F5F9;">Per-Employee Tracking</h3>' +
+        '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.85rem;">' +
+        '<thead><tr style="color:#94A3B8;text-align:left;">' +
+        '<th style="padding:0.5rem;border-bottom:1px solid rgba(0,210,255,0.15);">Employee</th>' +
+        '<th style="padding:0.5rem;border-bottom:1px solid rgba(0,210,255,0.15);">Department</th>' +
+        '<th style="padding:0.5rem;border-bottom:1px solid rgba(0,210,255,0.15);">Last Report</th>' +
+        '<th style="padding:0.5rem;border-bottom:1px solid rgba(0,210,255,0.15);">Last Status</th>' +
+        '<th style="padding:0.5rem;border-bottom:1px solid rgba(0,210,255,0.15);">Report Days</th>' +
+        '<th style="padding:0.5rem;border-bottom:1px solid rgba(0,210,255,0.15);">Approved Total</th>' +
+        '</tr></thead><tbody>' +
+        emps.map(function(e) {
+          var lastCol = e.last_report
+            ? (e.last_status === 'approved' ? '<span style="color:#10B981;">Approved</span>' : e.last_status === 'rejected' ? '<span style="color:#F87171;">Rejected</span>' : '<span style="color:#F59E0B;">Pending</span>')
+            : '<span style="color:#64748B;">No reports</span>';
+          return '<tr>' +
+            '<td style="padding:0.5rem;border-bottom:1px solid rgba(148,163,184,0.08);color:#F1F5F9;">' + esc(e.name) + '</td>' +
+            '<td style="padding:0.5rem;border-bottom:1px solid rgba(148,163,184,0.08);color:#CBD5E1;">' + esc(e.department || '—') + '</td>' +
+            '<td style="padding:0.5rem;border-bottom:1px solid rgba(148,163,184,0.08);color:#CBD5E1;">' + fmtDate(e.last_report) + '</td>' +
+            '<td style="padding:0.5rem;border-bottom:1px solid rgba(148,163,184,0.08);color:#CBD5E1;">' + lastCol + '</td>' +
+            '<td style="padding:0.5rem;border-bottom:1px solid rgba(148,163,184,0.08);color:#CBD5E1;">' + (e.report_days || 0) + '</td>' +
+            '<td style="padding:0.5rem;border-bottom:1px solid rgba(148,163,184,0.08);color:#CBD5E1;">' + (e.approved_total || 0) + '</td>' +
+            '</tr>';
+        }).join('') + '</tbody></table></div>';
+    }).catch(function() {
+      document.getElementById('analyticsCards').innerHTML = '<div class="empty-state" style="color:#EF4444">Could not load analytics</div>';
+    });
+  }
+
+  document.querySelectorAll('#analyticsSection .filter-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('#analyticsSection .filter-chip').forEach(function(c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      anRange = parseInt(chip.dataset.anrange) || 7;
+      loadAnalytics();
+    });
+  });
+
+  function downloadExport(format) {
+    var token = sessionStorage.getItem('token');
+    var q = '/api/reports/daily/export?format=' + format + '&days=' + anRange;
+    fetch(q, { headers: { Authorization: 'Bearer ' + token } })
+      .then(function(r) {
+        if (!r.ok) throw new Error('Export failed');
+        return r.blob();
+      })
+      .then(function(blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'daily-reports.' + (format === 'pdf' ? 'html' : 'csv');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      })
+      .catch(function(e) { toast(e.message || 'Export failed', 'error'); });
+  }
+  document.getElementById('exportCsvBtn').addEventListener('click', function() { downloadExport('csv'); });
+  document.getElementById('exportPdfBtn').addEventListener('click', function() { downloadExport('pdf'); });
+
+  // ── Today's report ──
+  var myRange = 'today';
+  var myListEl = document.getElementById('myReports');
+
+  function loadToday() {
+    api('/api/reports/daily?from=' + new Date().toISOString().split('T')[0] + '&to=' + new Date().toISOString().split('T')[0]).then(function(r) {
+      var today = (r.data || []).filter(function(x) {
+        var d = String(x.report_date).substring(0, 10);
+        return d === new Date().toISOString().split('T')[0];
+      })[0];
+      if (today) {
+        document.getElementById('todayForm').style.display = 'none';
+        document.getElementById('todayDone').style.display = '';
+        document.getElementById('doneDate').textContent = fmtDate(today.report_date);
+        document.getElementById('doneTime').textContent = fmtTime(today.submitted_at);
+        document.getElementById('doneTitle').textContent = today.title || '';
+        document.getElementById('doneWork').textContent = today.work_done || '';
+        document.getElementById('todayHeading').textContent = "Today's Report — Submitted";
+        var st = today.status || 'submitted';
+        document.querySelector('#todayDone .badge').textContent =
+          st === 'approved' ? 'Approved' : st === 'rejected' ? 'Rejected' : 'Pending Approval';
+        document.querySelector('#todayDone .badge').style.background =
+          st === 'approved' ? 'rgba(16,185,129,0.15)' : st === 'rejected' ? 'rgba(239,68,68,0.12)' : 'rgba(245,158,11,0.12)';
+        document.querySelector('#todayDone .badge').style.color =
+          st === 'approved' ? '#10B981' : st === 'rejected' ? '#F87171' : '#F59E0B';
+      } else {
+        document.getElementById('todayForm').style.display = '';
+        document.getElementById('todayDone').style.display = 'none';
+        document.getElementById('todayHeading').textContent = "Today's Report";
+      }
+    }).catch(function() {});
+  }
+
+  document.getElementById('submitBtn').addEventListener('click', function() {
+    var btn = this;
+    var title = document.getElementById('fTitle').value.trim();
+    var work = document.getElementById('fWork').value.trim();
+    if (!work) { toast('Please describe what you did today', 'error'); return; }
+    btn.disabled = true; btn.textContent = 'Submitting…';
+    api('/api/reports/daily', { method: 'POST', body: JSON.stringify({ title: title, work_done: work, work_plan: document.getElementById('fPlan').value.trim() }) })
+      .then(function() {
+        toast('Daily report submitted', 'success');
+        loadToday();
+        loadMy();
+      })
+      .catch(function(e) { toast(e.message || 'Failed to submit', 'error'); })
+      .finally(function() { btn.disabled = false; btn.textContent = 'Submit Report'; });
+  });
+
+  document.getElementById('editBtn').addEventListener('click', function() {
+    document.getElementById('todayForm').style.display = '';
+    document.getElementById('todayDone').style.display = 'none';
+    document.getElementById('todayHeading').textContent = "Edit Today's Report";
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // ── My reports ──
+  function loadMy() {
+    myListEl.innerHTML = '<div class="spinner"></div>';
+    var from = rangeDates(myRange);
+    var q = '/api/reports/daily' + (from ? '?from=' + from : '');
+    api(q).then(function(r) {
+      renderCards(r.data, myListEl, false);
+    }).catch(function() {
+      myListEl.innerHTML = '<div class="empty-state" style="color:#EF4444">Failed to load reports</div>';
+    });
+  }
+
+  document.querySelectorAll('#myFilters .filter-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('#myFilters .filter-chip').forEach(function(c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      myRange = chip.dataset.range;
+      loadMy();
+    });
+  });
+
+  // ── Team reports ──
+  var teamRange = 'today';
+  var teamStatus = '';
+  var teamListEl = document.getElementById('teamReports');
+  var teamSearchEl = document.getElementById('teamSearch');
+  var searchTimer = null;
+
+  if (canViewTeam) {
+    document.getElementById('teamSection').style.display = '';
+    document.getElementById('teamSub').textContent = isAdmin
+      ? 'Search anyone and view their daily reports — today, last week, or last month.'
+      : 'Daily reports from people you manage.';
+  }
+
+  function loadTeam() {
+    teamListEl.innerHTML = '<div class="spinner"></div>';
+    var from = rangeDates(teamRange);
+    var search = encodeURIComponent(teamSearchEl.value.trim());
+    var q = '/api/reports/daily/all?' + (from ? 'from=' + from + '&' : '') + 'search=' + search + (teamStatus ? '&status=' + teamStatus : '');
+    api(q).then(function(r) {
+      renderCards(r.data, teamListEl, true, canReview);
+    }).catch(function() {
+      teamListEl.innerHTML = '<div class="empty-state" style="color:#EF4444">Failed to load reports</div>';
+    });
+  }
+
+  document.querySelectorAll('#teamSection .filter-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      var group = chip.hasAttribute('data-teamrange') ? '#teamSection .filter-chip[data-teamrange]' : '#teamSection .filter-chip[data-teamstatus]';
+      document.querySelectorAll(group).forEach(function(c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      if (chip.hasAttribute('data-teamrange')) { teamRange = chip.dataset.teamrange; }
+      else { teamStatus = chip.dataset.teamstatus; }
+      loadTeam();
+    });
+  });
+
+  teamSearchEl.addEventListener('input', function() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadTeam, 400);
+  });
+
+  if (canViewTeam) loadTeam();
+  loadToday();
+  loadMy();
+  initSidebar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Skipping image OS validation for hb__task1: docker inspect returned 1
+Trial task1__pnvYgJL failed: [Errno 2] No such file or directory
+Failed to download artifact '/app/output/predictions.csv' (best-effort)
+Failed to download artifact '/app/output/metrics.json' (best-effort)

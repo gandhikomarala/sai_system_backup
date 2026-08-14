@@ -1,0 +1,170 @@
+[
+  {
+    "id": "c01",
+    "source": "prod/api",
+    "destination": "prod/db",
+    "port": 5432,
+    "protocol": "TCP",
+    "expected": true
+  },
+  {
+    "id": "c02",
+    "source": "prod/api",
+    "destination": "prod/db",
+    "port": 5432,
+    "protocol": "UDP",
+    "expected": false
+  },
+  {
+    "id": "c03",
+    "source": "prod/api",
+    "destination": "shared/dns",
+    "port": 53,
+    "protocol": "UDP",
+    "expected": true
+  },
+  {
+    "id": "c04",
+    "source": "prod/api",
+    "destination": "shared/dns",
+    "port": 53,
+    "protocol": "TCP",
+    "expected": false
+  },
+  {
+    "id": "c05",
+    "source": "prod/api",
+    "destination": "external/8.8.8.8",
+    "port": 443,
+    "protocol": "TCP",
+    "expected": true
+  },
+  {
+    "id": "c06",
+    "source": "prod/api",
+    "destination": "external/198.51.100.10",
+    "port": 443,
+    "protocol": "TCP",
+    "expected": false
+  },
+  {
+    "id": "c07",
+    "source": "prod/api",
+    "destination": "external/10.2.3.4",
+    "port": 443,
+    "protocol": "TCP",
+    "expected": false
+  },
+  {
+    "id": "c08",
+    "source": "prod/worker",
+    "destination": "prod/cache",
+    "port": 6379,
+    "protocol": "TCP",
+    "expected": true
+  },
+  {
+    "id": "c09",
+    "source": "prod/worker",
+    "destination": "prod/cache",
+    "port": 6381,
+    "protocol": "TCP",
+    "expected": false
+  },
+  {
+    "id": "c10",
+    "source": "shared/gateway",
+    "destination": "prod/api",
+    "port": 8080,
+    "protocol": "TCP",
+    "expected": true
+  },
+  {
+    "id": "c11",
+    "source": "shared/gateway",
+    "destination": "dev/api",
+    "port": 8080,
+    "protocol": "TCP",
+    "expected": false
+  },
+  {
+    "id": "c12",
+    "source": "observability/prometheus",
+    "destination": "prod/api",
+    "port": 9090,
+    "protocol": "TCP",
+    "expected": true
+  },
+  {
+    "id": "c13",
+    "source": "observability/prometheus",
+    "destination": "prod/worker",
+    "port": 9090,
+    "protocol": "TCP",
+    "expected": false
+  },
+  {
+    "id": "c14",
+    "source": "prod/worker",
+    "destination": "prod/db",
+    "port": 5432,
+    "protocol": "TCP",
+    "expected": true
+  },
+  {
+    "id": "c15",
+    "source": "dev/api",
+    "destination": "prod/db",
+    "port": 5432,
+    "protocol": "TCP",
+    "expected": false
+  },
+  {
+    "id": "c16",
+    "source": "shared/dns",
+    "destination": "prod/api",
+    "port": 8080,
+    "protocol": "TCP",
+    "expected": false
+  },
+  {
+    "id": "c17",
+    "source": "external/8.8.8.8",
+    "destination": "prod/api",
+    "port": 8080,
+    "protocol": "TCP",
+    "expected": false
+  },
+  {
+    "id": "c18",
+    "source": "external/8.8.8.8",
+    "destination": "shared/dns",
+    "port": 53,
+    "protocol": "UDP",
+    "expected": false
+  },
+  {
+    "id": "c19",
+    "source": "prod/api",
+    "destination": "missing/pod",
+    "port": 80,
+    "protocol": "TCP",
+    "expected": false
+  },
+  {
+    "id": "c20",
+    "source": "prod/api",
+    "destination": "prod/db",
+    "port": "bad",
+    "protocol": "TCP",
+    "expected": false
+  },
+  {
+    "id": "c21",
+    "source": "bad endpoint",
+    "destination": "prod/db",
+    "port": 5432,
+    "protocol": "TCP",
+    "expected": false
+  }
+]

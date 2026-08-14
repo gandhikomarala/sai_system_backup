@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview — LIONIX</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background:#F1F5F9; }
+.int-wrap { max-width:560px; margin:60px auto; padding:0 20px; }
+.int-card { background:#fff; border-radius:18px; border:1.5px solid #E2E8F0; padding:36px 30px; text-align:center; box-shadow:0 12px 40px rgba(2,6,23,.08); }
+.int-card .icon { width:64px; height:64px; margin:0 auto 16px; border-radius:50%; background:linear-gradient(90deg,#0052D4,#00D2FF); display:flex; align-items:center; justify-content:center; font-size:28px; }
+.int-card h1 { margin:0 0 6px; font-size:1.35rem; color:#0F172A; }
+.int-card p { color:#64748B; font-size:.92rem; margin:4px 0; }
+.int-detail { margin:20px 0 6px; padding:16px; background:#F8FAFC; border-radius:12px; font-size:.95rem; color:#334155; }
+.int-detail strong { color:#0F172A; }
+.join-btn { display:inline-block; margin-top:22px; padding:14px 34px; border-radius:12px; background:linear-gradient(90deg,#0052D4,#00D2FF); color:#fff; font-weight:800; font-size:1rem; text-decoration:none; }
+.join-btn:hover { opacity:.92; }
+.badge { display:inline-block; margin-top:14px; padding:6px 14px; border-radius:20px; font-size:.75rem; font-weight:800; letter-spacing:.5px; text-transform:uppercase; }
+.badge.scheduled { background:rgba(16,185,129,.12); color:#059669; }
+.badge.other { background:rgba(239,68,68,.08); color:#DC2626; }
+</style>
+</head>
+<body>
+
+<div class="int-wrap">
+  <div id="app">
+    <div class="int-card">Loading interview details…</div>
+  </div>
+</div>
+
+<script>
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+var token = new URLSearchParams(location.search).get('token');
+var app = document.getElementById('app');
+
+function render(d) {
+  var scheduled = d.status === 'scheduled';
+  app.innerHTML = '<div class="int-card">' +
+    '<div class="icon">&#128209;</div>' +
+    '<h1>Interview Invitation</h1>' +
+    '<p>' + esc(d.applicant_name || 'Candidate') + ' — <strong>' + esc(d.position || '') + '</strong></p>' +
+    '<div class="int-detail">' +
+      '<p><strong>Date:</strong> ' + esc(d.slot_date || 'TBD') + '</p>' +
+      '<p><strong>Time:</strong> ' + esc(d.slot_time || 'TBD') + '</p>' +
+      '<p><strong>Panel:</strong> ' + esc(d.panel_name || 'LIONIX Team') + '</p>' +
+    '</div>' +
+    '<span class="badge ' + (scheduled ? 'scheduled' : 'other') + '">' + esc(d.status || '') + '</span><br>' +
+    (scheduled && d.interview_link
+      ? '<a class="join-btn" href="' + esc(d.interview_link) + '" target="_blank">Click Here to Join Interview</a>'
+      : '<p style="margin-top:18px;color:#DC2626;">This interview is no longer active.</p>') +
+    '<p style="margin-top:18px;"><a href="index.html" style="color:#0052D4;font-weight:700;text-decoration:none;">← Back to LIONIX</a></p>' +
+  '</div>';
+}
+
+if (!token) {
+  app.innerHTML = '<div class="int-card"><h1>Invalid link</h1><p>This interview link is missing its token.</p><p style="margin-top:14px;"><a href="index.html" style="color:#0052D4;font-weight:700;text-decoration:none;">← Back to LIONIX</a></p></div>';
+} else {
+  fetch('/api/applications/interview?token=' + encodeURIComponent(token))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.error || !d.interview_link) {
+        app.innerHTML = '<div class="int-card"><h1>Interview not found</h1><p>' + esc(d.error || 'Please check your link.') + '</p><p style="margin-top:14px;"><a href="index.html" style="color:#0052D4;font-weight:700;text-decoration:none;">← Back to LIONIX</a></p></div>';
+        return;
+      }
+      render(d);
+    })
+    .catch(function () {
+      app.innerHTML = '<div class="int-card"><h1>Network error</h1><p>Could not load interview details.</p><p style="margin-top:14px;"><a href="index.html" style="color:#0052D4;font-weight:700;text-decoration:none;">← Back to LIONIX</a></p></div>';
+    });
+}
+</script>
+</body>
+</html>

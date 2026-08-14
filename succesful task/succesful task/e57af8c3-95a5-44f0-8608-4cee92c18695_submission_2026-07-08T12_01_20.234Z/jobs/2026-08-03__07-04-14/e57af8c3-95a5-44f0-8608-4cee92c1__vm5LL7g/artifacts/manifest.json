@@ -1,0 +1,8 @@
+[
+  {
+    "source": "/app/netpol-report.json",
+    "destination": "artifacts/netpol-report.json",
+    "type": "file",
+    "status": "failed"
+  }
+]

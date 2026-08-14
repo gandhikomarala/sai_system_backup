@@ -1,0 +1,29 @@
+version = "2.0"
+name = "ml-classification-legacy-inference"
+artifacts = ["/app/output/predictions.csv", "/app/output/metrics.json", "/app/key.txt"]
+
+[metadata]
+author_name = "T.Tejaswar"
+author_email = "ttejaswar1234@gmail.com"
+difficulty = "advanced"
+category = "ML"
+subcategory = "Evaluation"
+tags = ["machine-learning", "classification", "model-evaluation", "shell-scripting", "encoding", "edge-cases"]
+languages = ["bash", "python"]
+expert_time_estimate_hours = 3
+custom_docker_compose = false
+is_multi_container = false
+
+[verifier]
+timeout_sec = 1800
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 5400
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

@@ -1,0 +1,364 @@
+[
+  {
+    "namespace": "prod",
+    "name": "db-ingress",
+    "podSelector": {
+      "matchLabels": {
+        "app": "db"
+      }
+    },
+    "ingress": [
+      {
+        "from": [
+          {
+            "podSelector": {
+              "matchExpressions": [
+                {
+                  "key": "app",
+                  "operator": "In",
+                  "values": [
+                    "api",
+                    "worker"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": "postgres",
+            "protocol": "TCP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "namespace": "prod",
+    "name": "api-egress",
+    "podSelector": {
+      "matchLabels": {
+        "app": "api"
+      },
+      "matchExpressions": [
+        {
+          "key": "track",
+          "operator": "NotIn",
+          "values": [
+            "canary"
+          ]
+        }
+      ]
+    },
+    "policyTypes": [
+      "Egress"
+    ],
+    "egress": [
+      {
+        "to": [
+          {
+            "podSelector": {
+              "matchLabels": {
+                "app": "db"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": "postgres",
+            "protocol": "TCP"
+          }
+        ]
+      },
+      {
+        "to": [
+          {
+            "namespaceSelector": {
+              "matchLabels": {
+                "team": "platform"
+              }
+            },
+            "podSelector": {
+              "matchLabels": {
+                "app": "dns"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": 53,
+            "protocol": "UDP"
+          }
+        ]
+      },
+      {
+        "to": [
+          {
+            "ipBlock": {
+              "cidr": "0.0.0.0/0",
+              "except": [
+                "10.0.0.0/8",
+                "198.51.100.0/24"
+              ]
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": 443,
+            "protocol": "TCP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "namespace": "prod",
+    "name": "worker-egress",
+    "podSelector": {
+      "matchLabels": {
+        "app": "worker"
+      }
+    },
+    "policyTypes": [
+      "Egress"
+    ],
+    "egress": [
+      {
+        "to": [
+          {
+            "podSelector": {
+              "matchLabels": {
+                "tier": "data"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": 5432,
+            "endPort": 6380,
+            "protocol": "TCP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "namespace": "prod",
+    "name": "frontend-ingress",
+    "podSelector": {
+      "matchLabels": {
+        "tier": "frontend"
+      }
+    },
+    "policyTypes": [
+      "Ingress"
+    ],
+    "ingress": [
+      {
+        "from": [
+          {
+            "namespaceSelector": {
+              "matchLabels": {
+                "team": "platform"
+              }
+            },
+            "podSelector": {
+              "matchLabels": {
+                "app": "gateway"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": "http",
+            "protocol": "TCP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "namespace": "shared",
+    "name": "dns-ingress",
+    "podSelector": {
+      "matchLabels": {
+        "app": "dns"
+      }
+    },
+    "policyTypes": [
+      "Ingress"
+    ],
+    "ingress": [
+      {
+        "from": [
+          {
+            "namespaceSelector": {
+              "matchLabels": {
+                "env": "prod"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": 53,
+            "protocol": "UDP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "namespace": "shared",
+    "name": "gateway-egress",
+    "podSelector": {
+      "matchLabels": {
+        "app": "gateway"
+      }
+    },
+    "policyTypes": [
+      "Egress"
+    ],
+    "egress": [
+      {
+        "to": [
+          {
+            "namespaceSelector": {
+              "matchLabels": {
+                "team": "payments"
+              }
+            },
+            "podSelector": {
+              "matchLabels": {
+                "tier": "frontend"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": "http",
+            "protocol": "TCP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "namespace": "observability",
+    "name": "prometheus-egress",
+    "podSelector": {
+      "matchLabels": {
+        "app": "prometheus"
+      }
+    },
+    "policyTypes": [
+      "Egress"
+    ],
+    "egress": [
+      {
+        "to": [
+          {
+            "namespaceSelector": {
+              "matchLabels": {
+                "env": "prod"
+              }
+            },
+            "podSelector": {
+              "matchExpressions": [
+                {
+                  "key": "tier",
+                  "operator": "In",
+                  "values": [
+                    "frontend",
+                    "backend"
+                  ]
+                },
+                {
+                  "key": "deprecated",
+                  "operator": "DoesNotExist"
+                }
+              ]
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": "metrics",
+            "protocol": "TCP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "namespace": "prod",
+    "name": "metrics-scrape-ingress",
+    "podSelector": {
+      "matchExpressions": [
+        {
+          "key": "tier",
+          "operator": "In",
+          "values": [
+            "frontend",
+            "backend"
+          ]
+        }
+      ]
+    },
+    "policyTypes": [
+      "Ingress"
+    ],
+    "ingress": [
+      {
+        "from": [
+          {
+            "namespaceSelector": {
+              "matchLabels": {
+                "purpose": "monitoring"
+              }
+            },
+            "podSelector": {
+              "matchLabels": {
+                "app": "prometheus"
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "port": "metrics",
+            "protocol": "TCP"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "namespace": "dev",
+    "name": "dev-default-deny",
+    "podSelector": {},
+    "policyTypes": [
+      "Ingress",
+      "Egress"
+    ],
+    "ingress": [],
+    "egress": []
+  },
+  {
+    "namespace": "prod",
+    "name": "invalid-no-selector",
+    "policyTypes": [
+      "Ingress"
+    ],
+    "ingress": []
+  }
+]
+
+

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Interior Design Studio — Narasaraopet Interior & Industrial Design Studio</title>
+  <meta name="description" content="The Interior Design Studio is a Narasaraopet-based interior and industrial design studio. We believe design gives form to what materials, functions, the environment, and identity are naturally inclined to become.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><rect width='100%' height='100%' fill='%230f0f0f'/><text x='2' y='12' fill='%23ffffff' font-family='sans-serif' font-weight='bold' font-size='10'>T</text></svg>" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Grotesk:wght@400;500;600&family=Space+Mono&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ CUSTOM CURSOR ============ -->
+  <div class="custom-cursor" id="customCursor"></div>
+  <div class="custom-cursor-dot" id="customCursorDot"></div>
+
+  <!-- ============ PRELOADER ============ -->
+  <div id="preloader">
+    <div class="preloader-content">
+      <div class="logo-mark">TIDS</div>
+      <div class="sub-mark">NARASARAOPET INTERIOR DESIGN</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ NAVBAR ============ -->
+  <header id="navbar">
+    <div class="container nav-inner">
+      <a href="#hero" class="brand-logo" aria-label="TIDS Homepage">
+        <span class="logo-text">TIDS</span>
+        <span class="logo-sub">NARASARAOPET</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#works" class="nav-link">Works</a>
+        <a href="#manifesto" class="nav-link">Manifesto</a>
+        <a href="#materiality" class="nav-link">Materiality</a>
+        <a href="#contact" class="nav-link">Inquire</a>
+      </nav>
+
+      <div class="nav-right">
+        <a href="https://www.instagram.com/tids.insta/" target="_blank" rel="noopener noreferrer" class="insta-badge" aria-label="Instagram Profile">
+          <span class="badge-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></span>
+          <span class="badge-text">@tids.insta</span>
+          <span class="badge-count">347</span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle Menu">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section id="hero">
+    <div class="hero-bg-container">
+      <img src="hero_interior.jpg" alt="Minimalist light-filled living space by TIDS" class="hero-bg-img" id="heroBg">
+      <div class="hero-overlay"></div>
+    </div>
+    
+    <div class="container hero-inner">
+      <div class="hero-header-wrap">
+        <span class="location-tag"><span class="pulse-dot"></span> Narasaraopet, Palnadu — 16.2231° N, 80.0544° E <span class="rating-badge">&#9733; 4.2 (8 ratings)</span></span>
+        <h1>
+          <span class="hero-line">FORM FOLLOWS</span>
+          <span class="hero-line italic grad-text">ESSENCE.</span>
+        </h1>
+        <p class="hero-subtitle">Your interior over responsibility. We design spaces inspired by natural materiality, structural honesty, and timeless craftsmanship.</p>
+      </div>
+
+      <div class="hero-footer">
+        <div class="scroll-indicator">
+          <span class="scroll-text">SCROLL TO DISCOVER</span>
+          <div class="scroll-line">
+            <span class="scroll-fill"></span>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-item">
+            <span class="meta-label">EST.</span>
+            <span class="meta-val">2018</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">FOCUS</span>
+            <span class="meta-val">INTERIORS & OBJECTS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MANIFESTO ============ -->
+  <section id="manifesto">
+    <div class="container">
+      <div class="manifesto-inner">
+        <div class="eyebrow">OUR PHILOSOPHY</div>
+        <h2 class="manifesto-text" id="manifestoText">
+          <!-- Text will be animated by splitting into spans in JS -->
+          "Design gives form to what materials, functions, the environment, and identity are naturally inclined to become."
+        </h2>
+        <div class="manifesto-author">— THE INTERIOR DESIGN STUDIO, NARASARAOPET</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WORKS ============ -->
+  <section id="works">
+    <div class="container">
+      <div class="section-header">
+        <div class="header-left">
+          <div class="eyebrow">SELECTED WORK</div>
+          <h2>Curated Projects</h2>
+        </div>
+        <div class="filter-controls" id="filterControls">
+          <button class="filter-btn active" data-filter="all">ALL</button>
+          <button class="filter-btn" data-filter="Residential">RESIDENTIAL</button>
+          <button class="filter-btn" data-filter="Workspace">WORKSPACE</button>
+          <button class="filter-btn" data-filter="Commercial">COMMERCIAL</button>
+        </div>
+      </div>
+
+      <div class="works-grid" id="worksGrid">
+        <!-- Rendered by JS from data.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MATERIALITY ============ -->
+  <section id="materiality">
+    <div class="container materiality-inner">
+      <div class="materiality-text-side">
+        <div class="eyebrow">MATERIALITY</div>
+        <h2>Respecting the raw character.</h2>
+        <p class="section-desc">We work directly with natural materials, letting their organic imperfections and properties guide the spatial volumes and forms we create.</p>
+        
+        <div class="material-list" id="materialList">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+      
+      <div class="materiality-visual-side">
+        <div class="material-visual-card">
+          <div class="visual-bg-wrap">
+            <img src="works_shibuya.jpg" alt="Close-up of raw concrete and oak textures" class="material-img" id="materialVisual">
+          </div>
+          <div class="visual-details">
+            <span class="coord">TIDS LAB / NARASARAOPET</span>
+            <span class="caption">SENSORY MATERIAL STUDY NO. 12</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+  <!-- ============ CONTACT / INQUIRE ============ -->
+  <section id="contact">
+    <div class="container contact-inner">
+      <div class="contact-info">
+        <div class="eyebrow">COLLABORATION</div>
+        <h2>Let's build something honest.</h2>
+        <p>Whether you have a residential project, a commercial space, or a custom furniture inquiry, we would love to hear your vision.</p>
+        
+        <div class="contact-details">
+          <div class="info-block">
+            <h5>CAMPUS STUDIO</h5>
+            <p>The Interior Design Studio, Narasaraopet 522601, Palnadu District, Andhra Pradesh, India</p>
+          </div>
+          <div class="info-block">
+            <h5>DIRECT INQUIRIES</h5>
+            <p><a href="mailto:studio@tids-narasaraopet.com">studio@tids-narasaraopet.com</a></p>
+            <p><a href="tel:+919999999999">+91 99999 99999</a></p>
+          </div>
+          <div class="info-block">
+            <h5>SOCIAL</h5>
+            <p><a href="https://www.instagram.com/tids.insta/" target="_blank" rel="noopener noreferrer">@tids.insta (Instagram)</a></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form-wrap">
+        <form class="inquiry-form" id="inquiryForm" novalidate>
+          <div class="form-row">
+            <div class="field" id="f-name">
+              <label for="name">YOUR NAME *</label>
+              <input type="text" id="name" name="name" placeholder="E.g. Ravi Kumar">
+              <span class="err"></span>
+            </div>
+            <div class="field" id="f-email">
+              <label for="email">EMAIL ADDRESS *</label>
+              <input type="email" id="email" name="email" placeholder="you@example.com">
+              <span class="err"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field" id="f-type">
+              <label for="projectType">PROJECT TYPE *</label>
+              <select id="projectType" name="projectType">
+                <option value="">Select a category</option>
+                <option value="Residential">Residential Space</option>
+                <option value="Commercial">Commercial / Retail Space</option>
+                <option value="Workspace">Creative Workspace</option>
+                <option value="Objects">Custom Furniture / Objects</option>
+              </select>
+              <span class="err"></span>
+            </div>
+            <div class="field" id="f-scale">
+              <label for="scale">ESTIMATED SCALE (SQFT)</label>
+              <input type="text" id="scale" name="scale" placeholder="E.g. 1500 sqft">
+              <span class="err"></span>
+            </div>
+          </div>
+
+          <div class="field full" id="f-message">
+            <label for="message">SPATIAL VISION & CONTEXT *</label>
+            <textarea id="message" name="message" rows="5" placeholder="Tell us about the environment, functions, materials, and identity of your project..."></textarea>
+            <span class="err"></span>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <span class="btn-text">SEND INQUIRY</span>
+            <span class="btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+          </button>
+          
+          <div class="form-status" id="formStatus">
+            <span class="status-icon">✓</span>
+            <span class="status-msg">Your inquiry has been logged. Our design team will respond within 3 business days.</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand">TIDS</span>
+        <span class="copyright">© <span id="year"></span> THE INTERIOR DESIGN STUDIO — NARASARAOPET. ALL RIGHTS RESERVED.</span>
+      </div>
+      <div class="footer-right">
+        <a href="#hero" class="back-to-top">BACK TO TOP ↑</a>
+      </div>
+    </div>
+    <div class="container powered-by-wrap">
+      <span class="powered-by">Powered by <a href="https://www.elevateiq-softtech.com" target="_blank" rel="noopener noreferrer">ElevateIQ Softech</a></span>
+    </div>
+  </footer>
+
+  <!-- ============ SCRIPTS ============ -->
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

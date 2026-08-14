@@ -1,0 +1,823 @@
+abstract:
+
+
+1)
+package abstarct;
+
+abstract class Student{
+	private String studentName;
+	private int[] testScores=new int[4];
+	private String testResult;
+	public Student(String studentName) {
+		this.studentName = studentName;
+	}
+	public String getStudentName() {
+		return studentName;
+	}
+	public void setStudentName(String studentName) {
+		this.studentName = studentName;
+	}
+	public int[] getTestScores() {
+		return testScores;
+	}
+	public void setTestScore(int testNumber,int testScore) {
+		this.testScores[testNumber]=testScore;
+	}
+	public String getTestResult() {
+		return testResult;
+	}
+	public void setTestResult(String testResult) {
+		this.testResult = testResult;
+	}
+	public abstract void  generateResult();
+}
+class UndergraduateStudent extends Student{
+	public UndergraduateStudent(String studentName) {
+		super(studentName);
+	}
+	public void generateResult() {
+		int[] arr=super.getTestScores();
+		int sum=0;
+		for(int i=0;i<4;i++)
+			sum+=arr[i];
+		double avg=sum/4.0;
+		if(avg>=60)
+			super.setTestResult("Pass");
+		else
+			super.setTestResult("Fail");
+			
+	}
+}
+class GraduateStudent extends Student{
+	public GraduateStudent(String studentName) {
+		super(studentName);
+	}
+	public void generateResult() {
+		int[] arr=super.getTestScores();
+		int sum=0;
+		for(int i=0;i<4;i++)
+			sum+=arr[i];
+		double avg=sum/4.0;
+		if(avg>=70)
+			super.setTestResult("Pass");
+		else
+			super.setTestResult("Fail");
+			
+	}
+}
+public class Tester {
+	public static void main(String args[]) {
+		UndergraduateStudent u=new UndergraduateStudent("Sai");
+		u.setTestScore(0,100);
+		u.setTestScore(1,50);
+		u.setTestScore(2,80);
+		u.setTestScore(3,90);
+		GraduateStudent p=new GraduateStudent("Sai");
+		p.setTestScore(0,10);
+		p.setTestScore(1,50);
+		p.setTestScore(2,80);
+		p.setTestScore(3,90);
+		u.generateResult();
+		p.generateResult();
+		System.out.println(u.getTestResult());
+		System.out.println(p.getTestResult());
+	}
+	
+}
+
+
+
+
+
+Interface
+
+package abstarct;
+ interface Tax{
+	 public double calculateTax(double price);
+ }
+ class PurchaseDetails implements Tax{
+	 private String purchaseId;
+	 private String paymentType;
+	 private double taxPercentage;
+	 public PurchaseDetails(String purchaseId, String paymentType) {
+			super();
+			this.purchaseId = purchaseId;
+			this.paymentType = paymentType;
+	}
+	public String getPurchaseId() {
+		return purchaseId;
+	}
+	public void setPurchaseId(String purchaseId) {
+		this.purchaseId = purchaseId;
+	}
+	public String getPaymentType() {
+		return paymentType;
+	}
+	public void setPaymentType(String paymentType) {
+		this.paymentType = paymentType;
+	}
+	public double getTaxPercentage() {
+		return taxPercentage;
+	}
+	public void setTaxPercentage(double taxPercentage) {
+		this.taxPercentage = taxPercentage;
+	}
+	public double calculateTax(double price) {
+		if(this.paymentType.equalsIgnoreCase("Debit Card"))
+			this.setTaxPercentage(2.0);
+		else if(this.paymentType.equals("Credit Card"))
+			this.setTaxPercentage(3.0);
+		else
+			this.setTaxPercentage(4.0);
+		return price+price*this.getTaxPercentage()/100.0;
+	}
+ }
+ class Seller implements Tax{
+	 private String location;
+	 private double taxPercentage;
+	 public Seller(String location) {
+		super();
+		this.location = location;
+	}
+	public String getLocation() {
+		return location;
+	}
+	public void setLocation(String location) {
+		this.location = location;
+	}
+	public double getTaxPercentage() {
+		return taxPercentage;
+	}
+	public void setTaxPercentage(double taxPercentage) {
+		this.taxPercentage = taxPercentage;
+	}
+	public double calculateTax(double price) {
+		if(this.location.equalsIgnoreCase("Middle East"))
+			this.setTaxPercentage(15.0);
+		else if(this.location.equals("Europe"))
+			this.setTaxPercentage(25.0);
+		else if(this.location.equals("Canada"))
+			this.setTaxPercentage(22.0);
+		else if(this.location.equals("Japan"))
+			this.setTaxPercentage(12.0);
+		return price+price*this.getTaxPercentage()/100.0;
+				
+	}
+ }
+public class Tester1 {
+	public static void main(String args[]) {
+		PurchaseDetails p=new PurchaseDetails("P100","Debit card");
+		System.out.println(p.calculateTax(100));
+		System.out.println(p.getTaxPercentage());
+		Seller s=new Seller("Europe");
+		System.out.println(s.calculateTax(100));
+		System.out.println(s.getTaxPercentage());
+		
+	}
+}
+
+
+
+Interface assignments
+
+1)
+
+package abstarct;
+
+class Faculty{
+	private String name;
+	private float basicSalary;
+	private float bonusPercentage;
+	private float carAllowancePercentage;
+	public Faculty(String name, float basicSalary) {
+		this.name = name;
+		this.basicSalary = basicSalary;
+		this.bonusPercentage=4.0f;
+		this.carAllowancePercentage=2.5f;
+	}
+	public String getName() {
+		return name;
+	}
+	public void setName(String name) {
+		this.name = name;
+	}
+	public float getBasicSalary() {
+		return basicSalary;
+	}
+	public void setBasicSalary(float basicSalary) {
+		this.basicSalary = basicSalary;
+	}
+	public float getBonusPercentage() {
+		return bonusPercentage;
+	}
+	public void setBonusPercentage(float bonusPercentage) {
+		this.bonusPercentage = bonusPercentage;
+	}
+	public float getCarAllowancePercentage() {
+		return carAllowancePercentage;
+	}
+	public void setCarAllowancePercentage(float carAllowancePercentage) {
+		this.carAllowancePercentage = carAllowancePercentage;
+	}
+	public double calculateSalary() {
+		return this.basicSalary+this.basicSalary*this.bonusPercentage/100.0+this.basicSalary*this.carAllowancePercentage/100.0;
+	}
+}
+class OfficeStaff extends Faculty{
+	private String designation;
+
+	public OfficeStaff(String name, float basicSalary, String designation) {
+		super(name, basicSalary);
+		this.designation = designation;
+	}
+
+	public String getDesignation() {
+		return designation;
+	}
+
+	public void setDesignation(String designation) {
+		this.designation = designation;
+	}
+	public double calculateSalary() {
+		double extraPay=0.0;
+		if(this.designation.equalsIgnoreCase("Accountant"))
+			extraPay=10000.0;
+		else if(this.designation.equalsIgnoreCase("Clerk"))
+			extraPay=7500.0;
+		else if(this.designation.equalsIgnoreCase("Peon"))
+			extraPay=4500.0;
+		return super.calculateSalary()+extraPay;
+	}
+}
+class Teacher extends Faculty{
+	private String qualification;
+
+	public Teacher(String name, float basicSalary, String qualification) {
+		super(name, basicSalary);
+		this.qualification = qualification;
+	}
+
+	public String getQualification() {
+		return qualification;
+	}
+
+	public void setQualification(String qualification) {
+		this.qualification = qualification;
+	}
+	public double calculateSalary() {
+		double extraPay=0.0;
+		if(this.qualification.equalsIgnoreCase("Doctoral"))
+			extraPay=20000.0;
+		else if(this.qualification.equalsIgnoreCase("Masters"))
+			extraPay=18000.0;
+		else if(this.qualification.equalsIgnoreCase("Bachelors"))
+			extraPay=15500.0;
+		else if(this.qualification.equalsIgnoreCase("Associate"))
+			extraPay=10000.0;
+		return super.calculateSalary()+extraPay;
+	}
+}
+public class Tester2 {
+	public static void main(String args[]) {
+		OfficeStaff o=new OfficeStaff("ljh",24000f,"Accountant");
+		System.out.println(o.calculateSalary());
+		Teacher t=new Teacher("sai",30500f,"Masters");
+		System.out.println(t.calculateSalary());
+	}
+}
+
+
+
+
+2)
+
+package abstarct;
+ 
+class Event{
+	private String eventName;
+	private String participantName;
+	private double registrationFee;
+	public Event(String eventName, String participantName) {
+		this.eventName = eventName;
+		this.participantName = participantName;
+	}
+	public String getEventName() {
+		return eventName;
+	}
+	public void setEventName(String eventName) {
+		this.eventName = eventName;
+	}
+	public String getParticipantName() {
+		return participantName;
+	}
+	public void setParticipantName(String participantName) {
+		this.participantName = participantName;
+	}
+	public double getRegistrationFee() {
+		return registrationFee;
+	}
+	public void setRegistrationFee(double registrationFee) {
+		this.registrationFee = registrationFee;
+	}
+	public void registerEvent() {
+		if(this.eventName.equalsIgnoreCase("Singing"))
+			this.setRegistrationFee(8.0);
+		else if(this.eventName.equalsIgnoreCase("Dancing"))
+			this.setRegistrationFee(10.0);
+		else if(this.eventName.equalsIgnoreCase("Digitalart"))
+			this.setRegistrationFee(12.0);
+		else if(this.eventName.equalsIgnoreCase("Acting"))
+			this.setRegistrationFee(15.0);
+		else
+			this.setRegistrationFee(0.0);
+	}
+}
+class SoloEvent extends Event{
+	private int participantNo;
+
+	public SoloEvent(String eventName, String participantName, int participantNo) {
+		super(eventName, participantName);
+		this.participantNo = participantNo;
+	}
+
+	public int getParticipantNo() {
+		return participantNo;
+	}
+
+	public void setParticipantNo(int participantNo) {
+		this.participantNo = participantNo;
+	}
+	public void registerEvent() {
+		super.registerEvent();
+	}
+}
+class TeamEvent extends Event{
+	private int noOfParticipants;
+	private int teamNo;
+	public TeamEvent(String eventName, String participantName, int noOfParticipants, int teamNo) {
+		super(eventName, participantName);
+		this.noOfParticipants = noOfParticipants;
+		this.teamNo = teamNo;
+	}
+	public int getNoOfParticipants() {
+		return noOfParticipants;
+	}
+	public void setNoOfParticipants(int noOfParticipants) {
+		this.noOfParticipants = noOfParticipants;
+	}
+	public int getTeamNo() {
+		return teamNo;
+	}
+	public void setTeamNo(int teamNo) {
+		this.teamNo = teamNo;
+	}
+	public void registerEvent() {
+		if(super.getEventName().equalsIgnoreCase("Singing"))
+			super.setRegistrationFee(4.0*this.noOfParticipants);
+		else if(super.getEventName().equalsIgnoreCase("Dancing"))
+			super.setRegistrationFee(6.0*this.noOfParticipants);
+		else if(super.getEventName().equalsIgnoreCase("DigitalArt"))
+			super.setRegistrationFee(8.0*this.noOfParticipants);
+		else if(super.getEventName().equalsIgnoreCase("Acting"))
+			super.setRegistrationFee(10.0*this.noOfParticipants);
+		else
+			super.setRegistrationFee(0.0);
+	}
+}
+public class Tester3 {
+	public static void main(String args[]) {
+		SoloEvent s=new SoloEvent("Singing","SAi",1);
+		s.registerEvent();
+		System.out.println(s.getRegistrationFee());
+		TeamEvent t=new TeamEvent("Acting","s",5,1);
+		t.registerEvent();
+		System.out.println(t.getRegistrationFee());
+	}
+}
+
+
+
+3)
+package abstarct;
+
+class Circle{
+	private final double PI=3.14;
+	private double diameter;
+	private double circumference;
+	private double area;
+	public Circle(double diameter) {
+		this.diameter = diameter;
+	}
+	public double getDiameter() {
+		return diameter;
+	}
+	public void setDiameter(double diameter) {
+		this.diameter = diameter;
+	}
+	public double getCircumference() {
+		return circumference;
+	}
+	public void setCircumference(double circumference) {
+		this.circumference = circumference;
+	}
+	public double getArea() {
+		return area;
+	}
+	public void setArea(double area) {
+		this.area = area;
+	}
+	public double getPI() {
+		return PI;
+	}
+	public void calculateCircumference() {
+		this.circumference=Math.round(this.PI*this.diameter*100.0)/100.0;
+	}
+	public void calculateArea() {
+		this.area=Math.round(this.PI*Math.pow(diameter/2, 2)*100)/100.0;
+	}
+}
+public class Tester4 {
+	public static void main(String args[]) {
+		Circle c=new Circle(5.7);
+		c.calculateCircumference();
+		c.calculateArea();
+		System.out.println(c.getCircumference());
+		System.out.println(c.getArea());
+	}
+}
+
+
+
+4)
+
+package abstarct;
+
+interface Testable{
+	public boolean testCompatibility();
+}
+class Mobile{
+	private String name;
+	private String brand;
+	private String operatingSystemName;
+	private String operatingSystemVersion;
+	public Mobile(String name, String brand, String operatingSystemName, String operatingSystemVersion) {
+		super();
+		this.name = name;
+		this.brand = brand;
+		this.operatingSystemName = operatingSystemName;
+		this.operatingSystemVersion = operatingSystemVersion;
+	}
+	public String getName() {
+		return name;
+	}
+	public void setName(String name) {
+		this.name = name;
+	}
+	public String getBrand() {
+		return brand;
+	}
+	public void setBrand(String brand) {
+		this.brand = brand;
+	}
+	public String getOperatingSystemName() {
+		return operatingSystemName;
+	}
+	public void setOperatingSystemName(String operatingSystemName) {
+		this.operatingSystemName = operatingSystemName;
+	}
+	public String getOperatingSystemVersion() {
+		return operatingSystemVersion;
+	}
+	public void setOperatingSystemVersion(String operatingSystemVersion) {
+		this.operatingSystemVersion = operatingSystemVersion;
+	}
+}
+class SmartPhone extends Mobile implements Testable{
+	private String networkGeneration;
+
+	public SmartPhone(String name, String brand, String operatingSystemName, String operatingSystemVersion,
+			String networkGeneration) {
+		super(name, brand, operatingSystemName, operatingSystemVersion);
+		this.networkGeneration = networkGeneration;
+	}
+
+	public String getNetworkGeneration() {
+		return networkGeneration;
+	}
+
+	public void setNetworkGeneration(String netwrokGeneration) {
+		this.networkGeneration = netwrokGeneration;
+	}
+	public boolean testCompatibility() {
+		if(super.getOperatingSystemName().equalsIgnoreCase("Saturn")){
+			if(this.networkGeneration.equals("3G") && ( super.getOperatingSystemVersion().equals("1.1")||
+					super.getOperatingSystemVersion().equals("1.2") || super.getOperatingSystemVersion().equals("1.3")))
+				return true;
+			else if(this.networkGeneration.equals("4G") && ( super.getOperatingSystemVersion().equals("1.2")||
+					super.getOperatingSystemVersion().equals("1.3")))
+				return true;
+			else if(this.networkGeneration.equals("5G") && super.getOperatingSystemVersion().equals("1.3"))
+				return true;
+		}else if(super.getOperatingSystemName().equalsIgnoreCase("Gara")){
+			if(this.networkGeneration.equals("3G") && ( super.getOperatingSystemVersion().equals("EXRT.1")||
+					super.getOperatingSystemVersion().equals("EXRT.2") || super.getOperatingSystemVersion().equals("EXRU.1")))
+				return true;
+			else if(this.networkGeneration.equals("4G") && ( super.getOperatingSystemVersion().equals("EXRT.2")||
+					super.getOperatingSystemVersion().equals("EXRU.1")))
+				return true;
+			else if(this.networkGeneration.equals("5G") && super.getOperatingSystemVersion().equals("EXRU.1"))
+				return true;
+		}
+		return false;
+	}
+}
+public class Tester6 {
+	public static void main(String args[]) {
+		SmartPhone s=new SmartPhone("Ktfg","Nebula","saturn","1.3","5G");
+		System.out.println(s.testCompatibility());
+		SmartPhone s1=new SmartPhone("Ktfg","Nebula","Gara","EXRT.2","5G");
+		System.out.println(s1.testCompatibility());
+	}
+}
+
+
+
+5)
+
+package abstarct;
+class InvalidNameException extends Exception{
+	public InvalidNameException(String msg) {
+		super(msg);
+	}
+	public String toString() {
+		return "Invalid name";
+	}
+}
+class InvalidAgeException extends Exception{
+	public InvalidAgeException(String msg) {
+		super(msg);
+	}
+	public String toString() {
+		return "Invalid age";
+	}
+}
+class InvalidJobProfileException extends Exception{
+	public InvalidJobProfileException(String msg) {
+		super(msg);
+	}
+	public String toString() {
+		return "Invalid job profile";
+	}
+}
+class Applicant{
+	private String name;
+	private String jobProfile;
+	private int age;
+	public String getName() {
+		return name;
+	}
+	public void setName(String name) {
+		this.name = name;
+	}
+	public String getJobProfile() {
+		return jobProfile;
+	}
+	public void setJobProfile(String jobProfile) {
+		this.jobProfile = jobProfile;
+	}
+	public int getAge() {
+		return age;
+	}
+	public void setAge(int age) {
+		this.age = age;
+	}
+	
+}
+class Validator{
+	public boolean validateName(String name) {
+		if(name!=null && name!="")
+			return true;
+		return false;
+	}
+	public boolean validateAge(int age) {
+		if(age>=18 && age<=30)
+			return true;
+		return false;
+	}
+	public boolean validateJobProfile(String jobProfile) {
+		if(jobProfile.equals("Associate")||jobProfile.equals("Clerk")|| jobProfile.equals("Executive")||jobProfile.equals("Officer"))
+			return true;
+		return false;
+	}
+	public void validate(Applicant applicant) {
+		try {
+			if(!validateName(applicant.getName()))
+				throw new InvalidNameException("Invalid name");
+			else if(!validateAge(applicant.getAge()))
+				throw new InvalidAgeException("Invalid age");
+			else if(!validateJobProfile(applicant.getJobProfile()))
+				throw new InvalidJobProfileException("Invalid job profile");
+			else
+				System.out.println("Application submitted successfully!");
+		}catch(InvalidAgeException e) {
+			System.out.println(e.toString());
+		}catch(InvalidNameException e) {
+			System.out.println(e.toString());
+		}catch(InvalidJobProfileException e) {
+			System.out.println(e.toString());
+		}
+	}
+}
+public class Tester7 {
+	public static void main(String args[]) {
+		Applicant a=new Applicant();
+		a.setAge(20);
+		a.setJobProfile("Clerk");
+		a.setName("Sai");
+		Validator v=new Validator();
+		v.validate(a);
+	}
+}
+
+
+
+
+Unit Test cases
+
+package abstarct;
+
+class InvalidCouponCodeException extends Exception{
+	public InvalidCouponCodeException(String msg) {
+		super(msg);
+	}
+	public String toString() {
+		return "Invalid coupon code";
+	}
+}
+class InvalidTripPackageException extends Exception{
+	public InvalidTripPackageException(String msg) {
+		super(msg);
+	}
+	public String toString() {
+		return "Invalid trip package";
+	}
+}
+class InvalidDestinationException extends Exception{
+	public InvalidDestinationException(String msg) {
+		super(msg);
+	}
+	public String toString() {
+		return "Invalid destination";
+	}
+}
+class BusBooking{
+	private int bookingId;
+	private String destination;
+	private String tripPackage;
+	private double totalAmount;
+	public BusBooking(int bookingId, String destination, String tripPackage) {
+		this.bookingId = bookingId;
+		this.destination = destination;
+		this.tripPackage = tripPackage;
+	}
+	public int getBookingId() {
+		return bookingId;
+	}
+	public void setBookingId(int bookingId) {
+		this.bookingId = bookingId;
+	}
+	public String getDestination() {
+		return destination;
+	}
+	public void setDestination(String destination) {
+		this.destination = destination;
+	}
+	public String getTripPackage() {
+		return tripPackage;
+	}
+	public void setTripPackage(String tripPackage) {
+		this.tripPackage = tripPackage;
+	}
+	public double getTotalAmount() {
+		return totalAmount;
+	}
+	public void setTotalAmount(double totalAmount) {
+		this.totalAmount = totalAmount;
+	}
+	public String bookTrip(String couponCode,int numberOfMembers) {
+		try {
+			if(!(destination.equals("Washington DC")||destination.equals("Philadelphia") ||destination.equals("Atlanta")||
+					destination.equals("Boston")|| destination.equals("Orlando")))
+				throw new InvalidDestinationException("Invalid destination");
+			else if(!(tripPackage.equals("Regular")||tripPackage.equals("Premium")))
+				throw new InvalidTripPackageException("Invalid trip package");
+			else if(!validateCouponCode(couponCode,numberOfMembers))
+				throw new InvalidCouponCodeException("Invalid coupon code");
+			else {
+				this.totalAmount=numberOfMembers*((getTripPackage().equals("Regular"))?500:800);
+				return "Booking successful";
+			}
+		}catch(InvalidCouponCodeException e) {
+			return e.toString();
+		}catch(InvalidDestinationException e) {
+			return e.toString();
+		}catch(InvalidTripPackageException e) {
+			return e.toString();
+		}
+	}
+	public boolean validateCouponCode(String couponCode,int numberOfMembers) {
+		if(couponCode.equals("BIGBUS") && numberOfMembers>=10)
+			return true;
+		else if(couponCode.equals("MAGICBUS") && numberOfMembers>=15)
+			return true;
+		return false;
+	}
+}
+public class Tester8 {
+	public static void main(String args[]) {
+		BusBooking b=new BusBooking(100,"Atlanta","Regular");
+		System.out.println(b.bookTrip("MAGICBUS", 15));
+		System.out.println(b.getTotalAmount());
+		
+	}
+}
+
+
+
+
+Recursion
+
+package Recursion;
+
+public class Tester {
+	public static int findReverse(int num,int temp) {
+		System.out.println(temp);
+		if(num<=0)
+			return temp;
+		temp=num%10+temp*10;
+		return temp+findReverse(num/10,temp);
+	}
+	public static void main(String args[]) {
+		int reverse=findReverse(12345,0);
+		System.out.println(reverse);
+	}
+}
+
+
+Regular exp
+
+package Recursion;
+
+public class Tester1 {
+	public static boolean checkNameValidity(String name) {
+		String regex="^(?=.{2,30}$)([A-Z][a-z]*)( [A-Z][a-z]*)*$";
+		if(name.matches(regex))
+			return true;
+		else
+			return false;
+	}
+	public static void main(String args[]) {
+		System.out.println(checkNameValidity("Sai Gunda"));
+		System.out.println(checkNameValidity("Sa@igunda"));
+		System.out.println(checkNameValidity("sai Gunda"));
+		System.out.println(checkNameValidity("sai gunda"));
+	}
+}
+
+
+
+Recursion
+
+1)
+package Recursion;
+
+public class Tester2 {
+	public static int findFibonacci(int n) {
+		if(n==1)
+			return 0;
+		if(n==2 || n==3)
+			return 1;
+		return findFibonacci(n-1)+findFibonacci(n-2);
+	}
+	public static void main(String args[]) {
+		System.out.println(findFibonacci(5));
+		System.out.println(findFibonacci(3));
+	}
+}
+
+
+2)
+
+package Recursion;
+
+public class Tester3 {
+	public static double findHPSum(int n) {
+		if(n<=1)
+			return n;
+		return 1.0/n+findHPSum(n-1);
+	}
+	public static void main(String args[]) {
+		System.out.println(findHPSum(3));
+		System.out.println(findHPSum(6));
+	}
+}

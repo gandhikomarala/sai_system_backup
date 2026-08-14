@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offer Letters — LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<style>
+.btn { padding: 0.7rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.btn-primary { background: #0052D4; color: #fff; }
+.btn-danger { background: #EF4444; color: #fff; }
+.btn-success { background: #10B981; color: #fff; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.spinner { display: flex; align-items: center; justify-content: center; padding: 3rem; }
+.spinner::after { content: ''; width: 32px; height: 32px; border: 3px solid rgba(0, 210, 255, 0.2); border-top-color: #0052D4; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { text-align: center; padding: 3rem; color: #64748B; font-size: 0.95rem; }
+.empty-state svg { width: 48px; height: 48px; stroke: #475569; margin-bottom: 1rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; color: #94A3B8; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+.form-group select, .form-group input, .form-group textarea { width: 100%; padding: 0.7rem 1rem; background: rgba(13, 18, 36, 0.7); border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 8px; color: #F1F5F9; font-size: 0.9rem; font-family: inherit; outline: none; transition: border 0.2s; }
+.form-group select:focus, .form-group input:focus, .form-group textarea:focus { border-color: #0052D4; }
+.form-group select option { background: #FFFFFF; color: #0F172A; }
+.form-group textarea { min-height: 90px; resize: vertical; }
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: #0e1529; border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 14px; padding: 2rem; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
+.modal h2 { margin-bottom: 1.5rem; font-size: 1.2rem; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+.toolbar { display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: #F1F5F9; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo">
+    <img src="lionix-logo-transparent.png" alt="LIONIX">
+    
+  </a>
+  <nav class="sidebar-nav"></nav>
+  <div class="sidebar-footer">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Offer Letters</h1>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <span>User</span>
+        <div class="topbar-avatar">US</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-content">
+    <div class="toolbar">
+      <button class="btn btn-primary" id="createBtn">+ Send Offer Letter</button>
+    </div>
+    <div class="table-wrap" id="container">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>Send Offer Letter</h2>
+    <div class="form-group"><label>Employee</label><select id="fEmployee"></select></div>
+    <div class="form-group"><label>Position</label><input type="text" id="fPosition" placeholder="e.g. Senior Software Engineer"></div>
+    <div class="form-group"><label>Salary (per month)</label><input type="number" id="fSalary" placeholder="e.g. 60000"></div>
+    <div class="form-group"><label>Joining Date</label><input type="date" id="fJoinDate"></div>
+    <div class="form-group"><label>Message / Terms</label><textarea id="fContent">We are pleased to offer you the position of {position} at LIONIX with a monthly salary of Rs. {salary}. We look forward to welcoming you to the team.</textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn">Send Offer</button>
+    </div>
+  </div>
+</div>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+(function() {
+  var statusColors = { sent: '#0052D4', accepted: '#10B981', rejected: '#EF4444' };
+
+  function badge(value) {
+    var c = statusColors[value] || '#64748B';
+    return '<span class="badge" style="background:' + c + '22;color:' + c + '">' + value + '</span>';
+  }
+
+  function loadEmployees() {
+    api('/api/employees?limit=100').then(function(r) {
+      var arr = r.data || r;
+      var sel = document.getElementById('fEmployee');
+      sel.innerHTML = arr.map(function(e) {
+        var empId = e.employee_id || e.id;
+        return '<option value="' + empId + '">' + (e.name || '') + ' — ' + (e.designation || e.role || '') + '</option>';
+      }).join('');
+    }).catch(function() {});
+  }
+
+  function render(data) {
+    var container = document.getElementById('container');
+    if (!data || !data.length) {
+      container.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><br>No offer letters sent yet</div>';
+      return;
+    }
+    var html = '<table><thead><tr><th>Employee</th><th>Position</th><th>Salary</th><th>Joining</th><th>Status</th><th>Sent By</th><th>Action</th></tr></thead><tbody>';
+    data.forEach(function(o) {
+      html += '<tr><td><strong>' + (o.employee_name || '\u2014') + '</strong></td>';
+      html += '<td>' + (o.position || '\u2014') + '</td>';
+      html += '<td>' + (o.salary ? 'Rs. ' + Number(o.salary).toLocaleString('en-IN') : '\u2014') + '</td>';
+      html += '<td>' + (o.join_date || '\u2014') + '</td>';
+      html += '<td>' + badge(o.status) + '</td>';
+      html += '<td>' + (o.created_by_name || '\u2014') + '</td>';
+      html += '<td><button class="btn btn-primary" style="margin-right:0.5rem; font-size:0.8rem; padding:0.4rem 0.8rem;" onclick="downloadOffer(' + o.id + ',this)">Download</button><button class="btn btn-danger" style="font-size:0.8rem; padding:0.4rem 0.8rem;" onclick="deleteOffer(' + o.id + ',this)">Delete</button></td></tr>';
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  function load() {
+    var container = document.getElementById('container');
+    container.innerHTML = '<div class="spinner"></div>';
+    api('/api/offers').then(function(r) {
+      render(r.data || r);
+    }).catch(function(e) {
+      container.innerHTML = '<div class="empty-state" style="color:#EF4444">Error: ' + e.message + '</div>';
+    });
+  }
+
+  document.getElementById('createBtn').addEventListener('click', function() {
+    document.getElementById('fPosition').value = '';
+    document.getElementById('fSalary').value = '';
+    document.getElementById('fJoinDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('modal').classList.add('open');
+  });
+
+  document.getElementById('cancelBtn').addEventListener('click', function() {
+    document.getElementById('modal').classList.remove('open');
+  });
+
+  document.getElementById('saveBtn').addEventListener('click', function() {
+    var btn = this;
+    var employee_id = document.getElementById('fEmployee').value;
+    var position = document.getElementById('fPosition').value.trim();
+    var salary = document.getElementById('fSalary').value;
+    var join_date = document.getElementById('fJoinDate').value;
+    var content = document.getElementById('fContent').value.trim();
+    if (!employee_id || !position || !salary) { toast('Please fill employee, position and salary', 'error'); return; }
+    // Expand {position}/{salary} placeholders into the final offer text
+    content = content.replace(/\{position\}/g, position).replace(/\{salary\}/g, salary);
+    btn.disabled = true; btn.textContent = 'Sending...';
+    api('/api/offers', { method: 'POST', body: JSON.stringify({ employee_id: employee_id, position: position, salary: salary, join_date: join_date, content: content }) })
+      .then(function() { toast('Offer letter sent', 'success'); document.getElementById('modal').classList.remove('open'); load(); })
+      .catch(function(e) { toast(e.message || 'Failed', 'error'); })
+      .finally(function() { btn.disabled = false; btn.textContent = 'Send Offer'; });
+  });
+
+  window.downloadOffer = function(id, btn) {
+    var oldText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+    api('/api/offers/' + id + '/generate', { method: 'POST' })
+      .then(function(res) {
+        var link = document.createElement('a');
+        link.href = res.fileUrl;
+        link.download = 'offer_' + id + '.pdf';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        toast('Downloaded PDF', 'success');
+      })
+      .catch(function(e) {
+        toast(e.message || 'Failed to download PDF', 'error');
+      })
+      .finally(function() {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      });
+  };
+
+  window.deleteOffer = function(id, btn) {
+    confirmAction('Delete this offer letter?', function() {
+      api('/api/offers/' + id, { method: 'DELETE' })
+        .then(function() { toast('Deleted', 'success'); load(); })
+        .catch(function(e) { toast(e.message || 'Failed', 'error'); });
+    });
+  };
+
+  loadEmployees();
+  load();
+  initSidebar();
+})();
+</script>
+</body>
+</html>

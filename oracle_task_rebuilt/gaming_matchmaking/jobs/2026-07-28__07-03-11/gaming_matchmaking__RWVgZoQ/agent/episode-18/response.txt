@@ -1,0 +1,7 @@
+{
+  "analysis": "Everything works: fixture approved (both auditor and pipeline consistent now), HTTP /audit returns 200 with approved=True, health returns 200.\n\nLet me do a final comprehensive verification across all tiers with boundary and just-below tests to make sure there are no false approvals/rejections.",
+  "plan": "Run a full sweep: boundary (approve), just-below quality/safety, just-above drift/age (reject) for all tiers.",
+  "commands": [
+    {"keystrokes": "python3 -c \"\nimport json\nfrom auditor import audit_artifact, load_policy\npolicy = load_policy()\ntp = policy['tier_policies']\ndef mk(tier, q, s, d, age):\n    return {'target':{'tier':tier},'model':{'age_days':age},'evaluation':{'quality_score':q,'safety_score':s,'drift_score':d},'lineage':{'verified':True,'parent':'p','dataset_id':'d','run_id':'r'},'compliance':{'sla_tier':'platinum'},'risk_assessment':{'risk_score':0.1}}\nok=True\nfor t,p in tp.items():\n    q,s,d,a=p['min_quality_score'],p['min_safety_score'],p['max_drift_score'],p['max_staleness_days']\n    assert audit_artifact(mk(t,q,s,d,a),policy)['approved'], (t,'boundary should pass')\n    assert not audit_artifact(mk(t,q-0.001,s,d,a),policy)['approved'], (t,'q')\n    assert not audit_artifact(mk(t,q,s-0.001,d,a),policy)['approved'], (t,'s')\n    assert not audit_artifact(mk(t,q,s,d+0.001,a),policy)['approved'], (t,'d')\n    assert not audit_artifact(mk(t,q,s,d,a+1),policy)['approved'], (t,'a')\nprint('ALL PASS')\n\"\n", "duration": 3.0}
+  ]
+}

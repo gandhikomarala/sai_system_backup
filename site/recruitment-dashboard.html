@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recruitment Dashboard ?" LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<link rel="shortcut icon" href="images/logo.png" type="image/jpeg">
+<style>
+  .kanban-board { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 20px; margin-top:20px; align-items:flex-start;}
+  .kanban-column { background: rgba(255,255,255,0.05); min-width: 300px; border-radius: 8px; padding: 16px; border: 1px solid rgba(255,255,255,0.1); }
+  .kanban-header { font-weight: 600; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid rgba(255,255,255,0.1); text-transform: capitalize;}
+  
+  .candidate-card { background: #1e293b; padding: 16px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #334155; }
+  .candidate-card h4 { margin: 0 0 4px; color: #fff; }
+  .candidate-card p { margin: 0 0 8px; font-size: 0.85rem; color: #94a3b8; }
+  
+  .stage-select { width: 100%; padding: 6px; border-radius: 4px; background: #0f172a; color: #fff; border: 1px solid #475569; margin-top: 8px; font-size: 0.85rem;}
+  .resume-link { display: inline-block; margin-top: 8px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; }
+  .resume-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="bg-logo-watermark"><img class="lionix-logo-bg" src="lionix-logo.png"></div>
+</div>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo"><img src="lionix-logo-transparent.png" alt="LIONIX"></a>
+  <nav class="sidebar-nav"></nav>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Recruitment Dashboard</h1>
+  </div>
+
+  <div class="kanban-board" id="kanbanBoard">
+    <!-- Columns will be injected here -->
+  </div>
+</main>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+  initSidebar();
+  
+  const stages = ['applied', 'screening', 'assessment', 'interview', 'selected', 'rejected'];
+
+  async function fetchCandidates() {
+    const res = await fetch('/api/admin/applications', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+    const { data } = await res.json();
+    
+    const board = document.getElementById('kanbanBoard');
+    board.innerHTML = '';
+    
+    stages.forEach(stage => {
+      const candidatesInStage = data.filter(d => (d.status || 'applied').toLowerCase() === stage);
+      
+      let html = `<div class="kanban-column">
+        <div class="kanban-header">${stage} (${candidatesInStage.length})</div>
+        <div class="kanban-items">`;
+        
+      candidatesInStage.forEach(c => {
+        html += `
+          <div class="candidate-card">
+            <h4>${c.applicant_name}</h4>
+            <p>${c.position}</p>
+            <p>${c.email} | ${c.phone || 'No phone'}</p>
+            <a href="${c.resume_path}" target="_blank" class="resume-link">View Resume</a>
+            <select class="stage-select" onchange="updateStage(${c.id}, this.value)">
+              ${stages.map(s => `<option value="${s}" ${s === stage ? 'selected' : ''}>Move to ${s}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      });
+      
+      html += `</div></div>`;
+      board.innerHTML += html;
+    });
+  }
+
+  async function updateStage(id, newStage) {
+    if(!confirm(`Move candidate to ${newStage}? An automated email may be sent.`)) {
+      fetchCandidates(); // reset UI
+      return;
+    }
+    
+    await fetch('/api/admin/applications/' + id + '/stage', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+      body: JSON.stringify({ status: newStage })
+    });
+    fetchCandidates();
+  }
+
+  fetchCandidates();
+</script>
+</body>
+</html>

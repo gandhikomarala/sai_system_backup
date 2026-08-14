@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<style>
+.tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(59, 130, 246, 0.1); }
+.tab-btn { padding: 0.75rem 1.5rem; background: none; border: none; color: #64748B; font-weight: 600; font-size: 0.9rem; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-family: inherit; }
+.tab-btn:hover { color: #0052D4; }
+.tab-btn.active { color: #0052D4; border-bottom-color: #0052D4; font-weight: 700; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; color: #475569; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+.form-group select, .form-group input, .form-group textarea { width: 100%; padding: 0.7rem 1rem; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; color: #0F172A; font-size: 0.9rem; font-family: inherit; outline: none; transition: border 0.2s; box-sizing:border-box; font-weight: 500; }
+.form-group select:focus, .form-group input:focus, .form-group textarea:focus { border-color: #0052D4; box-shadow: 0 0 0 3px rgba(0, 82, 212, 0.15); }
+.form-group textarea { min-height: 80px; resize: vertical; }
+.form-group select option { background: #FFFFFF; color: #0F172A; padding: 10px; }
+.btn { padding: 0.7rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.btn-primary { background: #0052D4; color: #fff; }
+.btn-primary:hover { background: #0052D4; }
+.btn-success { background: #10B981; color: #fff; }
+.btn-success:hover { background: #059669; }
+.btn-danger { background: #EF4444; color: #fff; }
+.btn-danger:hover { background: #DC2626; }
+.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.spinner { display: flex; align-items: center; justify-content: center; padding: 3rem; }
+.spinner::after { content: ''; width: 32px; height: 32px; border: 3px solid rgba(0, 210, 255, 0.2); border-top-color: #0052D4; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { text-align: center; padding: 3rem; color: #64748B; font-size: 0.95rem; }
+.empty-state svg { width: 48px; height: 48px; stroke: #475569; margin-bottom: 1rem; }
+.topbar-left { display: flex; align-items: center; gap: 1rem; }
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
+.project-card { background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 18px; padding: 1.5rem; cursor: pointer; transition: all 0.3s; }
+.project-card:hover { border-color: rgba(0, 210, 255, 0.55); transform: translateY(-2px); box-shadow: 0 14px 35px -12px rgba(0, 210, 255, 0.25); }
+.project-card h3 { font-size: 1.05rem; color: #0F172A; margin-bottom: 0.5rem; }
+.project-desc { color: #475569; font-size: 0.85rem; line-height: 1.5; margin-bottom: 0.75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.project-meta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem; }
+.project-meta span { font-size: 0.8rem; color: #64748B; }
+.project-meta strong { color: #0F172A; font-weight: 600; }
+.project-card-expanded { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #E2E8F0; }
+.project-card-expanded .table-wrap { padding: 1rem; background:#F8FAFC; border-radius:12px; }
+.project-card-expanded .table-wrap table { font-size: 0.85rem; }
+.project-card-expanded .table-wrap th { font-size: 0.75rem; }
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 1; pointer-events: auto; padding: 20px; box-sizing: border-box; }
+.modal { background: #FFFFFF; border: 1.5px solid rgba(0, 210, 255, 0.35); border-radius: 18px; padding: 2rem; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 210, 255, 0.15); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.modal-header h3 { font-size: 1.1rem; color: #0F172A; }
+.modal-close { background: none; border: none; color: #94A3B8; font-size: 1.5rem; cursor: pointer; font-family: inherit; line-height: 1; }
+.modal-close:hover { color: #0F172A; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(59, 130, 246, 0.1); }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo">
+    <img src="lionix-logo-transparent.png" alt="LIONIX">
+    
+  </a>
+  <nav class="sidebar-nav"></nav>
+  <div class="sidebar-footer">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Projects</h1>
+    <div class="topbar-right">
+      <button class="btn btn-primary" onclick="showNewProjectModal()">+ New Project</button>
+      <div class="topbar-user">
+        <span>User</span>
+        <div class="topbar-avatar">US</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-content">
+    <div id="projectsContainer"></div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="newProjectModal" style="display:none" onclick="if(event.target===this)closeModal('newProjectModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>New Project</h3>
+      <button class="modal-close" onclick="closeModal('newProjectModal')">&times;</button>
+    </div>
+    <div class="form-group"><label>Project Name</label><input type="text" id="npName" placeholder="Enter project name"></div>
+    <div class="form-group"><label>Description</label><textarea id="npDesc" placeholder="Enter description"></textarea></div>
+    <div class="form-group"><label>Lead ID</label><input type="number" id="npLeadId" placeholder="User ID of lead"></div>
+    <div class="form-group"><label>Client ID</label><input type="number" id="npClientId" placeholder="User ID of client"></div>
+    <div class="form-group"><label>Deadline</label><input type="date" id="npDeadline"></div>
+    <div class="form-group"><label>Status</label><select id="npStatus"><option value="planning">Planning</option><option value="in_progress">In Progress</option><option value="on_track">On Track</option><option value="at_risk">At Risk</option><option value="completed">Completed</option><option value="on_hold">On Hold</option></select></div>
+    <div class="form-group"><label>Attachment (optional)</label><input type="file" id="npAttachment" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip"><div style="margin-top:6px;font-size:0.75rem;color:#64748B">Upload a file or link to an external URL below.</div><input type="text" id="npAttachmentUrl" placeholder="https://… (external link)" style="margin-top:8px;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="npSubmitBtn" onclick="createProject()">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addTaskModal" style="display:none" onclick="if(event.target===this)closeModal('addTaskModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Task</h3>
+      <button class="modal-close" onclick="closeModal('addTaskModal')">&times;</button>
+    </div>
+    <div class="form-group"><label>Title</label><input type="text" id="atTitle" placeholder="Enter task title"></div>
+    <div class="form-group"><label>Description</label><textarea id="atDesc" placeholder="Enter description"></textarea></div>
+    <div class="form-group"><label>Assigned To (User ID)</label><input type="number" id="atAssignedTo" placeholder="User ID"></div>
+    <div class="form-group"><label>Due Date</label><input type="date" id="atDueDate"></div>
+    <div class="form-group"><label>Priority</label><select id="atPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+    <div class="form-group"><label>Status</label><select id="atStatus"><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="done">Done</option></select></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="atSubmitBtn" onclick="createTask()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+initSidebar();
+(function() {
+  var currentPage = 0;
+  var pageLimit = 12;
+  var currentProjectId = null;
+
+  function statusBadge(status) {
+    var colors = { active: '#0052D4', completed: '#10B981', on_hold: '#F59E0B', planning: '#0052D4', in_progress: '#0052D4', on_track: '#10B981', at_risk: '#EF4444' };
+    var c = colors[status] || '#64748B';
+    return '<span style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:600;background:' + c + '22;color:' + c + '">' + status.replace(/_/g, ' ').replace(/\b\w/g, function(l){return l.toUpperCase();}) + '</span>';
+  }
+
+  function taskStatusBadge(status) {
+    var colors = { todo: '#F59E0B', in_progress: '#0052D4', done: '#10B981', review: '#8B5CF6', pending: '#F59E0B', completed: '#10B981' };
+    var c = colors[status] || '#64748B';
+    return '<span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.7rem;font-weight:600;background:' + c + '22;color:' + c + '">' + (status || '—').replace(/_/g, ' ').replace(/\b\w/g, function(l){return l.toUpperCase();}) + '</span>';
+  }
+
+  function priorityBadge(p) {
+    if (!p) return '—';
+    var colors = { high: '#EF4444', medium: '#F59E0B', low: '#0052D4' };
+    var c = colors[p] || '#64748B';
+    return '<span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.7rem;font-weight:600;background:' + c + '22;color:' + c + '">' + p.charAt(0).toUpperCase() + p.slice(1) + '</span>';
+  }
+
+  function formatDate(d) {
+    if (!d) return '—';
+    var dt = new Date(d);
+    return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function loadProjects() {
+    var container = document.getElementById('projectsContainer');
+    container.innerHTML = '<div class="spinner"></div>';
+    api('/api/projects?limit=' + pageLimit + '&offset=' + (currentPage * pageLimit)).then(function(resp) {
+      var data = resp.data || resp;
+      var total = resp.total || (Array.isArray(resp) ? resp.length : 0);
+      if (!data || !data.length) {
+        container.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><br>No projects found</div>';
+        return;
+      }
+      var html = '<div class="project-grid">';
+      data.forEach(function(p) {
+        var desc = p.description || '';
+        if (desc.length > 120) desc = desc.substring(0, 120) + '...';
+        html += '<div class="project-card" onclick="toggleTasks(' + p.id + ', this)">';
+        html += '<h3>' + escapeHtml(p.name || 'Untitled') + '</h3>';
+        html += '<div class="project-desc">' + escapeHtml(desc) + '</div>';
+        html += '<div class="project-meta">';
+        html += '<span><strong>Lead:</strong> ' + (p.lead_id || '—') + '</span>';
+        html += '<span><strong>Deadline:</strong> ' + formatDate(p.deadline) + '</span>';
+        html += '</div>';
+        html += '<div>' + statusBadge(p.status) + '</div>';
+        if (p.attachment_url) {
+          html += '<div style="margin-top:0.7rem"><a href="' + escapeHtml(p.attachment_url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;color:#0052D4;text-decoration:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Attachment</a></div>';
+        }
+        html += '<div class="project-card-expanded" id="tasks_' + p.id + '" style="display:none"></div>';
+        html += '</div>';
+      });
+      html += '</div>';
+      // Pagination
+      var totalPages = Math.ceil(total / pageLimit);
+      if (totalPages > 1) {
+        html += '<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-top:1.5rem;padding-top:1rem;border-top:1px solid rgba(0,210,255,0.15)">';
+        html += '<button class="btn btn-sm btn-secondary" onclick="changeProjectsPage(' + (currentPage - 1) + ')"' + (currentPage <= 0 ? ' disabled' : '') + '>‹ Prev</button>';
+        for (var p = 0; p < totalPages; p++) {
+          if (p === currentPage) {
+            html += '<span style="background:#0052D4;color:#fff;padding:4px 10px;border-radius:6px;font-size:0.8rem;font-weight:600">' + (p + 1) + '</span>';
+          } else if (p === 0 || p === totalPages - 1 || Math.abs(p - currentPage) <= 1) {
+            html += '<span style="cursor:pointer;padding:4px 8px;border-radius:6px;font-size:0.8rem;color:#94A3B8" onclick="changeProjectsPage(' + p + ')">' + (p + 1) + '</span>';
+          } else if (Math.abs(p - currentPage) === 2) {
+            html += '<span style="color:#64748B;font-size:0.8rem">…</span>';
+          }
+        }
+        html += '<button class="btn btn-sm btn-secondary" onclick="changeProjectsPage(' + (currentPage + 1) + ')"' + (currentPage >= totalPages - 1 ? ' disabled' : '') + '>Next ›</button>';
+        html += '</div>';
+      }
+      container.innerHTML = html;
+    }).catch(function(e) {
+      container.innerHTML = '<div class="empty-state" style="color:#EF4444">Error loading projects: ' + e.message + '</div>';
+    });
+  }
+
+  window.changeProjectsPage = function(page) {
+    if (page < 0) return;
+    currentPage = page;
+    loadProjects();
+  };
+
+  window.escapeHtml = function(str) {
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  };
+
+  window.toggleTasks = function(projectId, cardEl) {
+    var expanded = document.getElementById('tasks_' + projectId);
+    if (!expanded) return;
+    if (expanded.style.display !== 'none') {
+      expanded.style.display = 'none';
+      return;
+    }
+    expanded.style.display = 'block';
+    if (!expanded.hasChildNodes() || expanded.children.length === 0) {
+      loadTasks(projectId, expanded);
+    }
+  };
+
+  function loadTasks(projectId, container) {
+    container.innerHTML = '<div class="spinner" style="padding:1rem"></div>';
+    currentProjectId = projectId;
+    api('/api/tasks?project_id=' + projectId).then(function(resp) {
+      var data = resp.data || resp;
+      if (!data || !data.length) {
+        container.innerHTML = '<div style="margin-bottom:0.75rem"><button class="btn btn-primary btn-sm" onclick="showAddTaskModal(' + projectId + ')">+ Add Task</button></div>';
+        container.innerHTML += '<div class="empty-state" style="padding:1rem;font-size:0.85rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:32px;height:32px"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><br>No tasks yet</div>';
+        return;
+      }
+      var html = '<div style="margin-bottom:0.75rem"><button class="btn btn-primary btn-sm" onclick="showAddTaskModal(' + projectId + ')">+ Add Task</button></div>';
+      html += '<div class="table-wrap" style="padding:0.75rem"><table><thead><tr><th>Title</th><th>Assigned To</th><th>Due Date</th><th>Priority</th><th>Status</th></tr></thead><tbody>';
+      data.forEach(function(t) {
+        html += '<tr><td>' + escapeHtml(t.title || '—') + '</td><td>' + (t.assigned_to_name || t.assigned_to || '—') + '</td><td>' + formatDate(t.due_date) + '</td><td>' + priorityBadge(t.priority) + '</td><td>' + taskStatusBadge(t.status) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      container.innerHTML = html;
+    }).catch(function(e) {
+      container.innerHTML = '<div style="margin-bottom:0.75rem"><button class="btn btn-primary btn-sm" onclick="showAddTaskModal(' + projectId + ')">+ Add Task</button></div>';
+      container.innerHTML += '<div class="empty-state" style="color:#EF4444;padding:1rem;font-size:0.85rem">Error loading tasks: ' + e.message + '</div>';
+    });
+  }
+
+  window.showNewProjectModal = function() {
+    document.getElementById('npName').value = '';
+    document.getElementById('npDesc').value = '';
+    document.getElementById('npLeadId').value = '';
+    document.getElementById('npClientId').value = '';
+    document.getElementById('npDeadline').value = '';
+    document.getElementById('npStatus').value = 'planning';
+    document.getElementById('npAttachment').value = '';
+    document.getElementById('npAttachmentUrl').value = '';
+    document.getElementById('newProjectModal').style.display = 'flex';
+  };
+
+  function uploadAttachment(file) {
+    return new Promise(function(resolve, reject) {
+      var fd = new FormData();
+      fd.append('file', file);
+      fetch('/api/upload', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + sessionStorage.getItem('token') },
+        body: fd
+      }).then(function(r) { return r.json(); }).then(function(d) {
+        if (!d.url) return reject(new Error(d.error || 'Upload failed'));
+        resolve(d.url);
+      }).catch(reject);
+    });
+  }
+
+  window.createProject = function() {
+    var name = document.getElementById('npName').value;
+    var description = document.getElementById('npDesc').value;
+    var lead_id = document.getElementById('npLeadId').value;
+    var client_id = document.getElementById('npClientId').value;
+    var deadline = document.getElementById('npDeadline').value;
+    var status = document.getElementById('npStatus').value;
+    var file = document.getElementById('npAttachment').files[0];
+    var attachment_url = document.getElementById('npAttachmentUrl').value.trim() || undefined;
+    if (!name) { toast('Project name is required', 'error'); return; }
+    var btn = document.getElementById('npSubmitBtn');
+    btn.disabled = true;
+    var uploadStep = file ? uploadAttachment(file).then(function(url) { attachment_url = url; }) : Promise.resolve();
+    uploadStep.then(function() {
+      return api('/api/projects', { method: 'POST', body: JSON.stringify({ name: name, description: description, lead_id: lead_id ? parseInt(lead_id) : undefined, client_id: client_id ? parseInt(client_id) : undefined, deadline: deadline || undefined, status: status, attachment_url: attachment_url }) });
+    }).then(function() {
+      toast('Project created successfully', 'success');
+      closeModal('newProjectModal');
+      loadProjects();
+    }).catch(function(e) {
+      toast(e.message || 'Failed to create project', 'error');
+    }).finally(function() {
+      btn.disabled = false;
+      btn.textContent = 'Create Project';
+    });
+  };
+
+  window.showAddTaskModal = function(projectId) {
+    currentProjectId = projectId;
+    document.getElementById('atTitle').value = '';
+    document.getElementById('atDesc').value = '';
+    document.getElementById('atAssignedTo').value = '';
+    document.getElementById('atDueDate').value = '';
+    document.getElementById('atPriority').value = 'medium';
+    document.getElementById('atStatus').value = 'todo';
+    document.getElementById('addTaskModal').style.display = 'flex';
+  };
+
+  window.createTask = function() {
+    var title = document.getElementById('atTitle').value;
+    var description = document.getElementById('atDesc').value;
+    var assigned_to = document.getElementById('atAssignedTo').value;
+    var due_date = document.getElementById('atDueDate').value;
+    var priority = document.getElementById('atPriority').value;
+    var status = document.getElementById('atStatus').value;
+    if (!title) { toast('Task title is required', 'error'); return; }
+    var btn = document.getElementById('atSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Adding...';
+    api('/api/tasks', { method: 'POST', body: JSON.stringify({ project_id: currentProjectId, title: title, description: description, assigned_to: assigned_to ? parseInt(assigned_to) : undefined, due_date: due_date || undefined, priority: priority, status: status }) }).then(function() {
+      toast('Task added successfully', 'success');
+      closeModal('addTaskModal');
+      var expanded = document.getElementById('tasks_' + currentProjectId);
+      if (expanded) loadTasks(currentProjectId, expanded);
+    }).catch(function(e) {
+      toast(e.message || 'Failed to add task', 'error');
+    }).finally(function() {
+      btn.disabled = false;
+      btn.textContent = 'Add Task';
+    });
+  };
+
+  window.closeModal = function(id) {
+    document.getElementById(id).style.display = 'none';
+  };
+
+  loadProjects();
+})();
+</script>
+</body>
+</html>

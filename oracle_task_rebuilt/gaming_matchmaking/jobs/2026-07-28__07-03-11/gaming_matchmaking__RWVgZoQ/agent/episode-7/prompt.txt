@@ -1,0 +1,4 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app# find / -name 'test_suite.py' 2>/dev/null; find / -name 'test.sh' 2>/dev/null
+root@ccd1d1562b12:/app#

@@ -1,0 +1,9 @@
+{
+  "analysis": "I have the authoritative tier requirements. Now I need to look at the code files and the tier_config.json to see where discrepancies exist.",
+  "plan": "Read all the code and config files.",
+  "commands": [
+    {"keystrokes": "cat model-policies/tier_config.json\n", "duration": 0.1},
+    {"keystrokes": "cat model-policies/policy_generator.py\n", "duration": 0.1},
+    {"keystrokes": "cat model-policies/deployment_fixture.json\n", "duration": 0.1}
+  ]
+}

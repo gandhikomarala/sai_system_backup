@@ -1,0 +1,39 @@
+[
+  {
+    "id": "doc-1",
+    "title": "System Architecture Specification",
+    "sections": [
+      {
+        "id": "sec-1",
+        "title": "1. System Overview",
+        "content": "The system is built as a distributed microservice platform using React frontend and Python FastAPI backend."
+      },
+      {
+        "id": "sec-2",
+        "title": "2. Data Pipeline Specs",
+        "content": "Data processing utilizes Kafka streams with Redis caching and PostgreSQL persistence."
+      },
+      {
+        "id": "sec-3",
+        "title": "3. Security Architecture",
+        "content": "Authentication uses OAuth2 JWT tokens with AES-256 encryption at rest."
+      }
+    ]
+  },
+  {
+    "id": "doc-2",
+    "title": "User Guide & Operations",
+    "sections": [
+      {
+        "id": "sec-1",
+        "title": "1. Getting Started",
+        "content": "To launch the user portal, run npm start and navigate to localhost."
+      },
+      {
+        "id": "sec-2",
+        "title": "2. Troubleshooting",
+        "content": "If connection fails, check API endpoint settings and verify CORS configuration."
+      }
+    ]
+  }
+]

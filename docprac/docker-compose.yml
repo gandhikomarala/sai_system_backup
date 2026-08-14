@@ -1,0 +1,23 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mini_llm_container
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - llm-data:/app/data
+      - llm-models:/app/models
+      - llm-logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  llm-data:
+    driver: local
+  llm-models:
+    driver: local
+  llm-logs:
+    driver: local

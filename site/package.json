@@ -1,0 +1,26 @@
+{
+  "name": "lionix-hrms",
+  "version": "1.0.0",
+  "description": "LIONIX HRMS - Enterprise Dashboard Suite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "autocannon": "^8.0.0",
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.8.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^8.6.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.2.0",
+    "node-cache": "^5.1.2",
+    "nodemailer": "^9.0.4",
+    "pdf-lib": "^1.17.1",
+    "pdfkit": "^0.19.1",
+    "pg": "^8.13.0"
+  }
+}

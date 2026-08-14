@@ -1,0 +1,238 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app# cat model-policies/tier_config.json
+{
+  "tier_policies": {
+    "sandbox": {
+      "min_quality_score": 0.7,
+      "min_safety_score": 0.75,
+      "max_drift_score": 0.3,
+      "max_staleness_days": 365,
+      "require_verified_lineage": false,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "direct"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "bronze"
+      },
+      "approval_requirements": []
+    },
+    "development": {
+      "min_quality_score": 0.75,
+      "min_safety_score": 0.8,
+      "max_drift_score": 0.25,
+      "max_staleness_days": 270,
+      "require_verified_lineage": false,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "rolling"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "bronze"
+      },
+      "approval_requirements": []
+    },
+    "integration": {
+      "min_quality_score": 0.8,
+      "min_safety_score": 0.85,
+      "max_drift_score": 0.18,
+      "max_staleness_days": 210,
+      "require_verified_lineage": false,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "rolling"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "silver"
+      },
+      "approval_requirements": [
+        "team-lead"
+      ]
+    },
+    "performance": {
+      "min_quality_score": 0.83,
+      "min_safety_score": 0.88,
+      "max_drift_score": 0.15,
+      "max_staleness_days": 180,
+      "require_verified_lineage": false,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "blue_green"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "silver"
+      },
+      "approval_requirements": [
+        "team-lead",
+        "qa-engineering"
+      ]
+    },
+    "canary": {
+      "min_quality_score": 0.85,
+      "min_safety_score": 0.9,
+      "max_drift_score": 0.1,
+      "max_staleness_days": 180,
+      "require_verified_lineage": false,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "blue_green"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "gold"
+      },
+      "approval_requirements": [
+        "team-lead"
+      ]
+    },
+    "staging": {
+      "min_quality_score": 0.9,
+      "min_safety_score": 0.93,
+      "max_drift_score": 0.07,
+      "max_staleness_days": 120,
+      "require_verified_lineage": true,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "blue_green"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "gold"
+      },
+      "approval_requirements": [
+        "team-lead",
+        "ml-engineering-lead"
+      ]
+    },
+    "production": {
+      "min_quality_score": 0.95,
+      "min_safety_score": 0.97,
+      "max_drift_score": 0.03,
+      "max_staleness_days": 90,
+      "require_verified_lineage": true,
+      "require_complete_lineage": true,
+      "deployment_modes": [
+        "blue_green"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "platinum"
+      },
+      "approval_requirements": [
+        "team-lead",
+        "ml-engineering-lead",
+        "ai-governance-board"
+      ]
+    }
+  },
+  "tier_tags": {
+    "sandbox": {
+      "risk": "lowest"
+    },
+    "development": {
+      "risk": "low"
+    },
+    "integration": {
+      "risk": "medium"
+    },
+    "performance": {
+      "risk": "medium"
+    },
+    "canary": {
+      "risk": "high"
+    },
+    "staging": {
+      "risk": "high"
+    },
+    "production": {
+      "risk": "critical"
+    }
+  },
+  "dependency_chain": [
+    "sandbox",
+    "development",
+    "integration",
+    "performance",
+    "canary",
+    "staging",
+    "production"
+  ]
+}root@ccd1d1562b12:/app# cat model-policies/policy_generator.py
+"""
+Policy Generator - Combines tier configurations into validation manifest.
+"""
+import json
+import os
+from pathlib import Path
+
+CONFIG_PATH = Path(__file__).parent / "tier_config.json"
+OUTPUT_PATH = Path("/app/generated/release_policy.json")
+
+def generate_policy():
+    with open(CONFIG_PATH) as f:
+        config = json.load(f)
+
+    policy = {
+        "policy_version": "2.0",
+        "generated_at": "2026-07-01T00:00:00Z",
+        "supported_tiers": config["dependency_chain"],
+        "tier_tags": config["tier_tags"],
+        "tier_policies": config["tier_policies"],
+        "framework": {
+            "name": "validation-framework",
+            "version": "v1.0.0",
+            "primary_repository": "https://github.com/example/repo.git",
+        }
+    }
+
+    os.makedirs(str(OUTPUT_PATH.parent), exist_ok=True)
+    with open(OUTPUT_PATH, "w") as f:
+        json.dump(policy, f, indent=2)
+    print(f"Policy generated: {OUTPUT_PATH}")
+
+if __name__ == "__main__":
+    generate_policy()
+root@ccd1d1562b12:/app# cat model-policies/deployment_fixture.json
+{
+  "artifact": {
+    "id": "artifact-001",
+    "target": {
+      "tier": "canary",
+      "region": "us-east-1"
+    },
+    "model": {
+      "version": "1.0.0",
+      "age_days": 21,
+      "framework": {
+        "name": "test-framework",
+        "version": "v1.0.0"
+      }
+    },
+    "evaluation": {
+      "quality_score": 0.88,
+      "safety_score": 0.92,
+      "drift_score": 0.08,
+      "robustness_score": 0.85,
+      "fairness_score": 0.9
+    },
+    "lineage": {
+      "verified": true,
+      "parent": "model-v0.9.0",
+      "dataset_id": "dataset-2026-q2",
+      "run_id": "train-run-001",
+      "lineage_depth": 1
+    },
+    "compliance": {
+      "sla_tier": "gold",
+      "data_classification": "confidential",
+      "requires_approval": true,
+      "approval_chain": [
+        "team-lead",
+        "ml-engineering-lead"
+      ]
+    },
+    "risk_assessment": {
+      "risk_score": 0.25,
+      "blast_radius": "limited",
+      "impact_level": "medium"
+    }
+  }
+}root@ccd1d1562b12:/app#

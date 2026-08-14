@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Scheduler — LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<style>
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+  .badge-pending { background: rgba(245, 158, 11, 0.2); color: #F59E0B; }
+  .badge-executed { background: rgba(16, 185, 129, 0.2); color: #10B981; }
+  .badge-cancelled { background: rgba(148, 163, 184, 0.2); color: #94A3B8; }
+  .badge-failed { background: rgba(239, 68, 68, 0.2); color: #EF4444; }
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #0e1529; border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 14px; padding: 2rem; width: 100%; max-width: 450px; color: #F1F5F9; }
+  .modal h2 { margin-bottom: 1.5rem; font-size: 1.2rem; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; color: #94A3B8; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .form-group input { width: 100%; padding: 0.7rem 1rem; background: rgba(13, 18, 36, 0.7); border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 8px; color: #F1F5F9; font-size: 0.9rem; font-family: inherit; outline: none; }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="bg-logo-watermark"><img class="lionix-logo-bg" src="lionix-logo.png"></div>
+</div>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo"><img src="lionix-logo-transparent.png" alt="LIONIX"></a>
+  <nav class="sidebar-nav"></nav>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Scheduled Recruitment Emails</h1>
+  </div>
+
+  <div class="page-content">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Event trigger</th>
+            <th>Template</th>
+            <th>Scheduled Send Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="schedulerTableBody">
+          <tr><td colspan="6" style="text-align:center;">Loading scheduled reminders...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="rescheduleModal">
+  <div class="modal">
+    <h2>Reschedule Email</h2>
+    <div class="form-group">
+      <label>New Schedule Date & Time</label>
+      <input type="datetime-local" id="newScheduleTime">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitReschedule()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+  initSidebar();
+
+  let targetRescheduleId = null;
+
+  async function loadScheduled() {
+    try {
+      const res = await fetch('/api/scheduled-emails', {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const { data } = await res.json();
+      const tbody = document.getElementById('schedulerTableBody');
+      if (!data || !data.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No pending scheduled emails in scheduler queue</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(item => `
+        <tr>
+          <td><strong>${item.applicant_name || 'N/A'}</strong><br><span style="font-size:0.75rem;color:#94A3B8;">${item.candidate_email || ''}</span></td>
+          <td><code>${item.event_type}</code></td>
+          <td>${item.template_name || 'Unnamed Template'}</td>
+          <td>${new Date(item.scheduled_at).toLocaleString()}</td>
+          <td><span class="badge badge-${item.status}">${item.status}</span></td>
+          <td style="display:flex;gap:6px;">
+            ${item.status === 'pending' ? `
+              <button class="btn btn-sm btn-primary" onclick="sendNow(${item.id})">Send Now</button>
+              <button class="btn btn-sm btn-success" onclick="openRescheduleModal(${item.id}, '${item.scheduled_at}')">Reschedule</button>
+              <button class="btn btn-sm btn-danger" onclick="cancelEmail(${item.id})">Cancel</button>
+            ` : '—'}
+          </td>
+        </tr>
+      `).join('');
+    } catch(e) {
+      document.getElementById('schedulerTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#EF4444;">Error loading scheduler queue</td></tr>';
+    }
+  }
+
+  async function sendNow(id) {
+    if(!confirm('Force immediate delivery of this scheduled email?')) return;
+    try {
+      const res = await fetch(`/api/scheduled-emails/${id}/send-now`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const result = await res.json();
+      if (result.success) {
+        toast('Email scheduled for immediate processing!', 'success');
+        loadScheduled();
+      } else {
+        toast(result.error || 'Operation failed', 'error');
+      }
+    } catch(e) {}
+  }
+
+  async function cancelEmail(id) {
+    if(!confirm('Are you sure you want to cancel this scheduled email?')) return;
+    try {
+      const res = await fetch(`/api/scheduled-emails/${id}/cancel`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const result = await res.json();
+      if (result.success) {
+        toast('Scheduled email cancelled successfully', 'warning');
+        loadScheduled();
+      }
+    } catch(e) {}
+  }
+
+  function openRescheduleModal(id, currentVal) {
+    targetRescheduleId = id;
+    // format datetime string for datetime-local input (YYYY-MM-DDTHH:MM)
+    const formatted = new Date(currentVal).toISOString().slice(0, 16);
+    document.getElementById('newScheduleTime').value = formatted;
+    document.getElementById('rescheduleModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('rescheduleModal').classList.remove('open');
+    targetRescheduleId = null;
+  }
+
+  async function submitReschedule() {
+    const val = document.getElementById('newScheduleTime').value;
+    if(!val) return;
+    try {
+      const res = await fetch(`/api/scheduled-emails/${targetRescheduleId}/reschedule`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify({ scheduled_at: new Date(val).toISOString() })
+      });
+      const result = await res.json();
+      if (result.success) {
+        toast('Email rescheduled successfully', 'success');
+        closeModal();
+        loadScheduled();
+      }
+    } catch(e) {}
+  }
+
+  loadScheduled();
+</script>
+</body>
+</html>

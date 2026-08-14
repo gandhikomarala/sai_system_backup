@@ -1,0 +1,6 @@
+Policy generated: /app/generated/release_policy.json
+Traceback (most recent call last):
+  File "<string>", line 8, in <module>
+    print(f'Policy valid: {len(tiers)} tiers, version {policy[policy_version]}')
+                                                              ^^^^^^^^^^^^^^
+NameError: name 'policy_version' is not defined

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Assessment — LIONIX</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body { background:#F1F5F9; font-family:inherit; }
+.exam-wrap { max-width:760px; margin:0 auto; padding:40px 20px 60px; }
+.exam-head { background:linear-gradient(90deg,#0052D4,#00D2FF); color:#fff; border-radius:16px; padding:22px 26px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.exam-head h1 { margin:0; font-size:1.2rem; }
+.exam-head p { margin:4px 0 0; opacity:.9; font-size:.88rem; }
+.timer { background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.5); border-radius:12px; padding:8px 16px; font-weight:800; font-size:1.05rem; }
+.timer.warn { background:#DC2626; border-color:#DC2626; animation:pulse 1s infinite; }
+@keyframes pulse { 50% { opacity:.6; } }
+.qcard { background:#fff; border-radius:14px; border:1.5px solid #E2E8F0; padding:20px 24px; margin-top:18px; }
+.qcard h3 { margin:0 0 12px; font-size:.98rem; color:#0F172A; }
+.qcard h3 span { color:#0052D4; font-weight:800; margin-right:8px; }
+.opt { display:block; width:100%; text-align:left; padding:12px 16px; margin-top:8px; border:1.5px solid #E2E8F0; border-radius:10px; background:#fff; cursor:pointer; font-size:.9rem; color:#334155; transition:all .15s ease; }
+.opt:hover { border-color:#0052D4; }
+.opt.selected { border-color:#0052D4; background:rgba(0,82,212,.06); color:#0052D4; font-weight:600; }
+.exam-actions { display:flex; gap:12px; margin-top:28px; }
+.exam-actions button { flex:1; padding:14px 0; border:none; border-radius:12px; font-weight:800; font-size:.95rem; cursor:pointer; }
+.btn-submit-exam { background:linear-gradient(90deg,#0052D4,#00D2FF); color:#fff; }
+.btn-clear { background:#F1F5F9; color:#334155; }
+.result-card { background:#fff; border-radius:16px; padding:40px 30px; text-align:center; box-shadow:0 12px 40px rgba(2,6,23,.08); }
+.result-card .big { font-size:3rem; font-weight:900; margin:10px 0; }
+.result-card.pass .big { color:#059669; }
+.result-card.fail .big { color:#DC2626; }
+.result-card h2 { margin:0; color:#0F172A; }
+.msg-note { background:#FFF7ED; border:1.5px solid #FED7AA; color:#9A3412; border-radius:12px; padding:14px 18px; margin-top:24px; font-size:.9rem; }
+.msg-note a { color:#0052D4; font-weight:700; }
+.link-home { display:inline-block; margin-top:20px; color:#0052D4; font-weight:700; text-decoration:none; }
+</style>
+</head>
+<body>
+
+<div class="exam-wrap">
+  <div id="app"></div>
+</div>
+
+<script>
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+var token = new URLSearchParams(location.search).get('token');
+var app = document.getElementById('app');
+var questions = [];
+var answers = {};
+var deadline = 0;
+var timerInt = null;
+
+function fmt(secs) {
+  secs = Math.max(0, secs);
+  var m = Math.floor(secs / 60), s = secs % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function startTimer() {
+  var el = document.getElementById('timerEl');
+  var warnEl = document.getElementById('timerWrap');
+  timerInt = setInterval(function () {
+    var left = Math.round((deadline - Date.now()) / 1000);
+    if (left <= 0) { clearInterval(timerInt); submitExam(true); return; }
+    el.textContent = fmt(left);
+    if (left <= 60 && !warnEl.classList.contains('warn')) warnEl.classList.add('warn');
+  }, 1000);
+}
+
+function renderQuestions() {
+  app.innerHTML =
+    '<div class="exam-head">' +
+      '<div><h1>LIONIX Online Assessment</h1><p>Candidate: ' + esc(window.candName || '') + ' • 20 questions • 5 marks each</p></div>' +
+      '<div class="timer" id="timerWrap"><span id="timerEl">20:00</span></div>' +
+    '</div>' +
+    questions.map(function (q, i) {
+      return '<div class="qcard">' +
+        '<h3><span>Q' + (i + 1) + '.</span>' + esc(q.q) + '</h3>' +
+        q.opts.map(function (o, oi) {
+          return '<button type="button" class="opt" data-q="' + i + '" data-o="' + oi + '">' + String.fromCharCode(65 + oi) + '. ' + esc(o) + '</button>';
+        }).join('') +
+      '</div>';
+    }).join('') +
+    '<div class="exam-actions">' +
+      '<button class="btn-clear" onclick="clearAll()">Clear Answers</button>' +
+      '<button class="btn-submit-exam" onclick="submitExam(false)">Submit Assessment</button>' +
+    '</div>';
+  document.querySelectorAll('.opt').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.opt[data-q="' + b.dataset.q + '"]').forEach(function (x) { x.classList.remove('selected'); });
+      b.classList.add('selected');
+      answers[b.dataset.q] = b.dataset.o;
+    });
+  });
+  deadline = Date.now() + window.allowMs;
+  startTimer();
+}
+
+function clearAll() {
+  answers = {};
+  document.querySelectorAll('.opt').forEach(function (x) { x.classList.remove('selected'); });
+}
+
+function showMsg(html, cls) {
+  app.innerHTML = '<div class="result-card ' + (cls || '') + '">' + html + '</div>';
+}
+
+function submitExam(forced) {
+  if (!forced && !confirm('Are you sure you want to submit? Time remaining will be used as-is.')) return;
+  clearInterval(timerInt);
+  var payload = Object.keys(answers).map(function (qid) { return { id: Number(qid), answer: answers[qid] }; });
+  fetch('/api/applications/assessment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: token, answers: payload })
+  })
+    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+    .then(function (res) {
+      if (res.ok && typeof res.data.score === 'number') {
+        var pass = res.data.passed;
+        showMsg(
+          '<h2>' + (pass ? 'Congratulations! You Passed' : 'Assessment Completed') + '</h2>' +
+          '<div class="big">' + res.data.score + '/100</div>' +
+          '<p style="color:#64748B;">Pass mark: ' + res.data.passMark + ' out of 100</p>' +
+          (pass && res.data.interview
+            ? '<div class="msg-note">Your interview has been scheduled:<br><strong>' + esc(res.data.interview.slot_date) + ' at ' + esc(res.data.interview.slot_time) + '</strong><br>Panel: ' + esc(res.data.interview.panel_name) + '<br><br><a href="' + esc(res.data.interview.interview_link) + '" target="_blank">Click Here to Join the Interview</a></div>'
+            : pass
+              ? '<div class="msg-note">You passed! We will email you your interview details shortly.</div>'
+              : '<div class="msg-note">Thank you for attempting the assessment. We will notify you by email.</div>') +
+          '<br><a class="link-home" href="index.html">← Back to LIONIX</a>',
+          pass ? 'pass' : 'fail'
+        );
+      } else {
+        showMsg('<h2>' + esc((res.data && res.data.error) || 'Something went wrong') + '</h2><br><a class="link-home" href="index.html">← Back to LIONIX</a>', 'fail');
+      }
+    })
+    .catch(function () {
+      showMsg('<h2>Network error. Please try again.</h2><br><a class="link-home" href="index.html">← Back to LIONIX</a>', 'fail');
+    });
+}
+
+if (!token) {
+  showMsg('<h2>Invalid link</h2><p style="color:#64748B;">This assessment link is missing its token. Please use the link from your email.</p><br><a class="link-home" href="index.html">← Back to LIONIX</a>', 'fail');
+} else {
+  fetch('/api/applications/assessment?token=' + encodeURIComponent(token))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.done) {
+        showMsg('<h2>' + esc(d.message || 'Assessment already completed') + '</h2><br><a class="link-home" href="index.html">← Back to LIONIX</a>', 'fail');
+        return;
+      }
+      if (!d.questions) {
+        showMsg('<h2>' + esc(d.error || 'Invalid assessment link') + '</h2><br><a class="link-home" href="index.html">← Back to LIONIX</a>', 'fail');
+        return;
+      }
+      window.candName = d.name;
+      window.allowMs = d.remaining_sec ? d.remaining_sec * 1000 : d.minutes * 60000;
+      questions = d.questions;
+      renderQuestions();
+    })
+    .catch(function () {
+      showMsg('<h2>Could not load the assessment.</h2><br><a class="link-home" href="index.html">← Back to LIONIX</a>', 'fail');
+    });
+}
+</script>
+</body>
+</html>

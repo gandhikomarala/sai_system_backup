@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Environment and DB
+.env
+*.db
+mini_llm.db
+
+# Logs and Checkpoints
+logs/
+models/
+notebooks/.ipynb_checkpoints/
+data/train.json
+data/validation.json
+data/cleaned.json
+data/vocab.json
+
+# OS files
+.DS_Store
+Thumbs.db

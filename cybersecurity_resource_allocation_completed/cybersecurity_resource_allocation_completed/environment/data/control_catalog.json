@@ -1,0 +1,35 @@
+{
+  "personnel": {
+    "efficiency_alpha": 1.8e-06
+  },
+  "zero_trust_architecture": {
+    "efficiency_alpha": 1.5e-06
+  },
+  "soar_automation": {
+    "efficiency_alpha": 2.2e-06
+  },
+  "post_quantum_crypto": {
+    "efficiency_alpha": 1.1e-06,
+    "required_for_tier3_ins": 150000.0
+  },
+  "vendor_risk_remediation": {
+    "efficiency_alpha": 2.5e-06
+  },
+  "cyber_insurance": {
+    "tier_1": {
+      "coverage_limit": 2000000.0,
+      "annual_premium": 80000.0,
+      "deductible": 150000.0
+    },
+    "tier_2": {
+      "coverage_limit": 8000000.0,
+      "annual_premium": 280000.0,
+      "deductible": 350000.0
+    },
+    "tier_3": {
+      "coverage_limit": 20000000.0,
+      "annual_premium": 650000.0,
+      "deductible": 750000.0
+    }
+  }
+}

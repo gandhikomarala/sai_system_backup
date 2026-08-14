@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 — Page Not Found | LionIX Enterprise Portal</title>
+<meta name="robots" content="noindex">
+<link rel="shortcut icon" href="images/logo.png" type="image/png">
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  .not-found {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .not-found .logo-img {
+    width: 170px;
+    margin-bottom: 32px;
+    filter: drop-shadow(0 2px 10px rgba(0, 210, 255, 0.4));
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .error-code {
+    font-size: clamp(80px, 15vw, 140px);
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, #0052D4 0%, #00D2FF 60%, #00F0FF 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+    letter-spacing: -4px;
+  }
+
+  .error-title {
+    font-family: var(--font-heading);
+    font-size: clamp(20px, 4vw, 28px);
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+
+  .error-desc {
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 400px;
+    margin: 0 auto 36px;
+    line-height: 1.6;
+  }
+
+  .error-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border-radius: var(--r-full);
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--indigo-primary);
+    color: #FFFFFF;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s;
+    box-shadow: 0 4px 20px rgba(94, 90, 209, 0.4);
+  }
+  .btn-home:hover {
+    background: var(--indigo-periwinkle);
+    color: var(--bg-base);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(160, 175, 238, 0.5);
+  }
+
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border-radius: var(--r-full);
+    font-size: 14px;
+    font-weight: 600;
+    background: rgba(245, 243, 239, 0.05);
+    color: var(--ink);
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s;
+  }
+  .btn-back:hover {
+    background: rgba(245, 243, 239, 0.10);
+    color: #FFFFFF;
+  }
+
+  .divider-line {
+    width: 120px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--indigo-primary), var(--indigo-periwinkle), var(--lion-teal));
+    border-radius: 3px;
+    margin: 36px auto 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<div class="not-found">
+  <img src="images/lionix-logo-transparent.png" alt="LIONIX" class="logo-img" onerror="this.src='images/logo.png'">
+
+  <div class="error-code">404</div>
+  <h1 class="error-title">Page Not Found</h1>
+  <p class="error-desc">
+    The page you requested could not be located in our system. Return to the portal dashboard to continue.
+  </p>
+
+  <div class="error-actions">
+    <a href="dashboard.html" class="btn-home">🏠 Back to Dashboard</a>
+    <a href="login.html" class="btn-back">🔑 Go to Login</a>
+  </div>
+
+  <div class="divider-line"></div>
+</div>
+
+<footer style="position:fixed;bottom:0;width:100%;text-align:center;padding:14px;font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);z-index:1;">
+  &copy; 2026 LionIX Enterprise. All rights reserved.
+</footer>
+
+</body>
+</html>

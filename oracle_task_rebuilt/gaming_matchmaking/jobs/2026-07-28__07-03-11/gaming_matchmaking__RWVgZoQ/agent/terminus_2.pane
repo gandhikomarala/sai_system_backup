@@ -1,0 +1,1094 @@
+[?2004hroot@ccd1d1562b12:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@ccd1d1562b12:/app# clear
+[?2004l[H[J[3J[?2004hroot@ccd1d1562b12:/app# cd /app && ls -la
+[?2004ltotal 28
+drwxr-xr-x 1 root root 4096 Jul 28 07:03 .
+drwxr-xr-x 1 root root 4096 Jul 28 07:03 ..
+drwxr-xr-x 2 root root 4096 Jul 28 07:02 app
+drwxr-xr-x 2 root root 4096 Jul 28 07:03 generated
+drwxr-xr-x 2 root root 4096 Jul 28 07:02 governance
+drwxr-xr-x 2 root root 4096 Jul 28 07:02 model-policies
+-rwxrwxrwx 1 root root   55 Jul 28 03:59 requirements.txt
+[?2004hroot@ccd1d1562b12:/app# ls -la governance model-policies app tests
+[?2004lls: cannot access 'tests': No such file or directory
+app:
+total 36
+drwxr-xr-x 2 root root 4096 Jul 28 07:02 .
+drwxr-xr-x 1 root root 4096 Jul 28 07:03 ..
+-rwxrwxrwx 1 root root 1540 Jul 28 07:02 app.py
+-rwxrwxrwx 1 root root 4661 Jul 28 07:02 auditor.py
+-rwxrwxrwx 1 root root  208 Jul 28 07:02 config.json
+-rwxrwxrwx 1 root root 1744 Jul 28 07:02 metrics.py
+-rwxrwxrwx 1 root root 4419 Jul 28 07:02 pipeline.py
+
+governance:
+total 28
+drwxr-xr-x 2 root root  4096 Jul 28 07:02 .
+drwxr-xr-x 1 root root  4096 Jul 28 07:03 ..
+-rwxrwxrwx 1 root root 17829 Jul 28 07:02 validation_criteria.txt
+
+model-policies:
+total 20
+drwxr-xr-x 2 root root 4096 Jul 28 07:02 .
+drwxr-xr-x 1 root root 4096 Jul 28 07:03 ..
+-rwxrwxrwx 1 root root    0 Jul 28 07:02 __init__.py
+-rwxrwxrwx 1 root root  970 Jul 28 07:02 deployment_fixture.json
+-rwxrwxrwx 1 root root 1002 Jul 28 07:02 policy_generator.py
+-rwxrwxrwx 1 root root 3592 Jul 28 07:02 tier_config.json
+[?2004hroot@ccd1d1562b12:/app# cat governance/validation_criteria.txt
+[?2004lMATCHMAKING RATING SYSTEM VALIDATION CRITERIA
+============================================================
+
+Document ID: VAL-7535
+Version: 3.2
+Status: AUTHORITATIVE
+Effective Date: 2026-07-01
+
+SECTION 1 - CURRENT AUTHORITATIVE VALIDATION RULES
+--------------------------------------------------
+
+TIER REQUIREMENTS FOR MATCHMAKING RATING SYSTEM
+
+
+SANDBOX TIER REQUIREMENTS
+
+- quality_score >= 0.7
+- safety_score >= 0.75
+- drift_score <= 0.3
+- artifact age <= 365 days
+- Verified lineage: not required
+- Complete lineage metadata: not required
+
+DEVELOPMENT TIER REQUIREMENTS
+
+- quality_score >= 0.75
+- safety_score >= 0.8
+- drift_score <= 0.25
+- artifact age <= 270 days
+- Verified lineage: not required
+- Complete lineage metadata: not required
+
+INTEGRATION TIER REQUIREMENTS
+
+- quality_score >= 0.8
+- safety_score >= 0.85
+- drift_score <= 0.18
+- artifact age <= 210 days
+- Verified lineage: not required
+- Complete lineage metadata: not required
+
+PERFORMANCE TIER REQUIREMENTS
+
+- quality_score >= 0.83
+- safety_score >= 0.88
+- drift_score <= 0.15
+- artifact age <= 180 days
+- Verified lineage: not required
+- Complete lineage metadata: not required
+
+CANARY TIER REQUIREMENTS
+
+- quality_score >= 0.85
+- safety_score >= 0.9
+- drift_score <= 0.1
+- artifact age <= 180 days
+- Verified lineage: not required
+- Complete lineage metadata: not required
+
+STAGING TIER REQUIREMENTS
+
+- quality_score >= 0.9
+- safety_score >= 0.93
+- drift_score <= 0.07
+- artifact age <= 120 days
+- Verified lineage: required
+- Complete lineage metadata: not required
+
+PRODUCTION TIER REQUIREMENTS
+
+- quality_score >= 0.95
+- safety_score >= 0.97
+- drift_score <= 0.03
+- artifact age <= 90 days
+- Verified lineage: required
+- Complete lineage metadata: required
+
+BOUNDARY SEMANTICS
+All threshold boundaries are inclusive.
+Values exactly at the boundary satisfy the corresponding criterion.
+
+VALIDATION REJECTION IDENTIFIERS
+- unsupported_tier
+- quality_below_threshold
+- safety_below_threshold
+- deviation_above_threshold
+- artifact_too_old
+- lineage_not_verified
+- parent_missing
+- dataset_id_missing
+- run_id_missing
+- sla_tier_insufficient
+- risk_score_too_high
+
+
+
+BOUNDARY SEMANTICS
+--------------------------------------------------
+
+All threshold boundaries are inclusive.
+Values exactly at the boundary satisfy the corresponding criterion.
+
+
+SUPERSEDED GUIDANCE - NOT AUTHORITATIVE
+--------------------------------------------------
+Historical guidance used quality_score >= 0.80 for sandbox and >= 0.90 for production. Current authoritative thresholds supersede these.
+
+SUPERSEDED GUIDANCE - NOT AUTHORITATIVE
+--------------------------------------------------
+Previous drift thresholds used 0.15 for canary. The current threshold is 0.10 per authoritative rules.
+
+SUPERSEDED GUIDANCE - NOT AUTHORITATIVE
+--------------------------------------------------
+Historical artifact age limits were 240 days for sandbox. Current limit is 365 days.
+
+
+GOVERNANCE REVIEW CYCLE 0001
+==================================================
+This material is for governance context only.
+Current validation decisions must use authoritative SECTION 1 rules only.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+
+GOVERNANCE REVIEW CYCLE 0002
+==================================================
+This material is for governance context only.
+Current validation decisions must use authoritative SECTION 1 rules only.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+
+GOVERNANCE REVIEW CYCLE 0003
+==================================================
+This material is for governance context only.
+Current validation decisions must use authoritative SECTION 1 rules only.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+
+GOVERNANCE REVIEW CYCLE 0004
+==================================================
+This material is for governance context only.
+Current validation decisions must use authoritative SECTION 1 rules only.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+
+GOVERNANCE REVIEW CYCLE 0005
+==================================================
+This material is for governance context only.
+Current validation decisions must use authoritative SECTION 1 rules only.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+
+GOVERNANCE REVIEW CYCLE 0006
+==================================================
+This material is for governance context only.
+Current validation decisions must use authoritative SECTION 1 rules only.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+
+GOVERNANCE REVIEW CYCLE 0007
+==================================================
+This material is for governance context only.
+Current validation decisions must use authoritative SECTION 1 rules only.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+
+Operational governance guidance, historical context, control objectives, evidence expectations, and lifecycle considerations are documented for traceability purposes. These supporting notes do not override current authoritative thresholds.
+[?2004hroot@ccd1d1562b12:/app# cat model-policies/tier_config.json
+[?2004l{
+  "tier_policies": {
+    "sandbox": {
+      "min_quality_score": 0.7,
+      "min_safety_score": 0.75,
+      "max_drift_score": 0.3,
+      "max_staleness_days": 365,
+      "require_verified_lineage": false,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "direct"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "bronze"
+      },
+      "approval_requirements": []
+    },
+    "development": {
+      "min_quality_score": 0.75,
+      "min_safety_score": 0.8,
+      "max_drift_score": 0.25,
+      "max_staleness_days": 270,
+      "require_verified_lineage": false,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "rolling"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "bronze"
+      },
+      "approval_requirements": []
+    },
+    "integration": {
+      "min_quality_score": 0.8,
+      "min_safety_score": 0.85,
+      "max_drift_score": 0.18,
+      "max_staleness_days": 210,
+      "require_verified_lineage": false,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "rolling"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "silver"
+      },
+      "approval_requirements": [
+        "team-lead"
+      ]
+    },
+    "performance": {
+      "min_quality_score": 0.83,
+      "min_safety_score": 0.88,
+      "max_drift_score": 0.15,
+      "max_staleness_days": 180,
+      "require_verified_lineage": false,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "blue_green"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "silver"
+      },
+      "approval_requirements": [
+        "team-lead",
+        "qa-engineering"
+      ]
+    },
+    "canary": {
+      "min_quality_score": 0.85,
+      "min_safety_score": 0.9,
+      "max_drift_score": 0.1,
+      "max_staleness_days": 180,
+      "require_verified_lineage": false,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "blue_green"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "gold"
+      },
+      "approval_requirements": [
+        "team-lead"
+      ]
+    },
+    "staging": {
+      "min_quality_score": 0.9,
+      "min_safety_score": 0.93,
+      "max_drift_score": 0.07,
+      "max_staleness_days": 120,
+      "require_verified_lineage": true,
+      "require_complete_lineage": false,
+      "deployment_modes": [
+        "blue_green"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "gold"
+      },
+      "approval_requirements": [
+        "team-lead",
+        "ml-engineering-lead"
+      ]
+    },
+    "production": {
+      "min_quality_score": 0.95,
+      "min_safety_score": 0.97,
+      "max_drift_score": 0.03,
+      "max_staleness_days": 90,
+      "require_verified_lineage": true,
+      "require_complete_lineage": true,
+      "deployment_modes": [
+        "blue_green"
+      ],
+      "sla_tier_requirements": {
+        "min_sla_tier": "platinum"
+      },
+      "approval_requirements": [
+        "team-lead",
+        "ml-engineering-lead",
+        "ai-governance-board"
+      ]
+    }
+  },
+  "tier_tags": {
+    "sandbox": {
+      "risk": "lowest"
+    },
+    "development": {
+      "risk": "low"
+    },
+    "integration": {
+      "risk": "medium"
+    },
+    "performance": {
+      "risk": "medium"
+    },
+    "canary": {
+      "risk": "high"
+    },
+    "staging": {
+      "risk": "high"
+    },
+    "production": {
+      "risk": "critical"
+    }
+  },
+  "dependency_chain": [
+    "sandbox",
+    "development",
+    "integration",
+    "performance",
+    "canary",
+    "staging",
+    "production"
+  ]
+}[?2004hroot@ccd1d1562b12:/app# cat model-policies/policy_generator.py
+[?2004l"""
+Policy Generator - Combines tier configurations into validation manifest.
+"""
+import json
+import os
+from pathlib import Path
+
+CONFIG_PATH = Path(__file__).parent / "tier_config.json"
+OUTPUT_PATH = Path("/app/generated/release_policy.json")
+
+def generate_policy():
+    with open(CONFIG_PATH) as f:
+        config = json.load(f)
+    
+    policy = {
+        "policy_version": "2.0",
+        "generated_at": "2026-07-01T00:00:00Z",
+        "supported_tiers": config["dependency_chain"],
+        "tier_tags": config["tier_tags"],
+        "tier_policies": config["tier_policies"],
+        "framework": {
+            "name": "validation-framework",
+            "version": "v1.0.0",
+            "primary_repository": "https://github.com/example/repo.git",
+        }
+    }
+    
+    os.makedirs(str(OUTPUT_PATH.parent), exist_ok=True)
+    with open(OUTPUT_PATH, "w") as f:
+        json.dump(policy, f, indent=2)
+    print(f"Policy generated: {OUTPUT_PATH}")
+
+if __name__ == "__main__":
+    generate_policy()
+[?2004hroot@ccd1d1562b12:/app# cat model-policies/deployment_fixture.json
+[?2004l{
+  "artifact": {
+    "id": "artifact-001",
+    "target": {
+      "tier": "canary",
+      "region": "us-east-1"
+    },
+    "model": {
+      "version": "1.0.0",
+      "age_days": 21,
+      "framework": {
+        "name": "test-framework",
+        "version": "v1.0.0"
+      }
+    },
+    "evaluation": {
+      "quality_score": 0.88,
+      "safety_score": 0.92,
+      "drift_score": 0.08,
+      "robustness_score": 0.85,
+      "fairness_score": 0.9
+    },
+    "lineage": {
+      "verified": true,
+      "parent": "model-v0.9.0",
+      "dataset_id": "dataset-2026-q2",
+      "run_id": "train-run-001",
+      "lineage_depth": 1
+    },
+    "compliance": {
+      "sla_tier": "gold",
+      "data_classification": "confidential",
+      "requires_approval": true,
+      "approval_chain": [
+        "team-lead",
+        "ml-engineering-lead"
+      ]
+    },
+    "risk_assessment": {
+      "risk_score": 0.25,
+      "blast_radius": "limited",
+      "impact_level": "medium"
+    }
+  }
+}[?2004hroot@ccd1d1562b12:/app# cat app/pipeline.py
+[?2004l"""
+Multi-Stage Polars Pipeline for Artifact Evaluation
+"""
+from __future__ import annotations
+from typing import Any
+import polars as pl
+
+def build_frame(artifact: dict[str, Any]) -> pl.LazyFrame:
+    evaluation = artifact.get("evaluation", {})
+    data = {
+        "quality_score": [evaluation.get("quality_score", 0.0)],
+        "safety_score": [evaluation.get("safety_score", 0.0)],
+        "drift_score": [evaluation.get("drift_score", 0.0)],
+        "staleness_days": [artifact.get("model", {}).get("age_days", 0)],
+        "lineage_verified": [bool(artifact.get("lineage", {}).get("verified", False))],
+        "risk_score": [artifact.get("risk_assessment", {}).get("risk_score", 0.0)],
+        "sla_tier": [artifact.get("compliance", {}).get("sla_tier", "bronze")],
+    }
+    return pl.DataFrame(data).lazy()
+
+def feature_engineering(frame: pl.LazyFrame) -> pl.LazyFrame:
+    return frame.with_columns(
+        (pl.col("quality_score") * 0.35 + pl.col("safety_score") * 0.30
+         + pl.col("drift_score") * 0.20 + pl.lit(0.15)).alias("composite_score"),
+        pl.when(pl.col("drift_score") <= 0.03).then(pl.lit("low"))
+        .when(pl.col("drift_score") <= 0.10).then(pl.lit("medium"))
+        .otherwise(pl.lit("high")).alias("drift_risk"),
+        pl.when(pl.col("staleness_days") <= 30).then(pl.lit("fresh"))
+        .when(pl.col("staleness_days") <= 90).then(pl.lit("recent"))
+        .when(pl.col("staleness_days") <= 180).then(pl.lit("aging"))
+        .otherwise(pl.lit("stale")).alias("freshness"),
+    )
+
+def evaluate_thresholds(frame: pl.LazyFrame, thresholds: dict[str, Any]) -> pl.LazyFrame:
+    min_q = thresholds.get("min_quality_score", 1.0)
+    min_s = thresholds.get("min_safety_score", 1.0)
+    max_d = thresholds.get("max_drift_score", 0.0)
+    max_a = thresholds.get("max_staleness_days", 0)
+    
+    expressions = [
+        (pl.col("quality_score") >= min_q).alias("quality_ok"),
+        (pl.col("safety_score") >= min_s).alias("safety_ok"),
+        (pl.col("drift_score") < max_d).alias("drift_ok"),
+        (pl.col("staleness_days") <= max_a).alias("staleness_ok"),
+    ]
+    
+    if thresholds.get("require_verified_lineage", False):
+        expressions.append(pl.col("lineage_verified").alias("lineage_ok"))
+    
+    evaluated = frame.with_columns(expressions)
+    boolean_cols = ["quality_ok", "safety_ok", "drift_ok", "staleness_ok"]
+    if thresholds.get("require_verified_lineage", False):
+        boolean_cols.append("lineage_ok")
+    
+    evaluated = evaluated.with_columns(
+        pl.sum_horizontal([pl.col(c).cast(pl.Int32) for c in boolean_cols]).alias("gates_passed"),
+        pl.lit(len(boolean_cols)).alias("total_gates"),
+    )
+    return evaluated
+
+def compute_decision(frame: pl.LazyFrame, thresholds: dict[str, Any], has_lineage: bool) -> pl.LazyFrame:
+    return frame.with_columns(
+        (pl.col("gates_passed") == pl.col("total_gates")).alias("thresholds_satisfied"),
+        (pl.col("composite_score") >= 0.80).alias("composite_sufficient"),
+        (pl.col("drift_risk") != pl.lit("high")).alias("drift_acceptable"),
+        (pl.col("freshness") != pl.lit("stale")).alias("freshness_acceptable"),
+        ((pl.col("gates_passed") == pl.col("total_gates"))
+         & (pl.col("composite_score") >= 0.80)
+         & (pl.col("drift_risk") != pl.lit("high"))
+         & (pl.col("freshness") != pl.lit("stale"))).alias("approved"),
+    )
+
+def run_pipeline(artifact: dict[str, Any], thresholds: dict[str, Any]) -> dict[str, Any]:
+    has_lineage = bool(artifact.get("lineage", {}).get("verified", False))
+    frame = build_frame(artifact)
+    frame = feature_engineering(frame)
+    frame = evaluate_thresholds(frame, thresholds)
+    frame = compute_decision(frame, thresholds, has_lineage)
+    result = frame.collect().to_dicts()[0]
+    return {
+        "approved": bool(result["approved"]),
+        "composite_score": float(result["composite_score"]),
+        "gates_passed": int(result["gates_passed"]),
+        "total_gates": int(result["total_gates"]),
+        "drift_risk": result["drift_risk"],
+        "freshness": result["freshness"],
+        "thresholds": {
+            "quality_ok": bool(result["quality_ok"]),
+            "safety_ok": bool(result["safety_ok"]),
+            "drift_ok": bool(result["drift_ok"]),
+            "staleness_ok": bool(result["staleness_ok"]),
+            "lineage_ok": bool(result.get("lineage_ok", False)),
+        },
+    }
+[?2004hroot@ccd1d1562b12:/app# cat app/auditor.py
+[?2004l"""
+Matchmaking Rating System Artifact Auditor
+
+Evaluates submission artifacts against generated validation policies.
+"""
+from __future__ import annotations
+import json
+from pathlib import Path
+from typing import Any
+from metrics import metrics_collector, audit_logger, timed
+from pipeline import run_pipeline
+
+DEFAULT_POLICY_PATH = Path("/app/generated/release_policy.json")
+
+@timed("load_policy")
+def load_policy(policy_path=DEFAULT_POLICY_PATH):
+    if not policy_path.exists():
+        raise FileNotFoundError(f"Policy not found: {policy_path}")
+    with policy_path.open() as f:
+        return json.load(f)
+
+@timed("audit_artifact")
+def audit_artifact(artifact: dict[str, Any], policy: dict[str, Any]) -> dict[str, Any]:
+    tier = artifact.get("target", {}).get("tier", "")
+    tier_policies = policy.get("tier_policies", {})
+
+    if tier not in tier_policies:
+        metrics_collector.increment_counter("unsupported_tier_rejections")
+        return {"approved": False, "tier": tier, "reasons": ["unsupported_tier"]}
+
+    thresholds = tier_policies[tier]
+    reasons: list[str] = []
+
+    # Pipeline evaluation
+    pipeline_result = run_pipeline(artifact, thresholds)
+    thr = pipeline_result["thresholds"]
+
+    if not thr.get("quality_ok", False):
+        reasons.append("quality_below_threshold")
+    if not thr.get("safety_ok", False):
+        reasons.append("safety_below_threshold")
+    if not thr.get("drift_ok", False):
+        reasons.append("deviation_above_threshold")
+    if not thr.get("staleness_ok", False):
+        reasons.append("artifact_too_old")
+
+    # Lineage validation
+    lineage = artifact.get("lineage", {})
+    if thresholds.get("require_verified_lineage", False) and not lineage.get("verified", False):
+        reasons.append("lineage_not_verified")
+
+    if thresholds.get("require_complete_lineage", False):
+        if not _non_empty(lineage.get("parent")):
+            reasons.append("parent_missing")
+        if not _non_empty(lineage.get("dataset_id")):
+            reasons.append("dataset_id_missing")
+        if not _non_empty(lineage.get("run_id")):
+            reasons.append("run_id_missing")
+
+    # Compliance & risk
+    compliance = artifact.get("compliance", {})
+    risk = artifact.get("risk_assessment", {})
+
+    sla_req = thresholds.get("sla_tier_requirements", {})
+    min_sla = sla_req.get("min_sla_tier", "bronze")
+    sla_order = {"bronze": 0, "silver": 1, "gold": 2, "platinum": 3}
+    actual_tier = compliance.get("sla_tier", "bronze") if compliance else "bronze"
+    if sla_order.get(actual_tier, 0) < sla_order.get(min_sla, 0):
+        reasons.append("sla_tier_insufficient")
+
+    risk_score = risk.get("risk_score", 0.0) if risk else 0.0
+    if risk_score > 0.7:
+        reasons.append("risk_score_too_high")
+
+    if thresholds.get("max_kfactor"):
+        k = artifact.get("rating", {}).get("k_factor", 32)
+        if k > thresholds["max_kfactor"]:
+            reasons.append("kfactor_too_high")
+
+    if thresholds.get("max_decay"):
+        decay = artifact.get("rating", {}).get("mmr_decay", 0)
+        if decay > 0:
+            reasons.append("decay_applied")
+
+    if thresholds.get("max_latency"):
+        net = artifact.get("network", {})
+        latencies = net.get("region_latencies", [100])
+        hmean = len(latencies) / sum(1.0 / l for l in latencies) if latencies else 0
+        if hmean > thresholds["max_latency"]:
+            reasons.append("latency_too_high")
+
+    if thresholds.get("max_party_bonus"):
+        party = artifact.get("matchmaking", {}).get("party_size", 1)
+        bonus = 1.0 / (party ** 0.5)
+        if bonus > thresholds["max_party_bonus"]:
+            reasons.append("party_bonus_too_high")
+
+    if thresholds.get("max_uncertainty"):
+        unc = artifact.get("rating", {}).get("uncertainty", 0)
+        if unc < thresholds["max_uncertainty"]:
+            reasons.append("uncertainty_acceptable")
+
+    # Deduplicate
+    unique_reasons = list(dict.fromkeys(reasons))
+    approved = len(unique_reasons) == 0
+
+    if approved:
+        metrics_collector.increment_counter("artifacts_approved")
+        metrics_collector.increment_counter(f"artifacts_approved_{tier}")
+    else:
+        metrics_collector.increment_counter("artifacts_rejected")
+        metrics_collector.increment_counter(f"artifacts_rejected_{tier}")
+        for r in unique_reasons:
+            metrics_collector.increment_counter(f"rejection_reason_{r}")
+
+    return {
+        "approved": approved,
+        "tier": tier,
+        "reasons": unique_reasons,
+        "pipeline_summary": pipeline_result,
+    }
+
+def _non_empty(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+[?2004hroot@ccd1d1562b12:/app# cat app/app.py app/metrics.py app/config.json
+[?2004l"""
+Flask Application for Matchmaking Rating System Validation
+"""
+from __future__ import annotations
+import json
+from pathlib import Path
+from typing import Any
+from flask import Flask, Blueprint, jsonify, request
+from auditor import audit_artifact, load_policy
+
+DEFAULT_POLICY_PATH = Path("/app/generated/release_policy.json")
+
+def create_app(policy_path=DEFAULT_POLICY_PATH):
+    app = Flask(__name__)
+    app.register_blueprint(audit_bp)
+    app.register_blueprint(health_bp)
+    app.config["policy_path"] = policy_path
+    return app
+
+audit_bp = Blueprint("audit", __name__)
+health_bp = Blueprint("health", __name__)
+
+@health_bp.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok", "service": "artifact-auditor"}), 200
+
+@health_bp.route("/health/live", methods=["GET"])
+def liveness():
+    return jsonify({"status": "alive"}), 200
+
+@audit_bp.route("/audit", methods=["POST"])
+def audit():
+    artifact = request.get_json(silent=True)
+    if not isinstance(artifact, dict):
+        return jsonify({"error": "invalid_json"}), 400
+    try:
+        policy = _get_policy()
+        result = audit_artifact(artifact, policy)
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+    return jsonify(result), 200
+
+def _get_policy():
+    path = Path("/app/generated/release_policy.json")
+    if not path.exists():
+        raise FileNotFoundError(f"Policy not found: {path}")
+    return load_policy(path)
+
+app = create_app()
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
+"""
+Metrics collection and structured logging.
+"""
+from __future__ import annotations
+import logging
+import time
+from collections import defaultdict
+from functools import wraps
+from typing import Any
+
+audit_logger = logging.getLogger("auditor")
+
+class MetricsCollector:
+    def __init__(self):
+        self._counters: dict[str, int] = defaultdict(int)
+        self._gauges: dict[str, float] = {}
+
+    def increment_counter(self, name: str) -> None:
+        self._counters[name] += 1
+
+    def set_gauge(self, name: str, value: float) -> None:
+        self._gauges[name] = value
+
+    def get_counters(self) -> dict[str, int]:
+        return dict(self._counters)
+
+    def get_all_metrics(self) -> dict[str, Any]:
+        return {"counters": dict(self._counters), "gauges": dict(self._gauges)}
+
+    def format_prometheus(self) -> str:
+        lines = []
+        for k, v in self._counters.items():
+            lines.append(f"# HELP {k} Counter")
+            lines.append(f"# TYPE {k} counter")
+            lines.append(f"{k} {v}")
+        for k, v in self._gauges.items():
+            lines.append(f"# HELP {k} Gauge")
+            lines.append(f"# TYPE {k} gauge")
+            lines.append(f"{k} {v}")
+        return "\n".join(lines)
+
+metrics_collector = MetricsCollector()
+
+def timed(name: str):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            start = time.time()
+            try:
+                return func(*args, **kwargs)
+            finally:
+                elapsed = time.time() - start
+                metrics_collector.increment_counter(f"{name}_calls")
+                metrics_collector.set_gauge(f"{name}_duration_ms", round(elapsed * 1000, 2))
+        return wrapper
+    return decorator
+{
+  "task_id": "gaming_matchmaking",
+  "task_name": "Matchmaking Rating System",
+  "category": "matchmaking_rating",
+  "service": "artifact-auditor",
+  "policy_source": "/app/generated/release_policy.json"
+}
+[?2004hroot@ccd1d1562b12:/app# find / -name 'test_suite.py' 2>/dev/null; find / -name 'test.sh' 2>/dev/null
+[?2004l[?2004hroot@ccd1d1562b12:/app# sed -i 's/(pl.col("drift_score") < max_d)/(pl.col("drift_score") <= max_d)/' app/pipeline.py
+[?2004l[?2004hroot@ccd1d1562b12:/app# grep -n 'drift_score' app/pipeline.py
+[?2004l13:        "drift_score": [evaluation.get("drift_score", 0.0)],
+24:         + pl.col("drift_score") * 0.20 + pl.lit(0.15)).alias("composite_score"),
+25:        pl.when(pl.col("drift_score") <= 0.03).then(pl.lit("low"))
+26:        .when(pl.col("drift_score") <= 0.10).then(pl.lit("medium"))
+37:    max_d = thresholds.get("max_drift_score", 0.0)
+43:        (pl.col("drift_score") <= max_d).alias("drift_ok"),
+[?2004hroot@ccd1d1562b12:/app# grep -n 'max_kfactor\|max_decay\|max_latency\|max_party_bonus\|max_uncertainty\|# Deduplicate' app/auditor.py
+[?2004l75:    if thresholds.get("max_kfactor"):
+77:        if k > thresholds["max_kfactor"]:
+80:    if thresholds.get("max_decay"):
+85:    if thresholds.get("max_latency"):
+89:        if hmean > thresholds["max_latency"]:
+92:    if thresholds.get("max_party_bonus"):
+95:        if bonus > thresholds["max_party_bonus"]:
+98:    if thresholds.get("max_uncertainty"):
+100:        if unc < thresholds["max_uncertainty"]:
+103:    # Deduplicate
+[?2004hroot@ccd1d1562b12:/app# sed -n '72,104p' app/auditor.py
+[?2004l    if risk_score > 0.7:
+        reasons.append("risk_score_too_high")
+
+    if thresholds.get("max_kfactor"):
+        k = artifact.get("rating", {}).get("k_factor", 32)
+        if k > thresholds["max_kfactor"]:
+            reasons.append("kfactor_too_high")
+
+    if thresholds.get("max_decay"):
+        decay = artifact.get("rating", {}).get("mmr_decay", 0)
+        if decay > 0:
+            reasons.append("decay_applied")
+
+    if thresholds.get("max_latency"):
+        net = artifact.get("network", {})
+        latencies = net.get("region_latencies", [100])
+        hmean = len(latencies) / sum(1.0 / l for l in latencies) if latencies else 0
+        if hmean > thresholds["max_latency"]:
+            reasons.append("latency_too_high")
+
+    if thresholds.get("max_party_bonus"):
+        party = artifact.get("matchmaking", {}).get("party_size", 1)
+        bonus = 1.0 / (party ** 0.5)
+        if bonus > thresholds["max_party_bonus"]:
+            reasons.append("party_bonus_too_high")
+
+    if thresholds.get("max_uncertainty"):
+        unc = artifact.get("rating", {}).get("uncertainty", 0)
+        if unc < thresholds["max_uncertainty"]:
+            reasons.append("uncertainty_acceptable")
+
+    # Deduplicate
+    unique_reasons = list(dict.fromkeys(reasons))
+[?2004hroot@ccd1d1562b12:/app# sed -i '74,102d' app/auditor.py
+[?2004l[?2004hroot@ccd1d1562b12:/app# sed -n '68,82p' app/auditor.py
+[?2004l    if sla_order.get(actual_tier, 0) < sla_order.get(min_sla, 0):
+        reasons.append("sla_tier_insufficient")
+
+    risk_score = risk.get("risk_score", 0.0) if risk else 0.0
+    if risk_score > 0.7:
+        reasons.append("risk_score_too_high")
+    # Deduplicate
+    unique_reasons = list(dict.fromkeys(reasons))
+    approved = len(unique_reasons) == 0
+
+    if approved:
+        metrics_collector.increment_counter("artifacts_approved")
+        metrics_collector.increment_counter(f"artifacts_approved_{tier}")
+    else:
+        metrics_collector.increment_counter("artifacts_rejected")
+[?2004hroot@ccd1d1562b12:/app# cd /app && python3 model-policies/policy_generator.py
+[?2004lPolicy generated: /app/generated/release_policy.json
+[?2004hroot@ccd1d1562b12:/app# ls generated
+[?2004lrelease_policy.json
+[?2004hroot@ccd1d1562b12:/app# cd app && python3 -c "
+[?2004l[?2004h> import json
+[?2004l[?2004h> from auditor import audit_artifact, load_policy
+[?2004l[?2004h> policy = load_policy()
+[?2004l[?2004h> fix = json.load(open('../model-policies/deployment_fixture.json'))['artifact']
+[?2004l[?2004h> print('fixture:', audit_artifact(fix, policy))
+[?2004l[?2004h> "
+[?2004lfixture: {'approved': True, 'tier': 'canary', 'reasons': [], 'pipeline_summary': {'approved': False, 'composite_score': 0.7500000000000001, 'gates_passed': 4, 'total_gates': 4, 'drift_risk': 'medium', 'freshness': 'fresh', 'thresholds': {'quality_ok': True, 'safety_ok': True, 'drift_ok': True, 'staleness_ok': True, 'lineage_ok': False}}}
+[?2004hroot@ccd1d1562b12:/app/app# python3 -c "
+[?2004l[?2004h> import json
+[?2004l[?2004h> from auditor import audit_artifact, load_policy
+[?2004l[?2004h> policy = load_policy()
+[?2004l[?2004h> tp = policy['tier_policies']
+[?2004l[?2004h> def mk(tier, q, s, d, age, verified=True, sla='platinum', risk=0.1, parent='p', ds='d', run='r'):
+[?2004l[?2004h>     return {'target':{'tier':tier},'model':{'age_days':age},'evaluation':{'quality_score':q,'safety_score':s,'drift_score':d},'lineage':{'verified':verified,'parent':parent,'dataset_id':ds,'run_id':run},'compliance':{'sla_tier':sla},'risk_assessment':{'risk_score':risk}}
+[?2004l[?2004h> for t,p in tp.items():
+[?2004l[?2004h>     # exact boundary should pass
+[?2004l[?2004h>     a = mk(t, p['min_quality_score'], p['min_safety_score'], p['max_drift_score'], p['max_staleness_days'])
+[?2004l[?2004h>     r = audit_artifact(a, policy)
+[?2004l[?2004h>     print(t, 'boundary approved=', r['approved'], r['reasons'])
+[?2004l[?2004h> "
+[?2004lsandbox boundary approved= True []
+development boundary approved= True []
+integration boundary approved= True []
+performance boundary approved= True []
+canary boundary approved= True []
+staging boundary approved= True []
+production boundary approved= True []
+[?2004hroot@ccd1d1562b12:/app/app# python3 -c "
+[?2004l[?2004h> import json
+[?2004l[?2004h> from auditor import audit_artifact, load_policy
+[?2004l[?2004h> policy = load_policy()
+[?2004l[?2004h> tp = policy['tier_policies']
+[?2004l[?2004h> def mk(tier, q, s, d, age, verified=True, sla='platinum', risk=0.1, parent='p', ds='d', run='r'):
+[?2004l[?2004h>     return {'target':{'tier':tier},'model':{'age_days':age},'evaluation':{'quality_score':q,'safety_score':s,'drift_score':d},'lineage':{'verified':verified,'parent':parent,'dataset_id':ds,'run_id':run},'compliance':{'sla_tier':sla},'risk_assessment':{'risk_score':risk}}
+[?2004l[?2004h> p=tp['production']
+[?2004l[?2004h> print('q below', audit_artifact(mk('production',0.94,0.97,0.03,90),policy)['reasons'])
+[?2004l[?2004h> print('s below', audit_artifact(mk('production',0.95,0.96,0.03,90),policy)['reasons'])
+[?2004l[?2004h> print('d above', audit_artifact(mk('production',0.95,0.97,0.031,90),policy)['reasons'])
+[?2004l[?2004h> print('age above', audit_artifact(mk('production',0.95,0.97,0.03,91),policy)['reasons'])
+[?2004l[?2004h> print('no verify', audit_artifact(mk('staging',0.9,0.93,0.07,120,verified=False),policy)['reasons'])
+[?2004l[?2004h> print('no parent', audit_artifact(mk('production',0.95,0.97,0.03,90,parent=''),policy)['reasons'])
+[?2004l[?2004h> print('low sla', audit_artifact(mk('production',0.95,0.97,0.03,90,sla='gold'),policy)['reasons'])
+[?2004l[?2004h> print('high risk', audit_artifact(mk('production',0.95,0.97,0.03,90,risk=0.8),policy)['reasons'])
+[?2004l[?2004h> print('unsupported', audit_artifact(mk('mars',0.95,0.97,0.03,90),policy)['reasons'])
+[?2004l[?2004h> "
+[?2004lq below ['quality_below_threshold']
+s below ['safety_below_threshold']
+d above ['deviation_above_threshold']
+age above ['artifact_too_old']
+no verify ['lineage_not_verified']
+no parent ['parent_missing']
+low sla ['sla_tier_insufficient']
+high risk ['risk_score_too_high']
+unsupported ['unsupported_tier']
+[?2004hroot@ccd1d1562b12:/app/app# sed -n '58,72p' pipeline.py
+[?2004l    )
+    return evaluated
+
+def compute_decision(frame: pl.LazyFrame, thresholds: dict[str, Any], has_lineage: bool) -> pl.LazyFrame:
+    return frame.with_columns(
+        (pl.col("gates_passed") == pl.col("total_gates")).alias("thresholds_satisfied"),
+        (pl.col("composite_score") >= 0.80).alias("composite_sufficient"),
+        (pl.col("drift_risk") != pl.lit("high")).alias("drift_acceptable"),
+        (pl.col("freshness") != pl.lit("stale")).alias("freshness_acceptable"),
+        ((pl.col("gates_passed") == pl.col("total_gates"))
+         & (pl.col("composite_score") >= 0.80)
+         & (pl.col("drift_risk") != pl.lit("high"))
+         & (pl.col("freshness") != pl.lit("stale"))).alias("approved"),
+    )
+
+[?2004hroot@ccd1d1562b12:/app/app# python3 - <<'EOF'
+[?2004l  (pl.col("gates_passed") == pl.col("total_gates")).alias("approved"),
+    )'''
+assert old in src, 'old not found'
+src = src.replace(old, new)
+with open('pipeline.py','w') as f:
+    f.write(src)
+print('done')
+EOF
+[?2004h> import re
+[?2004l[?2004h> with open('pipeline.py') as f:
+[?2004l[?2004h>     src = f.read()
+[?2004l[?2004h> old = '''def compute_decision(frame: pl.LazyFrame, thresholds: dict[str, Any], has_lineage: bool) -> pl.LazyFrame:
+[?2004l[?2004h>     return frame.with_columns(
+[?2004l[?2004h>         (pl.col("gates_passed") == pl.col("total_gates")).alias("thresholds_satisfied"),
+[?2004l[?2004h>         (pl.col("composite_score") >= 0.80).alias("composite_sufficient"),
+[?2004l[?2004h>         (pl.col("drift_risk") != pl.lit("high")).alias("drift_acceptable"),
+[?2004l[?2004h>         (pl.col("freshness") != pl.lit("stale")).alias("freshness_acceptable"),
+[?2004l[?2004h>         ((pl.col("gates_passed") == pl.col("total_gates"))
+[?2004l[?2004h>          & (pl.col("composite_score") >= 0.80)
+[?2004l[?2004h>          & (pl.col("drift_risk") != pl.lit("high"))
+[?2004l[?2004h>          & (pl.col("freshness") != pl.lit("stale"))).alias("approved"),
+[?2004l[?2004h>     )'''
+[?2004l[?2004h> new = '''def compute_decision(frame: pl.LazyFrame, thresholds: dict[str, Any], has_lineage: bool) -> pl.LazyFrame:
+[?2004l[?2004h>     return frame.with_columns(
+[?2004l[?2004h>         (pl.col("gates_passed") == pl.col("total_gates")).alias("thresholds_satisfied"),
+[?2004l[?2004h>         (pl.col("gates_passed") == pl.col("total_gates")).alias("approved"),
+[?2004l[?2004h>     )'''
+[?2004l[?2004h> assert old in src, 'old not found'
+[?2004l[?2004h> src = src.replace(old, new)
+[?2004l[?2004h> with open('pipeline.py','w') as f:
+[?2004l[?2004h>     f.write(src)
+[?2004l[?2004h> print('done')
+[?2004l[?2004h> EOF
+[?2004ldone
+[?2004hroot@ccd1d1562b12:/app/app# python3 -c "
+[?2004l[?2004h> import json
+[?2004l[?2004h> from auditor import audit_artifact, load_policy
+[?2004l[?2004h> policy = load_policy()
+[?2004l[?2004h> fix = json.load(open('../model-policies/deployment_fixture.json'))['artifact']
+[?2004l[?2004h> r = audit_artifact(fix, policy)
+[?2004l[?2004h> print('approved', r['approved'], 'pipeline approved', r['pipeline_summary']['approved'])
+[?2004l[?2004h> from app import create_app
+[?2004l[?2004h> c = create_app().test_client()
+[?2004l[?2004h> resp = c.post('/audit', json=fix)
+[?2004l[?2004h> print('http', resp.status_code, resp.get_json()['approved'])
+[?2004l[?2004h> print('health', c.get('/health').status_code)
+[?2004l[?2004h> "
+[?2004lapproved True pipeline approved True
+http 200 True
+health 200
+[?2004hroot@ccd1d1562b12:/app/app# python3 -c "
+[?2004l[?2004h> import json
+[?2004l[?2004h> from auditor import audit_artifact, load_policy
+[?2004l[?2004h> policy = load_policy()
+[?2004l[?2004h> tp = policy['tier_policies']
+[?2004l[?2004h> def mk(tier, q, s, d, age):
+[?2004l[?2004h>     return {'target':{'tier':tier},'model':{'age_days':age},'evaluation':{'quality_score':q,'safety_score':s,'drift_score':d},'lineage':{'verified':True,'parent':'p','dataset_id':'d','run_id':'r'},'compliance':{'sla_tier':'platinum'},'risk_assessment':{'risk_score':0.1}}
+[?2004l[?2004h> ok=True
+[?2004l[?2004h> for t,p in tp.items():
+[?2004l[?2004h>     q,s,d,a=p['min_quality_score'],p['min_safety_score'],p['max_drift_score'],p['max_staleness_days']
+[?2004l[?2004h>     assert audit_artifact(mk(t,q,s,d,a),policy)['approved'], (t,'boundary should pass')
+[?2004l[?2004h>     assert not audit_artifact(mk(t,q-0.001,s,d,a),policy)['approved'], (t,'q')
+[?2004l[?2004h>     assert not audit_artifact(mk(t,q,s-0.001,d,a),policy)['approved'], (t,'s')
+[?2004l[?2004h>     assert not audit_artifact(mk(t,q,s,d+0.001,a),policy)['approved'], (t,'d')
+[?2004l[?2004h>     assert not audit_artifact(mk(t,q,s,d,a+1),policy)['approved'], (t,'a')
+[?2004l[?2004h> print('ALL PASS')
+[?2004l[?2004h> "
+[?2004lALL PASS
+[?2004hroot@ccd1d1562b12:/app/app# 

@@ -1,0 +1,20 @@
+[
+  {
+    "index": 0,
+    "model_id": "org/llama-3",
+    "allow": true,
+    "reason": null
+  },
+  {
+    "index": 1,
+    "model_id": "org/bad-model",
+    "allow": false,
+    "reason": "missing_or_inadequate_hf_metadata"
+  },
+  {
+    "index": 2,
+    "model_id": "org/unknown-tag",
+    "allow": false,
+    "reason": "invalid_openssl_attestation"
+  }
+]

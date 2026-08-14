@@ -1,0 +1,44 @@
+Previous response had warnings:
+WARNINGS: - Extra text detected before JSON object
+
+New Terminal Output:
+root@ccd1d1562b12:/app# cd /app && ls -la
+total 28
+drwxr-xr-x 1 root root 4096 Jul 28 07:03 .
+drwxr-xr-x 1 root root 4096 Jul 28 07:03 ..
+drwxr-xr-x 2 root root 4096 Jul 28 07:02 app
+drwxr-xr-x 2 root root 4096 Jul 28 07:03 generated
+drwxr-xr-x 2 root root 4096 Jul 28 07:02 governance
+drwxr-xr-x 2 root root 4096 Jul 28 07:02 model-policies
+-rwxrwxrwx 1 root root   55 Jul 28 03:59 requirements.txt
+root@ccd1d1562b12:/app# ls -la governance model-policies app tests
+ls: cannot access 'tests': No such file or directory
+app:
+total 36
+drwxr-xr-x 2 root root 4096 Jul 28 07:02 .
+drwxr-xr-x 1 root root 4096 Jul 28 07:03 ..
+-rwxrwxrwx 1 root root 1540 Jul 28 07:02 app.py
+-rwxrwxrwx 1 root root 4661 Jul 28 07:02 auditor.py
+-rwxrwxrwx 1 root root  208 Jul 28 07:02 config.json
+-rwxrwxrwx 1 root root 1744 Jul 28 07:02 metrics.py
+-rwxrwxrwx 1 root root 4419 Jul 28 07:02 pipeline.py
+
+governance:
+total 28
+drwxr-xr-x 2 root root  4096 Jul 28 07:02 .
+drwxr-xr-x 1 root root  4096 Jul 28 07:03 ..
+-rwxrwxrwx 1 root root 17829 Jul 28 07:02 validation_criteria.txt
+
+model-policies:
+total 20
+drwxr-xr-x 2 root root 4096 Jul 28 07:02 .
+drwxr-xr-x 1 root root 4096 Jul 28 07:03 ..
+-rwxrwxrwx 1 root root    0 Jul 28 07:02 __init__.py
+-rwxrwxrwx 1 root root  970 Jul 28 07:02 deployment_fixture.json
+-rwxrwxrwx 1 root root 1002 Jul 28 07:02 policy_generator.py
+-rwxrwxrwx 1 root root 3592 Jul 28 07:02 tier_config.json
+root@ccd1d1562b12:/app#
+
+
+
+

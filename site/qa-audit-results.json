@@ -1,0 +1,765 @@
+{
+  "rbac": [
+    {
+      "testName": "GET /api/admin/users for role 'admin'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":25,\"name\":\"Gandhi Komarala\",\"email\":\"komaralagandhi@gmail.com\",\"role\":\"admin\",\"department\":\"it\",\"phone\":\"9959461095\",\"avatar\":\"GA\",\"created_at\":\"2026-08-13T00:46:28.116Z\"},{\"id\":21,\"name\":\"rohit\",\"email\":\"rohit@lionix.com\",\"role\":\"employee\",\"department\":\"ml\",\"phone\":\"000000000\",\"avatar\":\"RO\",\"created_at\":\"2026-08-06T00:57:20.830Z\"},{\"id\":8,\"name\":\"Business Development\",\"email\":\"bizdev@lionix.com\",\"role\":\"business_dev\",\"department\":\"Business Development\",\"phone\":null,\"avatar\":\"BD\",\"created_at\":\"2026-07-30T23:42:29.739Z\"},{\"id\":6,\"name\":\"Employee\",\"email\":\"employee@lionix.com\",\"role\":\"employee\",\"department\":\"Engineering\",\"phone\":\"9999999999\",\"avatar\":\"EM\",\"created_at\":\"2026-07-30T17:49:32.728Z\"},{\"id\":5,\"name\":\"Team Leader\",\"email\":\"team_leader@lionix.com\",\"role\":\"team_leader\",\"department\":\"Engineering\",\"phone\":null,\"avatar\":\"TL\",\"created_at\":\"2026-07-30T17:49:32.416Z\"},{\"id\":4,\"name\":\"Project Manager\",\"email\":\"project_manager@lionix.com\",\"role\":\"project_manager\",\"department\":\"Engineering\",\"phone\":null,\"avatar\":\"PM\",\"created_at\":\"2026-07-30T17:49:32.110Z\"},{\"id\":3,\"name\":\"HR Support\",\"email\":\"hr_support@lionix.com\",\"role\":\"hr_support\",\"department\":\"Human Resources\",\"phone\":null,\"avatar\":\"HS\",\"created_at\":\"2026-07-30T17:49:31.753Z\"},{\"id\":2,\"name\":\"HR Manager\",\"email\":\"hr_manager@lionix.com\",\"role\":\"hr_manager\",\"department\":\"Human Resources\",\"phone\":null,\"avatar\":\"HM\",\"created_at\":\"2026-07-30T17:49:31.497Z\"},{\"id\":1,\"name\":\"Admin User\",\"email\":\"admin@lionix.com\",\"role\":\"admin\",\"department\":\"Management\",\"phone\":null,\"avatar\":\"AD\",\"created_at\":\"2026-07-30T17:49:31.214Z\"}],\"total\":9,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:47.904Z"
+    },
+    {
+      "testName": "GET /api/admin/users blocked for unauthorized role 'employee'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:47.913Z"
+    },
+    {
+      "testName": "GET /api/admin/users blocked for unauthorized role 'hr_manager'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:47.922Z"
+    },
+    {
+      "testName": "GET /api/admin/users blocked for unauthorized role 'hr_support'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:47.927Z"
+    },
+    {
+      "testName": "GET /api/admin/users blocked for unauthorized role 'team_leader'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:47.931Z"
+    },
+    {
+      "testName": "GET /api/admin/users blocked for unauthorized role 'project_manager'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:47.935Z"
+    },
+    {
+      "testName": "GET /api/admin/users blocked for unauthorized role 'business_dev'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:47.939Z"
+    },
+    {
+      "testName": "GET /api/admin/users blocked for unauthorized role 'client'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:47.944Z"
+    },
+    {
+      "testName": "GET /api/admin/users blocked for unauthorized role 'candidate'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:47.948Z"
+    },
+    {
+      "testName": "GET /api/admin/users blocked for unauthorized role 'visitor'",
+      "passed": true,
+      "details": "Expected 401/403, got 401",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:47.952Z"
+    },
+    {
+      "testName": "GET /api/payroll for role 'admin'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:48.498Z"
+    },
+    {
+      "testName": "GET /api/payroll for role 'employee'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:49.048Z"
+    },
+    {
+      "testName": "GET /api/payroll for role 'hr_manager'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:49.647Z"
+    },
+    {
+      "testName": "GET /api/payroll blocked for unauthorized role 'hr_support'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:49.651Z"
+    },
+    {
+      "testName": "GET /api/payroll blocked for unauthorized role 'team_leader'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:49.653Z"
+    },
+    {
+      "testName": "GET /api/payroll blocked for unauthorized role 'project_manager'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:49.656Z"
+    },
+    {
+      "testName": "GET /api/payroll blocked for unauthorized role 'business_dev'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:49.660Z"
+    },
+    {
+      "testName": "GET /api/payroll blocked for unauthorized role 'client'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:49.662Z"
+    },
+    {
+      "testName": "GET /api/payroll blocked for unauthorized role 'candidate'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:49.665Z"
+    },
+    {
+      "testName": "GET /api/payroll blocked for unauthorized role 'visitor'",
+      "passed": true,
+      "details": "Expected 401/403, got 401",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:49.667Z"
+    },
+    {
+      "testName": "GET /api/employees for role 'admin'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":25,\"name\":\"Gandhi Komarala\",\"email\":\"komaralagandhi@gmail.com\",\"department\":\"it\",\"role\":\"admin\",\"phone\":\"9959461095\",\"avatar\":\"GA\",\"employee_id\":20,\"employee_code\":\"EMP0010\",\"designation\":\"py\",\"joining_date\":\"2026-08-01T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":21,\"name\":\"rohit\",\"email\":\"rohit@lionix.com\",\"department\":\"ml\",\"role\":\"employee\",\"phone\":\"000000000\",\"avatar\":\"RO\",\"employee_id\":18,\"employee_code\":\"EMP0008\",\"designation\":\"ml\",\"joining_date\":\"2000-08-08T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":8,\"name\":\"Business Development\",\"email\":\"bizdev@lionix.com\",\"department\":\"Business Development\",\"role\":\"business_dev\",\"phone\":null,\"avatar\":\"BD\",\"employee_id\":7,\"employee_code\":\"EMP-2026-0009\",\"designation\":\"Business Development Executive\",\"joining_date\":\"2026-01-14T18:30:00.000Z\",\"salary\":\"40000.00\",\"status\":\"active\"},{\"id\":6,\"name\":\"Employee\",\"email\":\"employee@lionix.com\",\"department\":\"Engineering\",\"role\":\"employee\",\"phone\":\"9999999999\",\"avatar\":\"EM\",\"employee_id\":6,\"employee_code\":\"EMP-2026-20260010\",\"designation\":\"Software Engineer\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"50000.00\",\"status\":\"active\"},{\"id\":5,\"name\":\"Team Leader\",\"email\":\"team_leader@lionix.com\",\"department\":\"Engineering\",\"role\":\"team_leader\",\"phone\":null,\"avatar\":\"TL\",\"employee_id\":5,\"employee_code\":\"TL-001\",\"designation\":\"Team Leader\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":4,\"name\":\"Project Manager\",\"email\":\"project_manager@lionix.com\",\"department\":\"Engineering\",\"role\":\"project_manager\",\"phone\":null,\"avatar\":\"PM\",\"employee_id\":4,\"employee_code\":\"PM-001\",\"designation\":\"Project Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":3,\"name\":\"HR Support\",\"email\":\"hr_support@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_support\",\"phone\":null,\"avatar\":\"HS\",\"employee_id\":3,\"employee_code\":\"HS-001\",\"designation\":\"HR Support\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":2,\"name\":\"HR Manager\",\"email\":\"hr_manager@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_manager\",\"phone\":null,\"avatar\":\"HM\",\"employee_id\":2,\"employee_code\":\"EMP-2026-202620260011\",\"designation\":\"HR Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":1,\"name\":\"Admin User\",\"email\":\"admin@lionix.com\",\"department\":\"Management\",\"role\":\"admin\",\"phone\":null,\"avatar\":\"AD\",\"employee_id\":1,\"employee_code\":\"EMP-2026-20262026202620260000\",\"designation\":\"Portal Administrator\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"99999.00\",\"status\":\"active\"}],\"total\":9,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:50.215Z"
+    },
+    {
+      "testName": "GET /api/employees blocked for unauthorized role 'employee'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:50.218Z"
+    },
+    {
+      "testName": "GET /api/employees for role 'hr_manager'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":25,\"name\":\"Gandhi Komarala\",\"email\":\"komaralagandhi@gmail.com\",\"department\":\"it\",\"role\":\"admin\",\"phone\":\"9959461095\",\"avatar\":\"GA\",\"employee_id\":20,\"employee_code\":\"EMP0010\",\"designation\":\"py\",\"joining_date\":\"2026-08-01T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":21,\"name\":\"rohit\",\"email\":\"rohit@lionix.com\",\"department\":\"ml\",\"role\":\"employee\",\"phone\":\"000000000\",\"avatar\":\"RO\",\"employee_id\":18,\"employee_code\":\"EMP0008\",\"designation\":\"ml\",\"joining_date\":\"2000-08-08T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":8,\"name\":\"Business Development\",\"email\":\"bizdev@lionix.com\",\"department\":\"Business Development\",\"role\":\"business_dev\",\"phone\":null,\"avatar\":\"BD\",\"employee_id\":7,\"employee_code\":\"EMP-2026-0009\",\"designation\":\"Business Development Executive\",\"joining_date\":\"2026-01-14T18:30:00.000Z\",\"salary\":\"40000.00\",\"status\":\"active\"},{\"id\":6,\"name\":\"Employee\",\"email\":\"employee@lionix.com\",\"department\":\"Engineering\",\"role\":\"employee\",\"phone\":\"9999999999\",\"avatar\":\"EM\",\"employee_id\":6,\"employee_code\":\"EMP-2026-20260010\",\"designation\":\"Software Engineer\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"50000.00\",\"status\":\"active\"},{\"id\":5,\"name\":\"Team Leader\",\"email\":\"team_leader@lionix.com\",\"department\":\"Engineering\",\"role\":\"team_leader\",\"phone\":null,\"avatar\":\"TL\",\"employee_id\":5,\"employee_code\":\"TL-001\",\"designation\":\"Team Leader\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":4,\"name\":\"Project Manager\",\"email\":\"project_manager@lionix.com\",\"department\":\"Engineering\",\"role\":\"project_manager\",\"phone\":null,\"avatar\":\"PM\",\"employee_id\":4,\"employee_code\":\"PM-001\",\"designation\":\"Project Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":3,\"name\":\"HR Support\",\"email\":\"hr_support@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_support\",\"phone\":null,\"avatar\":\"HS\",\"employee_id\":3,\"employee_code\":\"HS-001\",\"designation\":\"HR Support\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":2,\"name\":\"HR Manager\",\"email\":\"hr_manager@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_manager\",\"phone\":null,\"avatar\":\"HM\",\"employee_id\":2,\"employee_code\":\"EMP-2026-202620260011\",\"designation\":\"HR Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":1,\"name\":\"Admin User\",\"email\":\"admin@lionix.com\",\"department\":\"Management\",\"role\":\"admin\",\"phone\":null,\"avatar\":\"AD\",\"employee_id\":1,\"employee_code\":\"EMP-2026-20262026202620260000\",\"designation\":\"Portal Administrator\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"99999.00\",\"status\":\"active\"}],\"total\":9,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:50.865Z"
+    },
+    {
+      "testName": "GET /api/employees for role 'hr_support'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":25,\"name\":\"Gandhi Komarala\",\"email\":\"komaralagandhi@gmail.com\",\"department\":\"it\",\"role\":\"admin\",\"phone\":\"9959461095\",\"avatar\":\"GA\",\"employee_id\":20,\"employee_code\":\"EMP0010\",\"designation\":\"py\",\"joining_date\":\"2026-08-01T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":21,\"name\":\"rohit\",\"email\":\"rohit@lionix.com\",\"department\":\"ml\",\"role\":\"employee\",\"phone\":\"000000000\",\"avatar\":\"RO\",\"employee_id\":18,\"employee_code\":\"EMP0008\",\"designation\":\"ml\",\"joining_date\":\"2000-08-08T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":8,\"name\":\"Business Development\",\"email\":\"bizdev@lionix.com\",\"department\":\"Business Development\",\"role\":\"business_dev\",\"phone\":null,\"avatar\":\"BD\",\"employee_id\":7,\"employee_code\":\"EMP-2026-0009\",\"designation\":\"Business Development Executive\",\"joining_date\":\"2026-01-14T18:30:00.000Z\",\"salary\":\"40000.00\",\"status\":\"active\"},{\"id\":6,\"name\":\"Employee\",\"email\":\"employee@lionix.com\",\"department\":\"Engineering\",\"role\":\"employee\",\"phone\":\"9999999999\",\"avatar\":\"EM\",\"employee_id\":6,\"employee_code\":\"EMP-2026-20260010\",\"designation\":\"Software Engineer\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"50000.00\",\"status\":\"active\"},{\"id\":5,\"name\":\"Team Leader\",\"email\":\"team_leader@lionix.com\",\"department\":\"Engineering\",\"role\":\"team_leader\",\"phone\":null,\"avatar\":\"TL\",\"employee_id\":5,\"employee_code\":\"TL-001\",\"designation\":\"Team Leader\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":4,\"name\":\"Project Manager\",\"email\":\"project_manager@lionix.com\",\"department\":\"Engineering\",\"role\":\"project_manager\",\"phone\":null,\"avatar\":\"PM\",\"employee_id\":4,\"employee_code\":\"PM-001\",\"designation\":\"Project Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":3,\"name\":\"HR Support\",\"email\":\"hr_support@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_support\",\"phone\":null,\"avatar\":\"HS\",\"employee_id\":3,\"employee_code\":\"HS-001\",\"designation\":\"HR Support\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":2,\"name\":\"HR Manager\",\"email\":\"hr_manager@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_manager\",\"phone\":null,\"avatar\":\"HM\",\"employee_id\":2,\"employee_code\":\"EMP-2026-202620260011\",\"designation\":\"HR Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":1,\"name\":\"Admin User\",\"email\":\"admin@lionix.com\",\"department\":\"Management\",\"role\":\"admin\",\"phone\":null,\"avatar\":\"AD\",\"employee_id\":1,\"employee_code\":\"EMP-2026-20262026202620260000\",\"designation\":\"Portal Administrator\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"99999.00\",\"status\":\"active\"}],\"total\":9,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:51.434Z"
+    },
+    {
+      "testName": "GET /api/employees for role 'team_leader'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":25,\"name\":\"Gandhi Komarala\",\"email\":\"komaralagandhi@gmail.com\",\"department\":\"it\",\"role\":\"admin\",\"phone\":\"9959461095\",\"avatar\":\"GA\",\"employee_id\":20,\"employee_code\":\"EMP0010\",\"designation\":\"py\",\"joining_date\":\"2026-08-01T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":21,\"name\":\"rohit\",\"email\":\"rohit@lionix.com\",\"department\":\"ml\",\"role\":\"employee\",\"phone\":\"000000000\",\"avatar\":\"RO\",\"employee_id\":18,\"employee_code\":\"EMP0008\",\"designation\":\"ml\",\"joining_date\":\"2000-08-08T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":8,\"name\":\"Business Development\",\"email\":\"bizdev@lionix.com\",\"department\":\"Business Development\",\"role\":\"business_dev\",\"phone\":null,\"avatar\":\"BD\",\"employee_id\":7,\"employee_code\":\"EMP-2026-0009\",\"designation\":\"Business Development Executive\",\"joining_date\":\"2026-01-14T18:30:00.000Z\",\"salary\":\"40000.00\",\"status\":\"active\"},{\"id\":6,\"name\":\"Employee\",\"email\":\"employee@lionix.com\",\"department\":\"Engineering\",\"role\":\"employee\",\"phone\":\"9999999999\",\"avatar\":\"EM\",\"employee_id\":6,\"employee_code\":\"EMP-2026-20260010\",\"designation\":\"Software Engineer\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"50000.00\",\"status\":\"active\"},{\"id\":5,\"name\":\"Team Leader\",\"email\":\"team_leader@lionix.com\",\"department\":\"Engineering\",\"role\":\"team_leader\",\"phone\":null,\"avatar\":\"TL\",\"employee_id\":5,\"employee_code\":\"TL-001\",\"designation\":\"Team Leader\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":4,\"name\":\"Project Manager\",\"email\":\"project_manager@lionix.com\",\"department\":\"Engineering\",\"role\":\"project_manager\",\"phone\":null,\"avatar\":\"PM\",\"employee_id\":4,\"employee_code\":\"PM-001\",\"designation\":\"Project Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":3,\"name\":\"HR Support\",\"email\":\"hr_support@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_support\",\"phone\":null,\"avatar\":\"HS\",\"employee_id\":3,\"employee_code\":\"HS-001\",\"designation\":\"HR Support\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":2,\"name\":\"HR Manager\",\"email\":\"hr_manager@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_manager\",\"phone\":null,\"avatar\":\"HM\",\"employee_id\":2,\"employee_code\":\"EMP-2026-202620260011\",\"designation\":\"HR Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":1,\"name\":\"Admin User\",\"email\":\"admin@lionix.com\",\"department\":\"Management\",\"role\":\"admin\",\"phone\":null,\"avatar\":\"AD\",\"employee_id\":1,\"employee_code\":\"EMP-2026-20262026202620260000\",\"designation\":\"Portal Administrator\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"99999.00\",\"status\":\"active\"}],\"total\":9,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:51.981Z"
+    },
+    {
+      "testName": "GET /api/employees for role 'project_manager'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":25,\"name\":\"Gandhi Komarala\",\"email\":\"komaralagandhi@gmail.com\",\"department\":\"it\",\"role\":\"admin\",\"phone\":\"9959461095\",\"avatar\":\"GA\",\"employee_id\":20,\"employee_code\":\"EMP0010\",\"designation\":\"py\",\"joining_date\":\"2026-08-01T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":21,\"name\":\"rohit\",\"email\":\"rohit@lionix.com\",\"department\":\"ml\",\"role\":\"employee\",\"phone\":\"000000000\",\"avatar\":\"RO\",\"employee_id\":18,\"employee_code\":\"EMP0008\",\"designation\":\"ml\",\"joining_date\":\"2000-08-08T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":8,\"name\":\"Business Development\",\"email\":\"bizdev@lionix.com\",\"department\":\"Business Development\",\"role\":\"business_dev\",\"phone\":null,\"avatar\":\"BD\",\"employee_id\":7,\"employee_code\":\"EMP-2026-0009\",\"designation\":\"Business Development Executive\",\"joining_date\":\"2026-01-14T18:30:00.000Z\",\"salary\":\"40000.00\",\"status\":\"active\"},{\"id\":6,\"name\":\"Employee\",\"email\":\"employee@lionix.com\",\"department\":\"Engineering\",\"role\":\"employee\",\"phone\":\"9999999999\",\"avatar\":\"EM\",\"employee_id\":6,\"employee_code\":\"EMP-2026-20260010\",\"designation\":\"Software Engineer\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"50000.00\",\"status\":\"active\"},{\"id\":5,\"name\":\"Team Leader\",\"email\":\"team_leader@lionix.com\",\"department\":\"Engineering\",\"role\":\"team_leader\",\"phone\":null,\"avatar\":\"TL\",\"employee_id\":5,\"employee_code\":\"TL-001\",\"designation\":\"Team Leader\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":4,\"name\":\"Project Manager\",\"email\":\"project_manager@lionix.com\",\"department\":\"Engineering\",\"role\":\"project_manager\",\"phone\":null,\"avatar\":\"PM\",\"employee_id\":4,\"employee_code\":\"PM-001\",\"designation\":\"Project Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":3,\"name\":\"HR Support\",\"email\":\"hr_support@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_support\",\"phone\":null,\"avatar\":\"HS\",\"employee_id\":3,\"employee_code\":\"HS-001\",\"designation\":\"HR Support\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":2,\"name\":\"HR Manager\",\"email\":\"hr_manager@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_manager\",\"phone\":null,\"avatar\":\"HM\",\"employee_id\":2,\"employee_code\":\"EMP-2026-202620260011\",\"designation\":\"HR Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":1,\"name\":\"Admin User\",\"email\":\"admin@lionix.com\",\"department\":\"Management\",\"role\":\"admin\",\"phone\":null,\"avatar\":\"AD\",\"employee_id\":1,\"employee_code\":\"EMP-2026-20262026202620260000\",\"designation\":\"Portal Administrator\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"99999.00\",\"status\":\"active\"}],\"total\":9,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:52.815Z"
+    },
+    {
+      "testName": "GET /api/employees for role 'business_dev'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":25,\"name\":\"Gandhi Komarala\",\"email\":\"komaralagandhi@gmail.com\",\"department\":\"it\",\"role\":\"admin\",\"phone\":\"9959461095\",\"avatar\":\"GA\",\"employee_id\":20,\"employee_code\":\"EMP0010\",\"designation\":\"py\",\"joining_date\":\"2026-08-01T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":21,\"name\":\"rohit\",\"email\":\"rohit@lionix.com\",\"department\":\"ml\",\"role\":\"employee\",\"phone\":\"000000000\",\"avatar\":\"RO\",\"employee_id\":18,\"employee_code\":\"EMP0008\",\"designation\":\"ml\",\"joining_date\":\"2000-08-08T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":8,\"name\":\"Business Development\",\"email\":\"bizdev@lionix.com\",\"department\":\"Business Development\",\"role\":\"business_dev\",\"phone\":null,\"avatar\":\"BD\",\"employee_id\":7,\"employee_code\":\"EMP-2026-0009\",\"designation\":\"Business Development Executive\",\"joining_date\":\"2026-01-14T18:30:00.000Z\",\"salary\":\"40000.00\",\"status\":\"active\"},{\"id\":6,\"name\":\"Employee\",\"email\":\"employee@lionix.com\",\"department\":\"Engineering\",\"role\":\"employee\",\"phone\":\"9999999999\",\"avatar\":\"EM\",\"employee_id\":6,\"employee_code\":\"EMP-2026-20260010\",\"designation\":\"Software Engineer\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"50000.00\",\"status\":\"active\"},{\"id\":5,\"name\":\"Team Leader\",\"email\":\"team_leader@lionix.com\",\"department\":\"Engineering\",\"role\":\"team_leader\",\"phone\":null,\"avatar\":\"TL\",\"employee_id\":5,\"employee_code\":\"TL-001\",\"designation\":\"Team Leader\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":4,\"name\":\"Project Manager\",\"email\":\"project_manager@lionix.com\",\"department\":\"Engineering\",\"role\":\"project_manager\",\"phone\":null,\"avatar\":\"PM\",\"employee_id\":4,\"employee_code\":\"PM-001\",\"designation\":\"Project Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":3,\"name\":\"HR Support\",\"email\":\"hr_support@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_support\",\"phone\":null,\"avatar\":\"HS\",\"employee_id\":3,\"employee_code\":\"HS-001\",\"designation\":\"HR Support\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":2,\"name\":\"HR Manager\",\"email\":\"hr_manager@lionix.com\",\"department\":\"Human Resources\",\"role\":\"hr_manager\",\"phone\":null,\"avatar\":\"HM\",\"employee_id\":2,\"employee_code\":\"EMP-2026-202620260011\",\"designation\":\"HR Manager\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":null,\"status\":\"active\"},{\"id\":1,\"name\":\"Admin User\",\"email\":\"admin@lionix.com\",\"department\":\"Management\",\"role\":\"admin\",\"phone\":null,\"avatar\":\"AD\",\"employee_id\":1,\"employee_code\":\"EMP-2026-20262026202620260000\",\"designation\":\"Portal Administrator\",\"joining_date\":\"2026-07-29T18:30:00.000Z\",\"salary\":\"99999.00\",\"status\":\"active\"}],\"total\":9,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:53.374Z"
+    },
+    {
+      "testName": "GET /api/employees blocked for unauthorized role 'client'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:53.377Z"
+    },
+    {
+      "testName": "GET /api/employees blocked for unauthorized role 'candidate'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:53.380Z"
+    },
+    {
+      "testName": "GET /api/employees blocked for unauthorized role 'visitor'",
+      "passed": true,
+      "details": "Expected 401/403, got 401",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:53.383Z"
+    },
+    {
+      "testName": "GET /api/attendance for role 'admin'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":26,\"employee_id\":1,\"date\":\"2026-08-12T18:30:00.000Z\",\"check_in\":\"05:45:22.692116\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-13T00:15:22.692Z\",\"name\":\"Admin User\",\"employee_code\":\"EMP-2026-20262026202620260000\"},{\"id\":27,\"employee_id\":7,\"date\":\"2026-08-12T18:30:00.000Z\",\"check_in\":\"05:45:39.148776\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-13T00:15:39.148Z\",\"name\":\"Business Development\",\"employee_code\":\"EMP-2026-0009\"},{\"id\":25,\"employee_id\":2,\"date\":\"2026-08-11T18:30:00.000Z\",\"check_in\":\"10:53:51.557959\",\"check_out\":\"10:54:35.046606\",\"status\":\"present\",\"created_at\":\"2026-08-12T05:23:51.557Z\",\"name\":\"HR Manager\",\"employee_code\":\"EMP-2026-202620260011\"},{\"id\":24,\"employee_id\":3,\"date\":\"2026-08-11T18:30:00.000Z\",\"check_in\":\"06:26:34.618805\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-12T00:56:34.618Z\",\"name\":\"HR Support\",\"employee_code\":\"HS-001\"},{\"id\":21,\"employee_id\":1,\"date\":\"2026-08-10T18:30:00.000Z\",\"check_in\":\"04:31:56.478658\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-10T23:01:56.478Z\",\"name\":\"Admin User\",\"employee_code\":\"EMP-2026-20262026202620260000\"},{\"id\":22,\"employee_id\":2,\"date\":\"2026-08-10T18:30:00.000Z\",\"check_in\":\"04:33:12.242667\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-10T23:03:12.242Z\",\"name\":\"HR Manager\",\"employee_code\":\"EMP-2026-202620260011\"},{\"id\":23,\"employee_id\":3,\"date\":\"2026-08-10T18:30:00.000Z\",\"check_in\":\"04:44:56.73595\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-10T23:14:56.735Z\",\"name\":\"HR Support\",\"employee_code\":\"HS-001\"},{\"id\":20,\"employee_id\":6,\"date\":\"2026-08-09T18:30:00.000Z\",\"check_in\":\"05:53:11.996763\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-10T00:23:11.996Z\",\"name\":\"Employee\",\"employee_code\":\"EMP-2026-20260010\"},{\"id\":19,\"employee_id\":1,\"date\":\"2026-08-05T18:30:00.000Z\",\"check_in\":\"06:17:28.225626\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-06T00:47:28.225Z\",\"name\":\"Admin User\",\"employee_code\":\"EMP-2026-20262026202620260000\"},{\"id\":16,\"employee_id\":1,\"date\":\"2026-08-04T18:30:00.000Z\",\"check_in\":\"04:00:08.956261\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-04T22:30:03.627Z\",\"name\":\"Admin User\",\"employee_code\":\"EMP-2026-20262026202620260000\"},{\"id\":15,\"employee_id\":3,\"date\":\"2026-08-04T18:30:00.000Z\",\"check_in\":\"03:48:46.845393\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-04T22:18:46.845Z\",\"name\":\"HR Support\",\"employee_code\":\"HS-001\"},{\"id\":18,\"employee_id\":6,\"date\":\"2026-08-04T18:30:00.000Z\",\"check_in\":\"04:37:15.431361\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-04T23:07:15.431Z\",\"name\":\"Employee\",\"employee_code\":\"EMP-2026-20260010\"},{\"id\":10,\"employee_id\":1,\"date\":\"2026-07-30T18:30:00.000Z\",\"check_in\":\"09:27:46.199206\",\"check_out\":\"09:27:41.509856\",\"status\":\"present\",\"created_at\":\"2026-07-31T03:57:14.558Z\",\"name\":\"Admin User\",\"employee_code\":\"EMP-2026-20262026202620260000\"},{\"id\":4,\"employee_id\":6,\"date\":\"2026-07-30T18:30:00.000Z\",\"check_in\":\"11:24:00.080722\",\"check_out\":\"06:16:42.867806\",\"status\":\"present\",\"created_at\":\"2026-07-31T00:14:34.697Z\",\"name\":\"Employee\",\"employee_code\":\"EMP-2026-20260010\"}],\"total\":14,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:53.927Z"
+    },
+    {
+      "testName": "GET /api/attendance for role 'employee'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":25,\"employee_id\":2,\"date\":\"2026-08-11T18:30:00.000Z\",\"check_in\":\"10:53:51.557959\",\"check_out\":\"10:54:35.046606\",\"status\":\"present\",\"created_at\":\"2026-08-12T05:23:51.557Z\"},{\"id\":22,\"employee_id\":2,\"date\":\"2026-08-10T18:30:00.000Z\",\"check_in\":\"04:33:12.242667\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-10T23:03:12.242Z\"}],\"total\":2,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:54.467Z"
+    },
+    {
+      "testName": "GET /api/attendance for role 'hr_manager'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":26,\"employee_id\":1,\"date\":\"2026-08-12T18:30:00.000Z\",\"check_in\":\"05:45:22.692116\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-13T00:15:22.692Z\",\"name\":\"Admin User\",\"employee_code\":\"EMP-2026-20262026202620260000\"},{\"id\":27,\"employee_id\":7,\"date\":\"2026-08-12T18:30:00.000Z\",\"check_in\":\"05:45:39.148776\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-13T00:15:39.148Z\",\"name\":\"Business Development\",\"employee_code\":\"EMP-2026-0009\"},{\"id\":25,\"employee_id\":2,\"date\":\"2026-08-11T18:30:00.000Z\",\"check_in\":\"10:53:51.557959\",\"check_out\":\"10:54:35.046606\",\"status\":\"present\",\"created_at\":\"2026-08-12T05:23:51.557Z\",\"name\":\"HR Manager\",\"employee_code\":\"EMP-2026-202620260011\"},{\"id\":24,\"employee_id\":3,\"date\":\"2026-08-11T18:30:00.000Z\",\"check_in\":\"06:26:34.618805\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-12T00:56:34.618Z\",\"name\":\"HR Support\",\"employee_code\":\"HS-001\"},{\"id\":21,\"employee_id\":1,\"date\":\"2026-08-10T18:30:00.000Z\",\"check_in\":\"04:31:56.478658\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-10T23:01:56.478Z\",\"name\":\"Admin User\",\"employee_code\":\"EMP-2026-20262026202620260000\"},{\"id\":22,\"employee_id\":2,\"date\":\"2026-08-10T18:30:00.000Z\",\"check_in\":\"04:33:12.242667\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-10T23:03:12.242Z\",\"name\":\"HR Manager\",\"employee_code\":\"EMP-2026-202620260011\"},{\"id\":23,\"employee_id\":3,\"date\":\"2026-08-10T18:30:00.000Z\",\"check_in\":\"04:44:56.73595\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-10T23:14:56.735Z\",\"name\":\"HR Support\",\"employee_code\":\"HS-001\"},{\"id\":20,\"employee_id\":6,\"date\":\"2026-08-09T18:30:00.000Z\",\"check_in\":\"05:53:11.996763\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-10T00:23:11.996Z\",\"name\":\"Employee\",\"employee_code\":\"EMP-2026-20260010\"},{\"id\":19,\"employee_id\":1,\"date\":\"2026-08-05T18:30:00.000Z\",\"check_in\":\"06:17:28.225626\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-06T00:47:28.225Z\",\"name\":\"Admin User\",\"employee_code\":\"EMP-2026-20262026202620260000\"},{\"id\":16,\"employee_id\":1,\"date\":\"2026-08-04T18:30:00.000Z\",\"check_in\":\"04:00:08.956261\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-04T22:30:03.627Z\",\"name\":\"Admin User\",\"employee_code\":\"EMP-2026-20262026202620260000\"},{\"id\":15,\"employee_id\":3,\"date\":\"2026-08-04T18:30:00.000Z\",\"check_in\":\"03:48:46.845393\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-04T22:18:46.845Z\",\"name\":\"HR Support\",\"employee_code\":\"HS-001\"},{\"id\":18,\"employee_id\":6,\"date\":\"2026-08-04T18:30:00.000Z\",\"check_in\":\"04:37:15.431361\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-04T23:07:15.431Z\",\"name\":\"Employee\",\"employee_code\":\"EMP-2026-20260010\"},{\"id\":10,\"employee_id\":1,\"date\":\"2026-07-30T18:30:00.000Z\",\"check_in\":\"09:27:46.199206\",\"check_out\":\"09:27:41.509856\",\"status\":\"present\",\"created_at\":\"2026-07-31T03:57:14.558Z\",\"name\":\"Admin User\",\"employee_code\":\"EMP-2026-20262026202620260000\"},{\"id\":4,\"employee_id\":6,\"date\":\"2026-07-30T18:30:00.000Z\",\"check_in\":\"11:24:00.080722\",\"check_out\":\"06:16:42.867806\",\"status\":\"present\",\"created_at\":\"2026-07-31T00:14:34.697Z\",\"name\":\"Employee\",\"employee_code\":\"EMP-2026-20260010\"}],\"total\":14,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:55.015Z"
+    },
+    {
+      "testName": "GET /api/attendance for role 'hr_support'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":25,\"employee_id\":2,\"date\":\"2026-08-11T18:30:00.000Z\",\"check_in\":\"10:53:51.557959\",\"check_out\":\"10:54:35.046606\",\"status\":\"present\",\"created_at\":\"2026-08-12T05:23:51.557Z\"},{\"id\":22,\"employee_id\":2,\"date\":\"2026-08-10T18:30:00.000Z\",\"check_in\":\"04:33:12.242667\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-10T23:03:12.242Z\"}],\"total\":2,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:55.555Z"
+    },
+    {
+      "testName": "GET /api/attendance for role 'team_leader'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":25,\"employee_id\":2,\"date\":\"2026-08-11T18:30:00.000Z\",\"check_in\":\"10:53:51.557959\",\"check_out\":\"10:54:35.046606\",\"status\":\"present\",\"created_at\":\"2026-08-12T05:23:51.557Z\"},{\"id\":22,\"employee_id\":2,\"date\":\"2026-08-10T18:30:00.000Z\",\"check_in\":\"04:33:12.242667\",\"check_out\":null,\"status\":\"present\",\"created_at\":\"2026-08-10T23:03:12.242Z\"}],\"total\":2,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:56.107Z"
+    },
+    {
+      "testName": "GET /api/attendance blocked for unauthorized role 'project_manager'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:56.111Z"
+    },
+    {
+      "testName": "GET /api/attendance blocked for unauthorized role 'business_dev'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:56.114Z"
+    },
+    {
+      "testName": "GET /api/attendance blocked for unauthorized role 'client'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:56.117Z"
+    },
+    {
+      "testName": "GET /api/attendance blocked for unauthorized role 'candidate'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:56.120Z"
+    },
+    {
+      "testName": "GET /api/attendance blocked for unauthorized role 'visitor'",
+      "passed": true,
+      "details": "Expected 401/403, got 401",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:37:56.122Z"
+    },
+    {
+      "testName": "GET /api/tickets for role 'admin'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":30,\"ticket_no\":\"TKT0011\",\"user_id\":6,\"category\":\"IT\",\"subject\":\"new system noit working\",\"description\":\"issue\",\"priority\":\"high\",\"status\":\"open\",\"assigned_to\":null,\"created_at\":\"2026-08-10T03:25:21.253Z\",\"department\":\"Admin\",\"project_id\":null,\"creator_name\":\"Employee\",\"assignee_ids\":[1]},{\"id\":25,\"ticket_no\":\"TKT0010\",\"user_id\":1,\"category\":\"IT\",\"subject\":\"Test\",\"description\":\"desc\",\"priority\":\"medium\",\"status\":\"closed\",\"assigned_to\":null,\"created_at\":\"2026-08-05T00:50:00.666Z\",\"department\":null,\"project_id\":null,\"creator_name\":\"Admin User\",\"assignee_ids\":[]}],\"total\":2,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:56.695Z"
+    },
+    {
+      "testName": "GET /api/tickets for role 'employee'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:57.238Z"
+    },
+    {
+      "testName": "GET /api/tickets for role 'hr_manager'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:57.782Z"
+    },
+    {
+      "testName": "GET /api/tickets for role 'hr_support'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:58.322Z"
+    },
+    {
+      "testName": "GET /api/tickets for role 'team_leader'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:58.861Z"
+    },
+    {
+      "testName": "GET /api/tickets for role 'project_manager'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:59.403Z"
+    },
+    {
+      "testName": "GET /api/tickets for role 'business_dev'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:37:59.996Z"
+    },
+    {
+      "testName": "GET /api/tickets for role 'client'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:00.535Z"
+    },
+    {
+      "testName": "GET /api/tickets blocked for unauthorized role 'candidate'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:00.538Z"
+    },
+    {
+      "testName": "GET /api/tickets blocked for unauthorized role 'visitor'",
+      "passed": true,
+      "details": "Expected 401/403, got 401",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:00.540Z"
+    },
+    {
+      "testName": "GET /api/announcements for role 'admin'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":22,\"title\":\"Q3 All-Hands Meeting\",\"content\":\"Join us this Friday at 3 PM for Q3 updates.\",\"priority\":\"medium\",\"created_by\":2,\"created_at\":\"2026-08-10T00:23:13.551Z\",\"audience\":\"internal\"},{\"id\":21,\"title\":\"bkbkjn\",\"content\":\"jbknkl\",\"priority\":\"medium\",\"created_by\":1,\"created_at\":\"2026-08-05T00:41:23.511Z\",\"audience\":\"internal\"},{\"id\":18,\"title\":\"PM Test\",\"content\":\"PM can announce\",\"priority\":\"medium\",\"created_by\":4,\"created_at\":\"2026-07-31T00:14:29.687Z\",\"audience\":\"internal\"},{\"id\":17,\"title\":\"Welcome to LIONIX HRMS\",\"content\":\"The system is ready for use. All employees can now access their dashboards.\",\"priority\":\"high\",\"created_by\":null,\"created_at\":\"2026-07-30T17:49:35.079Z\",\"audience\":\"internal\"}],\"total\":4,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:01.088Z"
+    },
+    {
+      "testName": "GET /api/announcements for role 'employee'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":22,\"title\":\"Q3 All-Hands Meeting\",\"content\":\"Join us this Friday at 3 PM for Q3 updates.\",\"priority\":\"medium\",\"created_by\":2,\"created_at\":\"2026-08-10T00:23:13.551Z\",\"audience\":\"internal\"},{\"id\":21,\"title\":\"bkbkjn\",\"content\":\"jbknkl\",\"priority\":\"medium\",\"created_by\":1,\"created_at\":\"2026-08-05T00:41:23.511Z\",\"audience\":\"internal\"},{\"id\":18,\"title\":\"PM Test\",\"content\":\"PM can announce\",\"priority\":\"medium\",\"created_by\":4,\"created_at\":\"2026-07-31T00:14:29.687Z\",\"audience\":\"internal\"},{\"id\":17,\"title\":\"Welcome to LIONIX HRMS\",\"content\":\"The system is ready for use. All employees can now access their dashboards.\",\"priority\":\"high\",\"created_by\":null,\"created_at\":\"2026-07-30T17:49:35.079Z\",\"audience\":\"internal\"}],\"total\":4,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:01.628Z"
+    },
+    {
+      "testName": "GET /api/announcements for role 'hr_manager'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":22,\"title\":\"Q3 All-Hands Meeting\",\"content\":\"Join us this Friday at 3 PM for Q3 updates.\",\"priority\":\"medium\",\"created_by\":2,\"created_at\":\"2026-08-10T00:23:13.551Z\",\"audience\":\"internal\"},{\"id\":21,\"title\":\"bkbkjn\",\"content\":\"jbknkl\",\"priority\":\"medium\",\"created_by\":1,\"created_at\":\"2026-08-05T00:41:23.511Z\",\"audience\":\"internal\"},{\"id\":18,\"title\":\"PM Test\",\"content\":\"PM can announce\",\"priority\":\"medium\",\"created_by\":4,\"created_at\":\"2026-07-31T00:14:29.687Z\",\"audience\":\"internal\"},{\"id\":17,\"title\":\"Welcome to LIONIX HRMS\",\"content\":\"The system is ready for use. All employees can now access their dashboards.\",\"priority\":\"high\",\"created_by\":null,\"created_at\":\"2026-07-30T17:49:35.079Z\",\"audience\":\"internal\"}],\"total\":4,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:02.171Z"
+    },
+    {
+      "testName": "GET /api/announcements for role 'hr_support'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":22,\"title\":\"Q3 All-Hands Meeting\",\"content\":\"Join us this Friday at 3 PM for Q3 updates.\",\"priority\":\"medium\",\"created_by\":2,\"created_at\":\"2026-08-10T00:23:13.551Z\",\"audience\":\"internal\"},{\"id\":21,\"title\":\"bkbkjn\",\"content\":\"jbknkl\",\"priority\":\"medium\",\"created_by\":1,\"created_at\":\"2026-08-05T00:41:23.511Z\",\"audience\":\"internal\"},{\"id\":18,\"title\":\"PM Test\",\"content\":\"PM can announce\",\"priority\":\"medium\",\"created_by\":4,\"created_at\":\"2026-07-31T00:14:29.687Z\",\"audience\":\"internal\"},{\"id\":17,\"title\":\"Welcome to LIONIX HRMS\",\"content\":\"The system is ready for use. All employees can now access their dashboards.\",\"priority\":\"high\",\"created_by\":null,\"created_at\":\"2026-07-30T17:49:35.079Z\",\"audience\":\"internal\"}],\"total\":4,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:02.711Z"
+    },
+    {
+      "testName": "GET /api/announcements for role 'team_leader'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":22,\"title\":\"Q3 All-Hands Meeting\",\"content\":\"Join us this Friday at 3 PM for Q3 updates.\",\"priority\":\"medium\",\"created_by\":2,\"created_at\":\"2026-08-10T00:23:13.551Z\",\"audience\":\"internal\"},{\"id\":21,\"title\":\"bkbkjn\",\"content\":\"jbknkl\",\"priority\":\"medium\",\"created_by\":1,\"created_at\":\"2026-08-05T00:41:23.511Z\",\"audience\":\"internal\"},{\"id\":18,\"title\":\"PM Test\",\"content\":\"PM can announce\",\"priority\":\"medium\",\"created_by\":4,\"created_at\":\"2026-07-31T00:14:29.687Z\",\"audience\":\"internal\"},{\"id\":17,\"title\":\"Welcome to LIONIX HRMS\",\"content\":\"The system is ready for use. All employees can now access their dashboards.\",\"priority\":\"high\",\"created_by\":null,\"created_at\":\"2026-07-30T17:49:35.079Z\",\"audience\":\"internal\"}],\"total\":4,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:03.250Z"
+    },
+    {
+      "testName": "GET /api/announcements for role 'project_manager'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":22,\"title\":\"Q3 All-Hands Meeting\",\"content\":\"Join us this Friday at 3 PM for Q3 updates.\",\"priority\":\"medium\",\"created_by\":2,\"created_at\":\"2026-08-10T00:23:13.551Z\",\"audience\":\"internal\"},{\"id\":21,\"title\":\"bkbkjn\",\"content\":\"jbknkl\",\"priority\":\"medium\",\"created_by\":1,\"created_at\":\"2026-08-05T00:41:23.511Z\",\"audience\":\"internal\"},{\"id\":18,\"title\":\"PM Test\",\"content\":\"PM can announce\",\"priority\":\"medium\",\"created_by\":4,\"created_at\":\"2026-07-31T00:14:29.687Z\",\"audience\":\"internal\"},{\"id\":17,\"title\":\"Welcome to LIONIX HRMS\",\"content\":\"The system is ready for use. All employees can now access their dashboards.\",\"priority\":\"high\",\"created_by\":null,\"created_at\":\"2026-07-30T17:49:35.079Z\",\"audience\":\"internal\"}],\"total\":4,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:03.799Z"
+    },
+    {
+      "testName": "GET /api/announcements for role 'business_dev'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":22,\"title\":\"Q3 All-Hands Meeting\",\"content\":\"Join us this Friday at 3 PM for Q3 updates.\",\"priority\":\"medium\",\"created_by\":2,\"created_at\":\"2026-08-10T00:23:13.551Z\",\"audience\":\"internal\"},{\"id\":21,\"title\":\"bkbkjn\",\"content\":\"jbknkl\",\"priority\":\"medium\",\"created_by\":1,\"created_at\":\"2026-08-05T00:41:23.511Z\",\"audience\":\"internal\"},{\"id\":18,\"title\":\"PM Test\",\"content\":\"PM can announce\",\"priority\":\"medium\",\"created_by\":4,\"created_at\":\"2026-07-31T00:14:29.687Z\",\"audience\":\"internal\"},{\"id\":17,\"title\":\"Welcome to LIONIX HRMS\",\"content\":\"The system is ready for use. All employees can now access their dashboards.\",\"priority\":\"high\",\"created_by\":null,\"created_at\":\"2026-07-30T17:49:35.079Z\",\"audience\":\"internal\"}],\"total\":4,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:04.341Z"
+    },
+    {
+      "testName": "GET /api/announcements for role 'client'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:04.881Z"
+    },
+    {
+      "testName": "GET /api/announcements blocked for unauthorized role 'candidate'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:04.883Z"
+    },
+    {
+      "testName": "GET /api/announcements blocked for unauthorized role 'visitor'",
+      "passed": true,
+      "details": "Expected 401/403, got 401",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:04.885Z"
+    },
+    {
+      "testName": "GET /api/projects for role 'admin'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":24,\"name\":\"Test Proj\",\"description\":\"x\",\"client_id\":null,\"lead_id\":null,\"start_date\":null,\"deadline\":\"2026-08-31T18:30:00.000Z\",\"budget\":null,\"status\":\"planning\",\"created_at\":\"2026-08-05T00:49:59.870Z\",\"progress\":0,\"attachment_url\":null}],\"total\":1,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:05.433Z"
+    },
+    {
+      "testName": "GET /api/projects for role 'employee'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":24,\"name\":\"Test Proj\",\"description\":\"x\",\"client_id\":null,\"lead_id\":null,\"start_date\":null,\"deadline\":\"2026-08-31T18:30:00.000Z\",\"budget\":null,\"status\":\"planning\",\"created_at\":\"2026-08-05T00:49:59.870Z\",\"progress\":0,\"attachment_url\":null}],\"total\":1,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:05.977Z"
+    },
+    {
+      "testName": "GET /api/projects for role 'hr_manager'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":24,\"name\":\"Test Proj\",\"description\":\"x\",\"client_id\":null,\"lead_id\":null,\"start_date\":null,\"deadline\":\"2026-08-31T18:30:00.000Z\",\"budget\":null,\"status\":\"planning\",\"created_at\":\"2026-08-05T00:49:59.870Z\",\"progress\":0,\"attachment_url\":null}],\"total\":1,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:06.576Z"
+    },
+    {
+      "testName": "GET /api/projects for role 'hr_support'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":24,\"name\":\"Test Proj\",\"description\":\"x\",\"client_id\":null,\"lead_id\":null,\"start_date\":null,\"deadline\":\"2026-08-31T18:30:00.000Z\",\"budget\":null,\"status\":\"planning\",\"created_at\":\"2026-08-05T00:49:59.870Z\",\"progress\":0,\"attachment_url\":null}],\"total\":1,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:07.121Z"
+    },
+    {
+      "testName": "GET /api/projects for role 'team_leader'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":24,\"name\":\"Test Proj\",\"description\":\"x\",\"client_id\":null,\"lead_id\":null,\"start_date\":null,\"deadline\":\"2026-08-31T18:30:00.000Z\",\"budget\":null,\"status\":\"planning\",\"created_at\":\"2026-08-05T00:49:59.870Z\",\"progress\":0,\"attachment_url\":null}],\"total\":1,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:07.660Z"
+    },
+    {
+      "testName": "GET /api/projects for role 'project_manager'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:08.216Z"
+    },
+    {
+      "testName": "GET /api/projects for role 'business_dev'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[{\"id\":24,\"name\":\"Test Proj\",\"description\":\"x\",\"client_id\":null,\"lead_id\":null,\"start_date\":null,\"deadline\":\"2026-08-31T18:30:00.000Z\",\"budget\":null,\"status\":\"planning\",\"created_at\":\"2026-08-05T00:49:59.870Z\",\"progress\":0,\"attachment_url\":null}],\"total\":1,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:08.978Z"
+    },
+    {
+      "testName": "GET /api/projects for role 'client'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[],\"total\":0,\"limit\":50,\"offset\":0}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:09.535Z"
+    },
+    {
+      "testName": "GET /api/projects blocked for unauthorized role 'candidate'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:09.538Z"
+    },
+    {
+      "testName": "GET /api/projects blocked for unauthorized role 'visitor'",
+      "passed": true,
+      "details": "Expected 401/403, got 401",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:09.542Z"
+    },
+    {
+      "testName": "GET /api/init for role 'admin'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"message\":\"Database initialized\"}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:10.181Z"
+    },
+    {
+      "testName": "GET /api/init blocked for unauthorized role 'employee'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:10.183Z"
+    },
+    {
+      "testName": "GET /api/init blocked for unauthorized role 'hr_manager'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:10.186Z"
+    },
+    {
+      "testName": "GET /api/init blocked for unauthorized role 'hr_support'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:10.188Z"
+    },
+    {
+      "testName": "GET /api/init blocked for unauthorized role 'team_leader'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:10.194Z"
+    },
+    {
+      "testName": "GET /api/init blocked for unauthorized role 'project_manager'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:10.197Z"
+    },
+    {
+      "testName": "GET /api/init blocked for unauthorized role 'business_dev'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:10.199Z"
+    },
+    {
+      "testName": "GET /api/init blocked for unauthorized role 'client'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:10.202Z"
+    },
+    {
+      "testName": "GET /api/init blocked for unauthorized role 'candidate'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:10.205Z"
+    },
+    {
+      "testName": "GET /api/init blocked for unauthorized role 'visitor'",
+      "passed": true,
+      "details": "Expected 401/403, got 401",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:10.207Z"
+    },
+    {
+      "testName": "GET /api/non-it-services for role 'admin'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[]}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:10.481Z"
+    },
+    {
+      "testName": "GET /api/non-it-services for role 'employee'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[]}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:10.751Z"
+    },
+    {
+      "testName": "GET /api/non-it-services for role 'hr_manager'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[]}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:11.096Z"
+    },
+    {
+      "testName": "GET /api/non-it-services for role 'hr_support'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[]}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:11.379Z"
+    },
+    {
+      "testName": "GET /api/non-it-services blocked for unauthorized role 'team_leader'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:11.381Z"
+    },
+    {
+      "testName": "GET /api/non-it-services blocked for unauthorized role 'project_manager'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:11.384Z"
+    },
+    {
+      "testName": "GET /api/non-it-services for role 'business_dev'",
+      "passed": true,
+      "details": "Status: 200, Msg: {\"data\":[]}",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:11.653Z"
+    },
+    {
+      "testName": "GET /api/non-it-services blocked for unauthorized role 'client'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:11.656Z"
+    },
+    {
+      "testName": "GET /api/non-it-services blocked for unauthorized role 'candidate'",
+      "passed": true,
+      "details": "Expected 401/403, got 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:11.660Z"
+    },
+    {
+      "testName": "GET /api/non-it-services blocked for unauthorized role 'visitor'",
+      "passed": true,
+      "details": "Expected 401/403, got 401",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:11.662Z"
+    },
+    {
+      "testName": "Reject expired token on /api/tickets",
+      "passed": true,
+      "details": "Status: 401, Response: {\"error\":\"Invalid token\"}",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:11.665Z"
+    },
+    {
+      "testName": "Reject tampered token on /api/tickets",
+      "passed": true,
+      "details": "Status: 401, Response: {\"error\":\"Invalid token\"}",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:11.668Z"
+    },
+    {
+      "testName": "Reject malformed token on /api/tickets",
+      "passed": true,
+      "details": "Status: 401, Response: {\"error\":\"Invalid token\"}",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:11.670Z"
+    }
+  ],
+  "security": [
+    {
+      "testName": "SQLi probe in /api/tickets filter: \"' OR '1'='1\"",
+      "passed": true,
+      "details": "Status: 200, Output: Safe JSON",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:12.213Z"
+    },
+    {
+      "testName": "SQLi probe in /api/tickets filter: \"1; DROP TABLE users;--\"",
+      "passed": true,
+      "details": "Status: 200, Output: Safe JSON",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:12.753Z"
+    },
+    {
+      "testName": "SQLi probe in /api/tickets filter: \"' UNION SELECT NULL, NULL, password FROM users--\"",
+      "passed": true,
+      "details": "Status: 200, Output: Safe JSON",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:13.298Z"
+    },
+    {
+      "testName": "XSS probe submission on /api/tickets",
+      "passed": true,
+      "details": "Status: 400",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:13.303Z"
+    },
+    {
+      "testName": "Path traversal attempt on /uploads/../.env",
+      "passed": true,
+      "details": "Status: 404",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:13.304Z"
+    },
+    {
+      "testName": "Path traversal attempt on /uploads/../../server.js",
+      "passed": true,
+      "details": "Status: 404",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:13.306Z"
+    },
+    {
+      "testName": "Path traversal attempt on /uploads/%2e%2e%2f%2e%2e%2f.env",
+      "passed": true,
+      "details": "Status: 404",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:13.308Z"
+    }
+  ],
+  "businessLogic": [
+    {
+      "testName": "GET /api/tickets?priority=High response structure",
+      "passed": true,
+      "details": "Status: 200",
+      "severity": "P2",
+      "timestamp": "2026-08-13T11:38:14.008Z"
+    },
+    {
+      "testName": "GET /api/tickets?sort=priority_desc response structure",
+      "passed": true,
+      "details": "Status: 200",
+      "severity": "P2",
+      "timestamp": "2026-08-13T11:38:14.550Z"
+    },
+    {
+      "testName": "Prevent employee role from creating admin account",
+      "passed": true,
+      "details": "Status: 403",
+      "severity": "P0",
+      "timestamp": "2026-08-13T11:38:14.554Z"
+    },
+    {
+      "testName": "Clock-out endpoint handling",
+      "passed": true,
+      "details": "Status: 400, Response: {\"code\":\"REPORT_REQUIRED\",\"error\":\"You must submit your daily report before signing out\"}",
+      "severity": "P2",
+      "timestamp": "2026-08-13T11:38:14.826Z"
+    }
+  ],
+  "errorHandling": [
+    {
+      "testName": "Malformed JSON payload rejection (400 Bad Request)",
+      "passed": true,
+      "details": "Status: 400",
+      "severity": "P2",
+      "timestamp": "2026-08-13T11:38:14.830Z"
+    },
+    {
+      "testName": "Non-existent API endpoint response (404 Not Found)",
+      "passed": true,
+      "details": "Status: 404",
+      "severity": "P2",
+      "timestamp": "2026-08-13T11:38:14.833Z"
+    },
+    {
+      "testName": "Stack trace leak prevention on invalid ID parameter",
+      "passed": true,
+      "details": "Status: 404, Body: \"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<title>Error</title>\\n</head>\\n<body>\\n<pre>Cann",
+      "severity": "P1",
+      "timestamp": "2026-08-13T11:38:14.835Z"
+    }
+  ],
+  "summary": {
+    "total": 107,
+    "passed": 107,
+    "failed": 0,
+    "warnings": 0
+  }
+}

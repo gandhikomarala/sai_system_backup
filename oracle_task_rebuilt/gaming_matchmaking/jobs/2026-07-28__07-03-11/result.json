@@ -1,0 +1,37 @@
+{
+    "id": "c8130df3-f755-429a-bcd5-f3a0677c1bfa",
+    "started_at": "2026-07-28T07:03:12.242767",
+    "updated_at": "2026-07-28T07:06:29.459908",
+    "finished_at": "2026-07-28T07:06:29.459908",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__@anthropic/claude-opus-4-8__adhoc": {
+                "n_trials": 0,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {
+                    "RewardFileNotFoundError": [
+                        "gaming_matchmaking__RWVgZoQ"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 364767,
+        "n_cache_tokens": 336773,
+        "n_output_tokens": 8711,
+        "cost_usd": 0.5610965
+    }
+}

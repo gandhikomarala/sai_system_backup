@@ -1,0 +1,242 @@
+{
+  "env_01": {
+    "annual_budget": 3560000.0,
+    "baseline_annual_loss_exp": 11744999.999999998
+  },
+  "env_02": {
+    "annual_budget": 4970000.0,
+    "baseline_annual_loss_exp": 1910900.0
+  },
+  "env_03": {
+    "annual_budget": 1570000.0,
+    "baseline_annual_loss_exp": 9430000.0
+  },
+  "env_04": {
+    "annual_budget": 5660000.0,
+    "baseline_annual_loss_exp": 5319600.0
+  },
+  "env_05": {
+    "annual_budget": 6440000.0,
+    "baseline_annual_loss_exp": 2247000.0
+  },
+  "env_06": {
+    "annual_budget": 2360000.0,
+    "baseline_annual_loss_exp": 4988700.0
+  },
+  "env_07": {
+    "annual_budget": 3920000.0,
+    "baseline_annual_loss_exp": 5545800.0
+  },
+  "env_08": {
+    "annual_budget": 2080000.0,
+    "baseline_annual_loss_exp": 3808000.0
+  },
+  "env_09": {
+    "annual_budget": 4070000.0,
+    "baseline_annual_loss_exp": 4246000.0
+  },
+  "env_10": {
+    "annual_budget": 4440000.0,
+    "baseline_annual_loss_exp": 2099200.0
+  },
+  "env_11": {
+    "annual_budget": 5030000.0,
+    "baseline_annual_loss_exp": 1406999.9999999998
+  },
+  "env_12": {
+    "annual_budget": 7180000.0,
+    "baseline_annual_loss_exp": 12892000.000000002
+  },
+  "env_13": {
+    "annual_budget": 3120000.0,
+    "baseline_annual_loss_exp": 4564500.0
+  },
+  "env_14": {
+    "annual_budget": 3970000.0,
+    "baseline_annual_loss_exp": 3721300.0
+  },
+  "env_15": {
+    "annual_budget": 1420000.0,
+    "baseline_annual_loss_exp": 5414400.000000001
+  },
+  "env_16": {
+    "annual_budget": 5370000.0,
+    "baseline_annual_loss_exp": 5026400.0
+  },
+  "env_17": {
+    "annual_budget": 4640000.0,
+    "baseline_annual_loss_exp": 6990499.999999999
+  },
+  "env_18": {
+    "annual_budget": 6080000.0,
+    "baseline_annual_loss_exp": 13737600.0
+  },
+  "env_19": {
+    "annual_budget": 4970000.0,
+    "baseline_annual_loss_exp": 3287899.9999999995
+  },
+  "env_20": {
+    "annual_budget": 2430000.0,
+    "baseline_annual_loss_exp": 2427200.0
+  },
+  "env_21": {
+    "annual_budget": 3650000.0,
+    "baseline_annual_loss_exp": 6906900.0
+  },
+  "env_22": {
+    "annual_budget": 3450000.0,
+    "baseline_annual_loss_exp": 4984200.0
+  },
+  "env_23": {
+    "annual_budget": 2090000.0,
+    "baseline_annual_loss_exp": 2815200.0
+  },
+  "env_24": {
+    "annual_budget": 7420000.0,
+    "baseline_annual_loss_exp": 4202000.0
+  },
+  "env_25": {
+    "annual_budget": 1230000.0,
+    "baseline_annual_loss_exp": 10349000.0
+  },
+  "env_26": {
+    "annual_budget": 5790000.0,
+    "baseline_annual_loss_exp": 2743200.0
+  },
+  "env_27": {
+    "annual_budget": 3460000.0,
+    "baseline_annual_loss_exp": 5716500.0
+  },
+  "env_28": {
+    "annual_budget": 5130000.0,
+    "baseline_annual_loss_exp": 1718100.0000000002
+  },
+  "env_29": {
+    "annual_budget": 3160000.0,
+    "baseline_annual_loss_exp": 6671200.0
+  },
+  "env_30": {
+    "annual_budget": 5220000.0,
+    "baseline_annual_loss_exp": 7987200.0
+  },
+  "env_31": {
+    "annual_budget": 1950000.0,
+    "baseline_annual_loss_exp": 10119200.0
+  },
+  "env_32": {
+    "annual_budget": 4740000.0,
+    "baseline_annual_loss_exp": 7543800.0
+  },
+  "env_33": {
+    "annual_budget": 4490000.0,
+    "baseline_annual_loss_exp": 1612400.0
+  },
+  "env_34": {
+    "annual_budget": 1880000.0,
+    "baseline_annual_loss_exp": 3831900.0
+  },
+  "env_35": {
+    "annual_budget": 3180000.0,
+    "baseline_annual_loss_exp": 9756600.0
+  },
+  "env_36": {
+    "annual_budget": 2770000.0,
+    "baseline_annual_loss_exp": 7562100.0
+  },
+  "env_37": {
+    "annual_budget": 2640000.0,
+    "baseline_annual_loss_exp": 2370100.0
+  },
+  "env_38": {
+    "annual_budget": 2220000.0,
+    "baseline_annual_loss_exp": 12526800.0
+  },
+  "env_39": {
+    "annual_budget": 5190000.0,
+    "baseline_annual_loss_exp": 11960100.0
+  },
+  "env_40": {
+    "annual_budget": 2380000.0,
+    "baseline_annual_loss_exp": 8861600.0
+  },
+  "env_41": {
+    "annual_budget": 6290000.0,
+    "baseline_annual_loss_exp": 6075500.000000001
+  },
+  "env_42": {
+    "annual_budget": 1890000.0,
+    "baseline_annual_loss_exp": 3880400.0000000005
+  },
+  "env_43": {
+    "annual_budget": 6350000.0,
+    "baseline_annual_loss_exp": 2121600.0
+  },
+  "env_44": {
+    "annual_budget": 4420000.0,
+    "baseline_annual_loss_exp": 3217500.0
+  },
+  "env_45": {
+    "annual_budget": 1960000.0,
+    "baseline_annual_loss_exp": 8358299.999999999
+  },
+  "env_46": {
+    "annual_budget": 3240000.0,
+    "baseline_annual_loss_exp": 7986600.0
+  },
+  "env_47": {
+    "annual_budget": 3490000.0,
+    "baseline_annual_loss_exp": 14983800.0
+  },
+  "env_48": {
+    "annual_budget": 2790000.0,
+    "baseline_annual_loss_exp": 4186000.0000000005
+  },
+  "env_49": {
+    "annual_budget": 2990000.0,
+    "baseline_annual_loss_exp": 3751300.0
+  },
+  "env_50": {
+    "annual_budget": 4370000.0,
+    "baseline_annual_loss_exp": 2211000.0
+  },
+  "env_51": {
+    "annual_budget": 6920000.0,
+    "baseline_annual_loss_exp": 2064600.0000000002
+  },
+  "env_52": {
+    "annual_budget": 4280000.0,
+    "baseline_annual_loss_exp": 5485800.0
+  },
+  "env_53": {
+    "annual_budget": 5430000.0,
+    "baseline_annual_loss_exp": 4573800.0
+  },
+  "env_54": {
+    "annual_budget": 5790000.0,
+    "baseline_annual_loss_exp": 6240000.0
+  },
+  "env_55": {
+    "annual_budget": 5190000.0,
+    "baseline_annual_loss_exp": 2394700.0
+  },
+  "env_56": {
+    "annual_budget": 6460000.0,
+    "baseline_annual_loss_exp": 2607600.0
+  },
+  "env_57": {
+    "annual_budget": 1460000.0,
+    "baseline_annual_loss_exp": 8273100.0
+  },
+  "env_58": {
+    "annual_budget": 1300000.0,
+    "baseline_annual_loss_exp": 3587200.0
+  },
+  "env_59": {
+    "annual_budget": 5260000.0,
+    "baseline_annual_loss_exp": 5191400.0
+  },
+  "env_60": {
+    "annual_budget": 3640000.0,
+    "baseline_annual_loss_exp": 3922099.9999999995
+  }
+}

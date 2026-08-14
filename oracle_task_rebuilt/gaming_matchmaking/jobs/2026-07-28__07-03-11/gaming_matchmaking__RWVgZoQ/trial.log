@@ -1,0 +1,26 @@
+Skipping image OS validation for hb__gaming_matchmaking: docker inspect returned 1
+Parser warnings: - Extra text detected before JSON object
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Parser warnings: - Extra text detected before JSON object
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trajectory dumped to jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/agent/trajectory.json
+Trial gaming_matchmaking__RWVgZoQ failed: No reward file found at jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/verifier/reward.txt or jobs/2026-07-28__07-03-11/gaming_matchmaking__RWVgZoQ/verifier/reward.json

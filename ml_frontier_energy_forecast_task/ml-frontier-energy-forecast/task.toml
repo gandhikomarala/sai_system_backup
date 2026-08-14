@@ -1,0 +1,33 @@
+version = "2.0"
+name = "ml-frontier-energy-forecast"
+artifacts = ["/app/output/metrics.json", "/app/output/predictions.csv"]
+
+[metadata]
+author_name = "T.Tejaswar"
+author_email = "ttejaswar1234@gmail.com"
+difficulty = "frontier"
+category = "ML"
+subcategory = "Training"
+difficulty_explanation = "The Fahrenheit/percentage/unit parsing is silently signalled by suffixes only, target rows must be dropped rather than imputed, and the random-forest metrics must match exactly to 4 decimal places - easy to get wrong, hard to notice."
+solution_explanation = "Parse the five timestamp formats to UTC epoch, convert Fahrenheit and percentage humidity to Celsius and fractions, drop unparseable consumption rows and duplicates, impute per-building medians, then fit the documented random forest and write exact-format artifacts."
+verification_explanation = "An exact-value harness runs a random forest under a pinned scikit-learn version and asserts every metric and row count to 4 decimal places, plus file formats and trailing newlines."
+relevant_experience = "Comfort with pandas parsing (strftime maps, comma/dot decimals), per-group imputation, sklearn RandomForestRegressor, and writing exact, newline-terminated artifacts."
+tags = ["machine-learning", "forecasting", "unit-conversion", "imputation", "random-forest"]
+languages = ["bash", "python"]
+expert_time_estimate_hours = 8
+custom_docker_compose = false
+is_multi_container = false
+
+[verifier]
+timeout_sec = 1800
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 5400
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

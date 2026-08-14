@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employees — LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<style>
+.btn { padding: 0.7rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.btn-primary { background: #0052D4; color: #fff; }
+.btn-primary:hover { background: #0052D4; }
+.btn-success { background: #10B981; color: #fff; }
+.btn-success:hover { background: #059669; }
+.btn-danger { background: #EF4444; color: #fff; }
+.btn-danger:hover { background: #DC2626; }
+.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.spinner { display: flex; align-items: center; justify-content: center; padding: 3rem; }
+.spinner::after { content: ''; width: 32px; height: 32px; border: 3px solid rgba(0, 210, 255, 0.2); border-top-color: #0052D4; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { text-align: center; padding: 3rem; color: #64748B; font-size: 0.95rem; }
+.empty-state svg { width: 48px; height: 48px; stroke: #475569; margin-bottom: 1rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; color: #475569; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group select, .form-group input { width: 100%; padding: 0.7rem 1rem; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 0.9rem; font-family: inherit; outline: none; transition: border 0.2s; }
+.form-group select:focus, .form-group input:focus { border-color: #00D2FF; box-shadow: 0 0 16px rgba(0, 210, 255, 0.2); }
+.form-group select option { background: #FFFFFF; color: #0F172A; }
+.role-select { position: relative; }
+.role-select-btn { width: 100%; padding: 0.7rem 1rem; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; color: #0F172A; font-size: 0.9rem; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-family: inherit; outline: none; transition: border 0.2s; }
+.role-select-btn:focus, .role-select.open .role-select-btn { border-color: #00D2FF; box-shadow: 0 0 16px rgba(0, 210, 255, 0.2); }
+.role-select-btn::after { content: '▾'; color: #00D2FF; font-weight: 800; }
+.role-select-list { display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #FFFFFF; border: 1.5px solid rgba(0, 210, 255, 0.4); border-radius: 12px; overflow: hidden; z-index: 60; box-shadow: 0 14px 30px rgba(0, 82, 212, 0.15); }
+.role-select.open .role-select-list { display: block; }
+.role-option { padding: 0.7rem 1rem; color: #334155; font-size: 0.88rem; cursor: pointer; border-bottom: 1px solid #F1F5F9; }
+.role-option:last-child { border-bottom: none; }
+.role-option:hover { background: rgba(0, 210, 255, 0.1); color: #0052D4; }
+.role-option.selected { background: rgba(0, 210, 255, 0.16); color: #00A8E8; font-weight: 700; }
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2, 8, 23, 0.55); z-index: 1000; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: #FFFFFF; border: 1.5px solid rgba(0, 210, 255, 0.35); border-radius: 18px; padding: 2rem; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 210, 255, 0.15); }
+.modal h2 { margin-bottom: 1.5rem; font-size: 1.2rem; color: #0F172A; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+.toolbar { display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center; }
+.toast-actions { display: flex; gap: 6px; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo">
+    <img src="lionix-logo-transparent.png" alt="LIONIX">
+    
+  </a>
+  <nav class="sidebar-nav"></nav>
+  <div class="sidebar-footer">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Employees</h1>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <span>User</span>
+        <div class="topbar-avatar">US</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-content">
+    <div class="toolbar">
+      <button class="btn btn-primary" id="addEmployeeBtn">+ Add Employee</button>
+      <button class="btn" id="autoGenBtn" style="display:none;background:linear-gradient(135deg, #0052D4, #00D2FF);color:#fff;border:none;box-shadow:0 4px 14px rgba(0,210,255,0.3);font-weight:700;">⚡ Auto-Generate Employee IDs</button>
+    </div>
+    <div class="table-wrap" id="employeesContainer">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="autoGenModal">
+  <div class="modal" style="max-width:540px;">
+    <h2 style="display:flex;align-items:center;gap:8px;">⚡ Auto-Generate Employee IDs</h2>
+    <div style="font-size:0.85rem;color:#64748B;margin-bottom:1.2rem;line-height:1.4;">
+      Generates official unique Employee IDs (e.g. <code>EMP-2026-0001</code>). Restricted strictly to <strong>Admin</strong> & <strong>HR Manager</strong>.
+    </div>
+    
+    <div class="form-group">
+      <label>ID Prefix</label>
+      <input type="text" id="genPrefixInput" value="EMP-2026-" placeholder="e.g. EMP-2026- or LIONIX-">
+    </div>
+
+    <div style="background:rgba(0,210,255,0.06);border:1.5px solid rgba(0,210,255,0.25);border-radius:12px;padding:1.2rem;margin-bottom:1.2rem;">
+      <div style="font-weight:800;font-size:0.9rem;color:#0F172A;margin-bottom:0.3rem;">⚡ 1-Click Batch Auto-Assign</div>
+      <div style="font-size:0.8rem;color:#475569;margin-bottom:0.85rem;">Automatically assign official Employee IDs to all staff members missing an Employee Code.</div>
+      <button type="button" class="btn btn-success btn-sm" id="batchGenBtn" style="background:#10B981;font-weight:700;padding:0.55rem 1.2rem;">Auto-Assign All Pending Staff</button>
+    </div>
+
+    <div class="form-group">
+      <label>Assign to Specific User</label>
+      <select id="genUserSelect">
+        <option value="">-- Select Employee / Staff Member --</option>
+      </select>
+    </div>
+    <div style="font-size:0.88rem;color:#0052D4;font-weight:700;margin-bottom:1.2rem;" id="genPreviewBox">
+      Next Available ID: <span id="nextIdPreview" style="background:#0052D4;color:#fff;padding:2px 8px;border-radius:6px;font-family:monospace;">EMP-2026-0001</span>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-danger" onclick="document.getElementById('autoGenModal').classList.remove('open')">Close</button>
+      <button type="button" class="btn btn-primary" id="singleGenBtn">Generate & Assign ID</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="employeeModal">
+  <div class="modal">
+    <h2 id="modalTitle">Add Employee</h2>
+    <div class="form-group"><label>Full Name</label><input type="text" id="empName"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="empEmail"></div>
+    <div class="form-group"><label>Phone</label><input type="tel" id="empPhone"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="empPassword"></div>
+    <div class="form-group"><label>Role</label>
+      <div class="role-select" id="roleSelect">
+        <button type="button" class="role-select-btn" id="empRoleBtn">Employee</button>
+        <div class="role-select-list" id="empRoleList">
+          <div class="role-option" data-role="employee">Employee</div>
+          <div class="role-option" data-role="hr_support">HR Support</div>
+          <div class="role-option" data-role="team_leader">Team Leader</div>
+          <div class="role-option" data-role="hr_manager">HR Manager</div>
+          <div class="role-option" data-role="project_manager">Project Manager</div>
+          <div class="role-option" data-role="business_dev">Business Dev</div>
+          <div class="role-option" data-role="client">Client</div>
+          <div class="role-option" data-role="admin">Admin</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group"><label>Department</label><input type="text" id="empDepartment"></div>
+    <div class="form-group"><label>Designation</label><input type="text" id="empDesignation"></div>
+    <div class="form-group"><label>Joining Date</label><input type="date" id="empJoiningDate"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+(function() {
+  var token = sessionStorage.getItem('token');
+  var userRole = 'employee';
+  if (token) {
+    try {
+      var payload = JSON.parse(atob(token.split('.')[1]));
+      userRole = payload.role || 'employee';
+    } catch(e) {}
+  }
+  var editingId = null;
+  var currentRole = 'employee';
+  var roleNames = { employee: 'Employee', hr_support: 'HR Support', team_leader: 'Team Leader', hr_manager: 'HR Manager', project_manager: 'Project Manager', business_dev: 'Business Dev', client: 'Client', admin: 'Admin' };
+
+  function setRoleSelect(role) {
+    currentRole = roleNames[role] ? role : 'employee';
+    document.getElementById('empRoleBtn').textContent = roleNames[currentRole];
+    document.querySelectorAll('.role-option').forEach(function(o) {
+      o.classList.toggle('selected', o.getAttribute('data-role') === currentRole);
+    });
+    document.getElementById('roleSelect').classList.remove('open');
+  }
+
+  document.getElementById('empRoleBtn').addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('roleSelect').classList.toggle('open');
+  });
+
+  document.querySelectorAll('.role-option').forEach(function(o) {
+    o.addEventListener('click', function() { setRoleSelect(o.getAttribute('data-role')); });
+  });
+
+  document.addEventListener('click', function(e) {
+    var rs = document.getElementById('roleSelect');
+    if (rs && !rs.contains(e.target)) rs.classList.remove('open');
+  });
+
+  function statusBadge(status) {
+    var c = status === 'active' ? '#10B981' : '#EF4444';
+    return '<span class="badge" style="background:' + c + '22;color:' + c + '">' + (status || '—') + '</span>';
+  }
+
+  function formatDate(d) {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  var currentPage = 0;
+  var pageLimit = 10;
+
+  function loadEmployees() {
+    var container = document.getElementById('employeesContainer');
+    container.innerHTML = '<div class="spinner"></div>';
+    api('/api/employees?limit=' + pageLimit + '&offset=' + (currentPage * pageLimit)).then(function(resp) {
+      var data = resp.data || resp;
+      var total = resp.total || (Array.isArray(resp) ? resp.length : 0);
+      if (!data || !data.length) {
+        container.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><br>No employees found</div>';
+        return;
+      }
+      var html = '<table><thead><tr><th>Employee Code</th><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Designation</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead><tbody>';
+      data.forEach(function(e) {
+        var editId = e.employee_id || e.id;
+        html += '<tr>';
+        html += '<td style="cursor:pointer" onclick="openEditModal(' + editId + ')">' + (e.employee_code || '—') + '</td>';
+        html += '<td style="cursor:pointer" onclick="openEditModal(' + editId + ')">' + (e.name || '—') + '</td>';
+        html += '<td style="cursor:pointer" onclick="openEditModal(' + editId + ')">' + (e.email || '—') + '</td>';
+        html += '<td style="cursor:pointer" onclick="openEditModal(' + editId + ')">' + (e.department || '—') + '</td>';
+        html += '<td style="cursor:pointer" onclick="openEditModal(' + editId + ')">' + (e.role || '—') + '</td>';
+        html += '<td style="cursor:pointer" onclick="openEditModal(' + editId + ')">' + (e.designation || '—') + '</td>';
+        html += '<td style="cursor:pointer" onclick="openEditModal(' + editId + ')">' + statusBadge(e.status) + '</td>';
+        html += '<td style="cursor:pointer" onclick="openEditModal(' + editId + ')">' + formatDate(e.joining_date) + '</td>';
+        html += '<td><button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deleteEmployee(' + e.id + ',this)">Delete</button></td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      // Pagination controls
+      var totalPages = Math.ceil(total / pageLimit);
+      if (totalPages > 1) {
+        html += '<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(0,210,255,0.15)">';
+        html += '<button class="btn btn-sm btn-secondary" onclick="changePage(' + (currentPage - 1) + ')"' + (currentPage <= 0 ? ' disabled' : '') + '>‹ Prev</button>';
+        for (var p = 0; p < totalPages; p++) {
+          if (p === currentPage) {
+            html += '<span style="background:var(--accent);color:#fff;padding:4px 10px;border-radius:6px;font-size:0.8rem;font-weight:600">' + (p + 1) + '</span>';
+          } else if (p === 0 || p === totalPages - 1 || Math.abs(p - currentPage) <= 1) {
+            html += '<span style="cursor:pointer;padding:4px 8px;border-radius:6px;font-size:0.8rem;color:var(--text2)" onclick="changePage(' + p + ')">' + (p + 1) + '</span>';
+          } else if (Math.abs(p - currentPage) === 2) {
+            html += '<span style="color:var(--text3);font-size:0.8rem">…</span>';
+          }
+        }
+        html += '<button class="btn btn-sm btn-secondary" onclick="changePage(' + (currentPage + 1) + ')"' + (currentPage >= totalPages - 1 ? ' disabled' : '') + '>Next ›</button>';
+        html += '</div>';
+      }
+      container.innerHTML = html;
+    }).catch(function(e) {
+      container.innerHTML = '<div class="empty-state" style="color:#EF4444">Error loading employees: ' + e.message + '</div>';
+    });
+  }
+
+  window.changePage = function(page) {
+    if (page < 0) return;
+    currentPage = page;
+    loadEmployees();
+  };
+
+  function openModal(title, data) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('empName').value = data ? data.name : '';
+    document.getElementById('empEmail').value = data ? data.email : '';
+    document.getElementById('empPassword').value = '';
+    document.getElementById('empPhone').value = data ? (data.phone || '') : '';
+    setRoleSelect(data ? data.role : 'employee');
+    document.getElementById('empDepartment').value = data ? (data.department || '') : '';
+    document.getElementById('empDesignation').value = data ? (data.designation || '') : '';
+    document.getElementById('empJoiningDate').value = data ? (data.joining_date ? data.joining_date.substring(0, 10) : '') : '';
+    document.getElementById('employeeModal').classList.add('open');
+  }
+
+  window.openEditModal = function(id) {
+    api('/api/employees/' + id).then(function(emp) {
+      if (!emp || emp.error) { toast('Employee not found', 'error'); return; }
+      editingId = id;
+      openModal('Edit Employee', emp);
+      document.getElementById('empPassword').parentElement.style.display = 'none';
+    }).catch(function(e) {
+      toast(e.message || 'Failed to load employee', 'error');
+    });
+  };
+
+  function closeModal() {
+    document.getElementById('employeeModal').classList.remove('open');
+    editingId = null;
+    document.getElementById('empPassword').parentElement.style.display = 'block';
+  }
+
+  document.getElementById('addEmployeeBtn').addEventListener('click', function() {
+    editingId = null;
+    openModal('Add Employee', null);
+    document.getElementById('empPassword').parentElement.style.display = 'block';
+  });
+
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+
+  document.getElementById('modalSave').addEventListener('click', function() {
+    var btn = this;
+    var name = document.getElementById('empName').value.trim();
+    var email = document.getElementById('empEmail').value.trim();
+    var password = document.getElementById('empPassword').value;
+    var role = currentRole;
+    var department = document.getElementById('empDepartment').value.trim();
+    var designation = document.getElementById('empDesignation').value.trim();
+    var joining_date = document.getElementById('empJoiningDate').value;
+
+    if (!name || !email || !department || !designation || !joining_date) {
+      toast('Please fill all required fields', 'error');
+      return;
+    }
+
+    if (!editingId && !password) {
+      toast('Password is required for new employees', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    if (editingId) {
+      var body = {};
+      var name = document.getElementById('empName').value.trim();
+      var email = document.getElementById('empEmail').value.trim();
+      var phone = document.getElementById('empPhone') ? document.getElementById('empPhone').value.trim() : '';
+      var department = document.getElementById('empDepartment').value.trim();
+      if (name) body.name = name;
+      if (email) body.email = email;
+      if (phone) body.phone = phone;
+      if (department) body.department = department;
+      if (designation) body.designation = designation;
+      if (joining_date) body.joining_date = joining_date;
+      api('/api/employees/' + editingId, { method: 'PUT', body: JSON.stringify(body) }).then(function() {
+        toast('Employee updated successfully', 'success');
+        closeModal();
+        loadEmployees();
+      }).catch(function(e) {
+        toast(e.message || 'Failed to update employee', 'error');
+      }).finally(function() {
+        btn.disabled = false;
+        btn.textContent = 'Save';
+      });
+    } else {
+      var phone = document.getElementById('empPhone') ? document.getElementById('empPhone').value.trim() : '';
+      // Use the admin create-user endpoint which supports all roles
+      api('/api/admin/create-user', {
+        method: 'POST',
+        body: JSON.stringify({ 
+          name: name, 
+          email: email, 
+          password: password, 
+          role: role, 
+          department: department,
+          phone: phone || undefined
+        })
+      }).then(function(result) {
+        return api('/api/employees', {
+          method: 'POST',
+          body: JSON.stringify({ 
+            user_id: result.user.id, 
+            designation: designation, 
+            joining_date: joining_date 
+          })
+        });
+      }).then(function() {
+        toast('Employee created successfully', 'success');
+        closeModal();
+        loadEmployees();
+      }).catch(function(e) {
+        toast(e.message || 'Failed to create employee', 'error');
+      }).finally(function() {
+        btn.disabled = false;
+        btn.textContent = 'Save';
+      });
+    }
+  });
+
+  document.getElementById('employeeModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  window.deleteEmployee = function(id, btn) {
+    confirmAction('Delete this employee? This action cannot be undone.', function() {
+      btn.disabled = true;
+      btn.textContent = '...';
+      api('/api/employees/' + id, { method: 'DELETE' }).then(function() {
+        toast('Employee deleted', 'warning');
+        loadEmployees();
+      }).catch(function(e) {
+        toast(e.message || 'Failed to delete employee', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Delete';
+      });
+    });
+  };
+
+  if (userRole === 'admin' || userRole === 'hr_manager') {
+    var autoBtn = document.getElementById('autoGenBtn');
+    if (autoBtn) {
+      autoBtn.style.display = 'inline-block';
+      autoBtn.onclick = function() {
+        var modal = document.getElementById('autoGenModal');
+        modal.classList.add('open');
+        loadNextCodePreview();
+      };
+    }
+  }
+
+  function loadNextCodePreview() {
+    var prefixInput = document.getElementById('genPrefixInput');
+    var prefix = (prefixInput ? prefixInput.value : '') || 'EMP-2026-';
+    api('/api/employees/next-code?prefix=' + encodeURIComponent(prefix)).then(function(res) {
+      var prev = document.getElementById('nextIdPreview');
+      if (prev) prev.textContent = res.nextCode || 'EMP-2026-0001';
+      var select = document.getElementById('genUserSelect');
+      if (select) {
+        select.innerHTML = '<option value="">-- Select Employee / Staff Member --</option>';
+        if (res.users && res.users.length) {
+          res.users.forEach(function(u) {
+            var label = u.name + ' (' + (u.role || 'Staff') + ') ' + (u.employee_code ? '[ID: ' + u.employee_code + ']' : '[No ID]');
+            select.innerHTML += '<option value="' + u.id + '">' + label + '</option>';
+          });
+        }
+      }
+    }).catch(function() {});
+  }
+
+  var prefixEl = document.getElementById('genPrefixInput');
+  if (prefixEl) {
+    prefixEl.addEventListener('input', function() {
+      loadNextCodePreview();
+    });
+  }
+
+  var singleBtn = document.getElementById('singleGenBtn');
+  if (singleBtn) {
+    singleBtn.onclick = function() {
+      var userId = document.getElementById('genUserSelect').value;
+      var prefix = document.getElementById('genPrefixInput').value || 'EMP-2026-';
+      if (!userId) { toast('Please select an employee/user first', 'warning'); return; }
+      var btn = this;
+      btn.disabled = true;
+      api('/api/employees/auto-generate-id', {
+        method: 'POST',
+        body: JSON.stringify({ user_id: parseInt(userId), prefix: prefix })
+      }).then(function(res) {
+        toast('Generated ' + res.employee_code + ' for ' + res.user_name, 'success');
+        loadNextCodePreview();
+        loadEmployees();
+      }).catch(function(e) {
+        toast(e.message || 'Generation failed', 'error');
+      }).finally(function() { btn.disabled = false; });
+    };
+  }
+
+  var batchBtn = document.getElementById('batchGenBtn');
+  if (batchBtn) {
+    batchBtn.onclick = function() {
+      var prefix = document.getElementById('genPrefixInput').value || 'EMP-2026-';
+      var btn = this;
+      btn.disabled = true;
+      api('/api/employees/auto-generate-id', {
+        method: 'POST',
+        body: JSON.stringify({ prefix: prefix })
+      }).then(function(res) {
+        toast('Auto-assigned ' + res.count + ' Employee IDs successfully!', 'success');
+        loadNextCodePreview();
+        loadEmployees();
+      }).catch(function(e) {
+        toast(e.message || 'Batch generation failed', 'error');
+      }).finally(function() { btn.disabled = false; });
+    };
+  }
+
+  loadEmployees();
+  initSidebar();
+})();
+</script>
+</body>
+</html>

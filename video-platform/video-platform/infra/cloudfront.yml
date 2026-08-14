@@ -1,0 +1,207 @@
+# CloudFormation template for CloudFront distribution with OAC (Origin Access Control)
+# Serves videos securely without exposing S3 directly.
+#
+# Prerequisites:
+#   - S3 bucket deployed via s3-bucket.yml
+#   - ACM certificate in us-east-1 for the custom domain
+#
+# Deploy: aws cloudformation deploy --template-file infra/cloudfront.yml \
+#         --stack-name video-platform-cdn --parameter-overrides \
+#         EnvType=prod BucketName=video-platform-prod-storage \
+#         DomainName=cdn.yourdomain.com AcmCertificateArn=arn:aws:acm:us-east-1:xxxx
+
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  CloudFront distribution that sits in front of the S3 bucket for secure video
+  playback. Uses Origin Access Control (OAC) — no public S3 access needed.
+
+Parameters:
+  EnvType:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+
+  BucketName:
+    Type: String
+    Description: Name of the S3 bucket created by the s3-bucket.yml stack.
+
+  DomainName:
+    Type: String
+    Default: "cdn.yourdomain.com"
+    Description: Custom domain for the CloudFront distribution.
+
+  AcmCertificateArn:
+    Type: String
+    Description: >
+      ARN of the ACM certificate in us-east-1 for the custom domain.
+      Must be provisioned *before* deploying this stack.
+
+Resources:
+  # ──────────────────────────────────────────────────────────────────
+  # Origin Access Control (OAC) — modern alternative to OAI
+  # ──────────────────────────────────────────────────────────────────
+  VideoOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "video-platform-${EnvType}-oac"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # ──────────────────────────────────────────────────────────────────
+  # CloudFront Distribution
+  # ──────────────────────────────────────────────────────────────────
+  VideoDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        PriceClass: PriceClass_100 # North America + Europe + Asia
+        HttpVersion: http2
+        IPV6Enabled: true
+        DefaultRootObject: ""
+
+        # Custom domain
+        Aliases:
+          - !Ref DomainName
+
+        ViewerCertificate:
+          AcmCertificateArn: !Ref AcmCertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+
+        # Logging
+        Logging:
+          Bucket: !Sub "${BucketName}.s3.amazonaws.com"
+          Prefix: !Sub "cloudfront-logs/${EnvType}/"
+          IncludeCookies: false
+
+        # Default behavior — only GET/HEAD/OPTIONS
+        DefaultCacheBehavior:
+          TargetOriginId: s3-origin
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: !Ref VideoCachePolicy
+          OriginRequestPolicyId: !Ref VideoOriginRequestPolicy
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          CachedMethods:
+            - GET
+            - HEAD
+          Compress: true
+
+        # Origins
+        Origins:
+          - Id: s3-origin
+            DomainName: !Sub "${BucketName}.s3.ap-south-1.amazonaws.com"
+            OriginAccessControlId: !GetAtt VideoOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""  # OAC replaces OAI — leave empty
+
+        # Geo restriction (optional — comment out if not needed)
+        # Restrictions:
+        #   GeoRestriction:
+        #     RestrictionType: whitelist
+        #     Locations:
+        #       - IN  # India only — adjust to your use-case
+
+        # Error pages
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 403
+            ResponsePagePath: /error/403.html
+          - ErrorCode: 404
+            ResponseCode: 404
+            ResponsePagePath: /error/404.html
+
+  # ──────────────────────────────────────────────────────────────────
+  # Cache Policy — cache videos for 1 year, respect origin headers
+  # ──────────────────────────────────────────────────────────────────
+  VideoCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub "video-platform-${EnvType}-cache"
+        DefaultTTL: 86400          # 1 day
+        MaxTTL: 31536000           # 1 year
+        MinTTL: 0
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingBrotli: true
+          EnableAcceptEncodingGzip: true
+          CookiesConfig:
+            CookieBehavior: none
+          HeadersConfig:
+            HeaderBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: none
+
+  # ──────────────────────────────────────────────────────────────────
+  # Origin Request Policy — forward no query strings / cookies
+  # ──────────────────────────────────────────────────────────────────
+  VideoOriginRequestPolicy:
+    Type: AWS::CloudFront::OriginRequestPolicy
+    Properties:
+      OriginRequestPolicyConfig:
+        Name: !Sub "video-platform-${EnvType}-origin-request"
+        Comment: Forward only the viewer's User-Agent and CloudFront headers
+        CookiesConfig:
+          CookieBehavior: none
+        HeadersConfig:
+          HeaderBehavior: whitelist
+          Headers:
+            - CloudFront-Forwarded-Proto
+            - CloudFront-Is-Desktop-Viewer
+            - CloudFront-Is-Mobile-Viewer
+            - CloudFront-Is-Tablet-Viewer
+            - CloudFront-Viewer-Country
+            - User-Agent
+        QueryStringsConfig:
+          QueryStringBehavior: none
+
+  # ──────────────────────────────────────────────────────────────────
+  # S3 Bucket Policy — grant CloudFront read access via OAC
+  # ──────────────────────────────────────────────────────────────────
+  S3BucketPolicyForCloudFront:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref BucketName
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontServicePrincipal
+            Effect: Allow
+            Principal:
+              Service: "cloudfront.amazonaws.com"
+            Action: "s3:GetObject"
+            Resource: !Sub "arn:aws:s3:::${BucketName}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${VideoDistribution}"
+
+# ──────────────────────────────────────────────────────────────────
+# Outputs
+# ──────────────────────────────────────────────────────────────────
+Outputs:
+  DistributionId:
+    Description: CloudFront distribution ID
+    Value: !Ref VideoDistribution
+    Export:
+      Name: !Sub "${AWS::StackName}-DistributionId"
+
+  DistributionDomainName:
+    Description: CloudFront domain name (e.g. d123.cloudfront.net)
+    Value: !GetAtt VideoDistribution.DomainName
+    Export:
+      Name: !Sub "${AWS::StackName}-DomainName"
+
+  CustomDomain:
+    Description: Custom domain for the CDN
+    Value: !Ref DomainName
+    Export:
+      Name: !Sub "${AWS::StackName}-CustomDomain"
+

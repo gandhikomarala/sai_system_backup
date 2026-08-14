@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assessments — LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<style>
+.btn { padding: 0.7rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.btn-primary { background: #0052D4; color: #fff; }
+.btn-primary:hover { background: #0052D4; }
+.btn-danger { background: #EF4444; color: #fff; }
+.btn-danger:hover { background: #DC2626; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.spinner { display: flex; align-items: center; justify-content: center; padding: 3rem; }
+.spinner::after { content: ''; width: 32px; height: 32px; border: 3px solid rgba(0, 210, 255, 0.2); border-top-color: #0052D4; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { text-align: center; padding: 3rem; color: #64748B; font-size: 0.95rem; }
+.empty-state svg { width: 48px; height: 48px; stroke: #475569; margin-bottom: 1rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; color: #94A3B8; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+.form-group select, .form-group input, .form-group textarea { width: 100%; padding: 0.7rem 1rem; background: rgba(13, 18, 36, 0.7); border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 8px; color: #F1F5F9; font-size: 0.9rem; font-family: inherit; outline: none; transition: border 0.2s; }
+.form-group select:focus, .form-group input:focus, .form-group textarea:focus { border-color: #0052D4; }
+.form-group select option { background: #FFFFFF; color: #0F172A; }
+.form-group textarea { min-height: 100px; resize: vertical; }
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: #0e1529; border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 14px; padding: 2rem; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+.modal h2 { margin-bottom: 1.5rem; font-size: 1.2rem; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+.toolbar { display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.score-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo">
+    <img src="lionix-logo-transparent.png" alt="LIONIX">
+    
+  </a>
+  <nav class="sidebar-nav"></nav>
+  <div class="sidebar-footer">
+    <a href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </div>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Assessments</h1>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <span>User</span>
+        <div class="topbar-avatar">US</div>
+      </div>
+    </div>
+  </div>
+  <div class="page-content">
+    <div class="toolbar">
+      <button class="btn btn-primary" id="addAssessmentBtn">+ Add Assessment</button>
+    </div>
+    <div class="table-wrap" id="assessmentsContainer">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="assessmentModal">
+  <div class="modal">
+    <h2>Add Assessment</h2>
+    <div class="form-group"><label>Employee ID</label><input type="text" id="assessmentEmployeeId" placeholder="Enter employee ID number"></div>
+    <div class="form-group"><label>Type</label><input type="text" id="assessmentType" placeholder="e.g. Performance, Technical, Behavioral"></div>
+    <div class="form-group"><label>Score (0–100)</label><input type="number" id="assessmentScore" min="0" max="100"></div>
+    <div class="form-group"><label>Feedback</label><textarea id="assessmentFeedback"></textarea></div>
+    <div class="form-group"><label>Date</label><input type="date" id="assessmentDate"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalSave">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+(function() {
+  function scoreBadge(score) {
+    if (score === null || score === undefined) return '\u2014';
+    var num = parseFloat(score);
+    var c = num < 40 ? '#EF4444' : num <= 70 ? '#F59E0B' : '#10B981';
+    return '<span class="score-badge" style="background:' + c + '22;color:' + c + '">' + num + '</span>';
+  }
+
+  function formatDate(d) {
+    if (!d) return '\u2014';
+    return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function loadAssessments() {
+    var container = document.getElementById('assessmentsContainer');
+    container.innerHTML = '<div class="spinner"></div>';
+    api('/api/assessments').then(function(resp) {
+      var data = resp.data || resp;
+      if (!data || !data.length) {
+        container.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><br>No assessments found</div>';
+        return;
+      }
+      var html = '<table><thead><tr><th>Employee</th><th>Type</th><th>Score</th><th>Feedback</th><th>Date</th></tr></thead><tbody>';
+      data.forEach(function(a) {
+        html += '<tr>';
+        html += '<td>' + (a.employee_name || '\u2014') + '</td>';
+        html += '<td>' + (a.type || '\u2014') + '</td>';
+        html += '<td>' + scoreBadge(a.score) + '</td>';
+        html += '<td>' + (a.feedback || '\u2014') + '</td>';
+        html += '<td>' + formatDate(a.date) + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }).catch(function(e) {
+      container.innerHTML = '<div class="empty-state" style="color:#EF4444">Error loading assessments: ' + e.message + '</div>';
+    });
+  }
+
+  function closeModal() {
+    document.getElementById('assessmentModal').classList.remove('open');
+  }
+
+  document.getElementById('addAssessmentBtn').addEventListener('click', function() {
+    document.getElementById('assessmentEmployeeId').value = '';
+    document.getElementById('assessmentType').value = '';
+    document.getElementById('assessmentScore').value = '';
+    document.getElementById('assessmentFeedback').value = '';
+    document.getElementById('assessmentDate').value = new Date().toISOString().substring(0, 10);
+    document.getElementById('assessmentModal').classList.add('open');
+  });
+
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+
+  document.getElementById('modalSave').addEventListener('click', function() {
+    var btn = this;
+    var employee_id = document.getElementById('assessmentEmployeeId').value.trim();
+    var type = document.getElementById('assessmentType').value.trim();
+    var score = document.getElementById('assessmentScore').value;
+    var feedback = document.getElementById('assessmentFeedback').value.trim();
+    var date = document.getElementById('assessmentDate').value;
+
+    if (!employee_id || !type || score === '' || !date) {
+      toast('Please fill all required fields', 'error');
+      return;
+    }
+    score = parseFloat(score);
+    if (isNaN(score) || score < 0 || score > 100) {
+      toast('Score must be between 0 and 100', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    api('/api/assessments', {
+      method: 'POST',
+      body: JSON.stringify({ employee_id: parseInt(employee_id), type: type, score: score, feedback: feedback, date: date })
+    }).then(function() {
+      toast('Assessment added successfully', 'success');
+      closeModal();
+      loadAssessments();
+    }).catch(function(e) {
+      toast(e.message || 'Failed to add assessment', 'error');
+    }).finally(function() {
+      btn.disabled = false;
+      btn.textContent = 'Submit';
+    });
+  });
+
+  document.getElementById('assessmentModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  loadAssessments();
+  initSidebar();
+})();
+</script>
+</body>
+</html>

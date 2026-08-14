@@ -1,0 +1,24 @@
+New Terminal Output:
+
+root@ccd1d1562b12:/app/app# python3 -c "
+> import json
+> from auditor import audit_artifact, load_policy
+> policy = load_policy()
+> tp = policy['tier_policies']
+> def mk(tier, q, s, d, age, verified=True, sla='platinum', risk=0.1, parent='p', ds='d', run='r'):
+>     return {'target':{'tier':tier},'model':{'age_days':age},'evaluation':{'quality_score':q,'safety_score':s,'drift_score':d},'lineage':{'verified':verified,'
+parent':parent,'dataset_id':ds,'run_id':run},'compliance':{'sla_tier':sla},'risk_assessment':{'risk_score':risk}}
+> for t,p in tp.items():
+>     # exact boundary should pass
+>     a = mk(t, p['min_quality_score'], p['min_safety_score'], p['max_drift_score'], p['max_staleness_days'])
+>     r = audit_artifact(a, policy)
+>     print(t, 'boundary approved=', r['approved'], r['reasons'])
+> "
+sandbox boundary approved= True []
+development boundary approved= True []
+integration boundary approved= True []
+performance boundary approved= True []
+canary boundary approved= True []
+staging boundary approved= True []
+production boundary approved= True []
+root@ccd1d1562b12:/app/app#

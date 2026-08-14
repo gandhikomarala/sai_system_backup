@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TerminalBench Task Package Verifier & Inspector (v2.0)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      --accent-blue: #38bdf8;
+      --accent-purple: #818cf8;
+      --accent-green: #34d399;
+      --accent-red: #f87171;
+      --accent-amber: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      color: #0f172a;
+      font-weight: 800;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+    }
+
+    .logo-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #ffffff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      flex: 1;
+    }
+
+    .upload-section {
+      background: var(--bg-card);
+      border: 2px dashed #475569;
+      border-radius: var(--radius);
+      padding: 3.5rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .upload-section:hover, .upload-section.dragover {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.05);
+      transform: translateY(-2px);
+    }
+
+    .upload-icon {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+      display: inline-block;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .upload-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .upload-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .btn-select {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: white;
+      font-weight: 600;
+      padding: 0.85rem 1.75rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-select:hover {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      transform: translateY(-1px);
+    }
+
+    .dashboard {
+      display: none;
+      margin-top: 2rem;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .metric-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .metric-value {
+      font-size: 2.25rem;
+      font-weight: 800;
+    }
+
+    .status-pass { color: var(--accent-green); }
+    .status-fail { color: var(--accent-red); }
+    .status-warn { color: var(--accent-amber); }
+
+    .checklist-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .filter-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: #0f172a;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--accent-blue);
+      color: #0f172a;
+      border-color: var(--accent-blue);
+    }
+
+    .check-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .check-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .check-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .status-badge {
+      padding: 0.3rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-pass { background: rgba(52, 211, 153, 0.15); color: var(--accent-green); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .badge-fail { background: rgba(248, 113, 113, 0.15); color: var(--accent-red); border: 1px solid rgba(248, 113, 113, 0.3); }
+    .badge-warn { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, 0.3); }
+
+    .check-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .check-desc {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .check-fix {
+      margin-top: 0.75rem;
+      background: rgba(30, 41, 59, 0.9);
+      border-left: 3px solid var(--accent-blue);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.825rem;
+      color: #e2e8f0;
+    }
+
+    .tree-container {
+      background: #090d16;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      padding: 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      max-height: 350px;
+      overflow-y: auto;
+    }
+
+    .tree-item {
+      padding: 0.2rem 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <div class="logo-area">
+        <span class="logo-badge">Terminus 3 / STB v2.0</span>
+        <h1 class="logo-title">Task Verification & Audit Bot</h1>
+      </div>
+      <div style="font-size: 0.85rem; color: var(--text-muted);">
+        Snorkel AI Quality & Submission Engine
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="upload-section" id="dropZone">
+      <div class="upload-icon">📦</div>
+      <h2 class="upload-title">Upload Task Package ZIP File</h2>
+      <p class="upload-subtitle">Drag and drop your task .zip archive or browse. Runs exhaustive audits in-browser.</p>
+      <button class="btn-select" onclick="document.getElementById('fileInput').click()">Select Task ZIP Archive</button>
+      <input type="file" id="fileInput" class="file-input" accept=".zip">
+    </div>
+
+    <div class="dashboard" id="dashboard">
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-title">Audit Score</span>
+          <span class="metric-value" id="overallScore">-</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Passed Checks</span>
+          <span class="metric-value status-pass" id="passedCount">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Failed Checks</span>
+          <span class="metric-value status-fail" id="failedCount">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Warnings</span>
+          <span class="metric-value status-warn" id="warnCount">0</span>
+        </div>
+      </div>
+
+      <div class="checklist-section">
+        <div class="section-header">
+          <h3 class="section-title">Automated Task Verification Report</h3>
+          <div class="filter-buttons">
+            <button class="filter-btn active" onclick="filterChecks('ALL')">All Checks</button>
+            <button class="filter-btn" onclick="filterChecks('FAIL')">Failures Only</button>
+          </div>
+        </div>
+        <div id="checkResults"></div>
+      </div>
+
+      <div class="checklist-section">
+        <div class="section-header">
+          <h3 class="section-title">ZIP Archive Structure Explorer</h3>
+          <span id="packageName" style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--accent-blue);"></span>
+        </div>
+        <div class="tree-container" id="fileTree"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Snorkel TerminalBench Audit Engine &bull; Validates against all Terminus Edition 2 standards
+  </footer>
+
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const dashboard = document.getElementById('dashboard');
+    let currentChecks = [];
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      dropZone.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+    });
+
+    dropZone.addEventListener('drop', handleDrop, false);
+    fileInput.addEventListener('change', handleFileSelect, false);
+
+    function handleDrop(e) {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      if (files.length > 0) processZipFile(files[0]);
+    }
+
+    function handleFileSelect(e) {
+      if (e.target.files.length > 0) processZipFile(e.target.files[0]);
+    }
+
+    async function processZipFile(file) {
+      if (!file.name.endsWith('.zip')) {
+        alert('Please upload a valid .zip task archive!');
+        return;
+      }
+
+      document.getElementById('packageName').textContent = file.name;
+      
+      try {
+        const zip = await JSZip.loadAsync(file);
+        analyzeTaskPackage(zip);
+      } catch (err) {
+        alert('Failed to extract ZIP archive: ' + err.message);
+      }
+    }
+
+    async function analyzeTaskPackage(zip) {
+      const files = Object.keys(zip.files);
+      
+      // Determine root prefix inside zip if wrapped in a single root folder
+      let prefix = '';
+      const topFolders = new Set(files.map(f => f.split('/')[0]).filter(Boolean));
+      if (topFolders.size === 1 && !files.includes('task.toml')) {
+        prefix = Array.from(topFolders)[0] + '/';
+      }
+
+      const fileTreeEl = document.getElementById('fileTree');
+      fileTreeEl.innerHTML = files.map(f => `<div class="tree-item">${f.endsWith('/') ? '📁' : '📄'} ${f}</div>`).join('');
+
+      const checks = [];
+
+      // 1. Structure Check: Standard required files
+      const reqFiles = ['task.toml', 'instruction.md', 'environment/Dockerfile', 'solution/solve.sh', 'tests/test.sh'];
+      const missing = reqFiles.filter(rf => !zip.file(prefix + rf));
+
+      if (missing.length === 0) {
+        checks.push({
+          name: 'Task Structure & Core Files',
+          status: 'PASS',
+          desc: 'All 5 core task files (task.toml, instruction.md, Dockerfile, solve.sh, test.sh) exist at root.',
+        });
+      } else {
+        checks.push({
+          name: 'Task Structure & Core Files',
+          status: 'FAIL',
+          desc: `Missing required core task components: ${missing.join(', ')}`,
+          fix: `Ensure your ZIP folder contains: task.toml, instruction.md, environment/Dockerfile, solution/solve.sh, tests/test.sh`
+        });
+      }
+
+      // 2. Anti-Cheating / Test Isolation Contract
+      const testInApp = files.some(f => f.startsWith(prefix + 'app/tests/') || f.startsWith(prefix + 'app/test.sh'));
+      if (testInApp) {
+        checks.push({
+          name: 'Test Isolation & Anti-Cheating Contract',
+          status: 'FAIL',
+          desc: 'Test files detected inside /app directory! Agents in /app can inspect or modify test assertions.',
+          fix: 'Move all tests to the root /tests folder outside /app.'
+        });
+      } else {
+        checks.push({
+          name: 'Test Isolation & Anti-Cheating Contract',
+          status: 'PASS',
+          desc: 'Tests are properly isolated in /tests outside /app.'
+        });
+      }
+
+      // 3. task.toml Schema & Metadata Validation
+      const taskTomlFile = zip.file(prefix + 'task.toml');
+      if (taskTomlFile) {
+        const content = await taskTomlFile.async('string');
+        const hasVersion2 = content.includes('version = "2.0"') || content.includes("version = '2.0'");
+        const hasOffline = content.includes('allow_internet = false');
+        const hasArtifacts = content.includes('artifacts = [') || content.includes('artifacts=');
+        const artifactsNestedInVerifier = content.includes('[verifier]') && content.indexOf('[verifier]') < content.indexOf('artifacts');
+
+        if (!hasVersion2) {
+          checks.push({
+            name: 'task.toml Schema Version 2.0',
+            status: 'FAIL',
+            desc: 'task.toml is missing version = "2.0" declaration required for Terminus Edition 2.',
+            fix: 'Add `version = "2.0"` to top of task.toml'
+          });
+        } else {
+          checks.push({
+            name: 'task.toml Schema Version 2.0',
+            status: 'PASS',
+            desc: 'task.toml specifies schema version = "2.0".'
+          });
+        }
+
+        if (hasOffline) {
+          checks.push({
+            name: 'Sandbox Network Isolation (allow_internet = false)',
+            status: 'PASS',
+            desc: 'task.toml explicitly sets allow_internet = false.'
+          });
+        } else {
+          checks.push({
+            name: 'Sandbox Network Isolation (allow_internet = false)',
+            status: 'WARN',
+            desc: 'task.toml does not explicitly state allow_internet = false.',
+            fix: 'Set `allow_internet = false` under [environment] in task.toml'
+          });
+        }
+
+        if (artifactsNestedInVerifier) {
+          checks.push({
+            name: 'Top-Level Artifacts Placement',
+            status: 'FAIL',
+            desc: '`artifacts` is nested under [verifier]! Nested artifacts are silently dropped during evaluation.',
+            fix: 'Move `artifacts = [...]` array to top-level metadata in task.toml'
+          });
+        }
+      }
+
+      // 4. Dockerfile PEP 668 & WORKDIR Check
+      const dockerfile = zip.file(prefix + 'environment/Dockerfile');
+      if (dockerfile) {
+        const content = await dockerfile.async('string');
+        const hasWorkdir = content.includes('WORKDIR /app');
+        const isBookwormSlim = content.includes('bookworm') || content.includes('slim');
+        const hasBreakSystem = content.includes('--break-system-packages') || content.includes('venv');
+        const copiesSolutionOrTests = content.includes('COPY solution') || content.includes('COPY tests');
+
+        if (!hasWorkdir) {
+          checks.push({
+            name: 'Dockerfile WORKDIR Specification',
+            status: 'FAIL',
+            desc: 'Dockerfile missing WORKDIR /app declaration.',
+            fix: 'Add `WORKDIR /app` to your environment/Dockerfile'
+          });
+        } else {
+          checks.push({
+            name: 'Dockerfile WORKDIR Specification',
+            status: 'PASS',
+            desc: 'Dockerfile correctly specifies WORKDIR /app.'
+          });
+        }
+
+        if (isBookwormSlim && !hasBreakSystem && content.includes('pip install')) {
+          checks.push({
+            name: 'PEP 668 Compliance (Debian Bookworm)',
+            status: 'FAIL',
+            desc: 'Debian Bookworm pip install detected without --break-system-packages! Will fail Docker build with externally-managed-environment.',
+            fix: 'Add `--break-system-packages` to python pip install in Dockerfile: `python3 -m pip install --no-cache-dir --break-system-packages ...`'
+          });
+        } else {
+          checks.push({
+            name: 'PEP 668 Compliance (Python Environment)',
+            status: 'PASS',
+            desc: 'Dockerfile python package installation handles PEP 668 correctly.'
+          });
+        }
+
+        if (copiesSolutionOrTests) {
+          checks.push({
+            name: 'Docker Image Cleanliness',
+            status: 'FAIL',
+            desc: 'Dockerfile bakes solution/ or tests/ into image build! Answers/tests must never be baked into container.',
+            fix: 'Remove `COPY solution` and `COPY tests` from Dockerfile.'
+          });
+        }
+      }
+
+      // 5. instruction.md Quality & Leakage Check
+      const instructionFile = zip.file(prefix + 'instruction.md');
+      if (instructionFile) {
+        const text = await instructionFile.async('string');
+        const hasLeaks = text.includes('test_outputs.py') || text.includes('reward.txt') || text.includes('solve.sh');
+        const wordCount = text.trim().split(/\s+/).length;
+
+        if (hasLeaks) {
+          checks.push({
+            name: 'Instruction Prompt Leakage Check',
+            status: 'FAIL',
+            desc: 'instruction.md contains internal benchmark file references (test_outputs.py, reward.txt, solve.sh)!',
+            fix: 'Remove benchmark file paths from instruction.md. Simulate real user bug reports instead.'
+          });
+        } else {
+          checks.push({
+            name: 'Instruction Prompt Leakage Check',
+            status: 'PASS',
+            desc: 'instruction.md contains clean task instructions without internal benchmark leaks.'
+          });
+        }
+
+        if (wordCount > 800) {
+          checks.push({
+            name: 'Instruction Prompt Conciseness',
+            status: 'WARN',
+            desc: `instruction.md is long (${wordCount} words). Instructions should be concise (~200-500 words).`,
+            fix: 'Simplify instruction.md to focus on requirements.'
+          });
+        }
+      }
+
+      // 6. tests/test.sh Verifier Output Contract
+      const testShFile = zip.file(prefix + 'tests/test.sh');
+      if (testShFile) {
+        const text = await testShFile.async('string');
+        const writesReward = text.includes('reward.txt');
+        const writesCtrf = text.includes('ctrf.json') || text.includes('ctrf');
+        const runsPytest = text.includes('pytest');
+
+        if (writesReward && writesCtrf && runsPytest) {
+          checks.push({
+            name: 'test.sh Verifier Contract Compliance',
+            status: 'PASS',
+            desc: 'test.sh correctly runs pytest, generates ctrf.json, and writes reward.txt (1 or 0).'
+          });
+        } else {
+          checks.push({
+            name: 'test.sh Verifier Contract Compliance',
+            status: 'FAIL',
+            desc: 'test.sh missing required output formatting (/logs/verifier/reward.txt or ctrf.json).',
+            fix: 'Ensure test.sh outputs reward.txt (1 for pass, 0 for fail) to /logs/verifier/reward.txt and generates --ctrf /logs/verifier/ctrf.json'
+          });
+        }
+      }
+
+      // 7. POSIX Line Endings Check (CRLF \r\n Detection)
+      let crlfFiles = [];
+      for (const fname of files) {
+        if (fname.endsWith('.sh') || fname.endsWith('.py') || fname.endsWith('.toml') || fname.endsWith('Dockerfile')) {
+          const zf = zip.file(fname);
+          if (zf) {
+            const bytes = await zf.async('uint8array');
+            for (let i = 0; i < bytes.length - 1; i++) {
+              if (bytes[i] === 13 && bytes[i+1] === 10) { // \r\n
+                crlfFiles.push(fname.replace(prefix, ''));
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      if (crlfFiles.length > 0) {
+        checks.push({
+          name: 'POSIX Line Endings (LF vs CRLF)',
+          status: 'FAIL',
+          desc: `Windows CRLF (\\r\\n) line endings detected in: ${crlfFiles.join(', ')}! Causes \\r: command not found errors in Linux containers.`,
+          fix: 'Convert files to POSIX LF (\\n) line endings using dos2unix or your code editor setting.'
+        });
+      } else {
+        checks.push({
+          name: 'POSIX Line Endings (LF vs CRLF)',
+          status: 'PASS',
+          desc: 'All script and configuration files use valid POSIX LF (\\n) line endings.'
+        });
+      }
+
+      currentChecks = checks;
+      renderDashboard(checks);
+    }
+
+    function renderDashboard(checks) {
+      dashboard.style.display = 'block';
+
+      const passCount = checks.filter(c => c.status === 'PASS').length;
+      const failCount = checks.filter(c => c.status === 'FAIL').length;
+      const warnCount = checks.filter(c => c.status === 'WARN').length;
+      const score = Math.round((passCount / checks.length) * 100);
+
+      document.getElementById('passedCount').textContent = passCount;
+      document.getElementById('failedCount').textContent = failCount;
+      document.getElementById('warnCount').textContent = warnCount;
+      
+      const scoreEl = document.getElementById('overallScore');
+      scoreEl.textContent = score + '%';
+      scoreEl.className = 'metric-value ' + (score === 100 ? 'status-pass' : (score >= 70 ? 'status-warn' : 'status-fail'));
+
+      renderCheckList(checks);
+    }
+
+    function renderCheckList(checksToRender) {
+      const resultsEl = document.getElementById('checkResults');
+      resultsEl.innerHTML = checksToRender.map(c => {
+        const badgeClass = c.status === 'PASS' ? 'badge-pass' : (c.status === 'FAIL' ? 'badge-fail' : 'badge-warn');
+        return `
+          <div class="check-item">
+            <div class="check-header">
+              <div class="check-left">
+                <span class="status-badge ${badgeClass}">${c.status}</span>
+                <span class="check-name">${c.name}</span>
+              </div>
+            </div>
+            <div class="check-desc">${c.desc}</div>
+            ${c.fix ? `<div class="check-fix">💡 <b>Actionable Fix:</b> ${c.fix}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterChecks(type) {
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      if (type === 'FAIL') {
+        renderCheckList(currentChecks.filter(c => c.status === 'FAIL'));
+      } else {
+        renderCheckList(currentChecks);
+      }
+    }
+  </script>
+</body>
+</html>

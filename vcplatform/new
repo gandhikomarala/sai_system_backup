@@ -1,0 +1,32 @@
+import { S3Client, CreateMultipartUploadCommand, UploadPartCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+
+const s3Client = new S3Client({ region: process.env.AWS_REGION });
+
+export class S3UploadService {
+  // Step 1: Initialize Multipart Upload
+  static async initiateUpload(vendorId: string, candidateId: string, fileName: string) {
+    const s3Key = `videos/${vendorId}/${candidateId}/${Date.now()}-${fileName}`;
+    
+    const command = new CreateMultipartUploadCommand({
+      Bucket: process.env.S3_BUCKET_NAME,
+      Key: s3Key,
+      ContentType: "video/mp4",
+    });
+
+    const response = await s3Client.send(command);
+    return { uploadId: response.UploadId, s3Key };
+  }
+
+  // Step 2: Generate Pre-signed URLs for each chunk (e.g., 5MB chunks)
+  static async getPartUrl(s3Key: string, uploadId: string, partNumber: number) {
+    const command = new UploadPartCommand({
+      Bucket: process.env.S3_BUCKET_NAME,
+      Key: s3Key,
+      UploadId: uploadId,
+      PartNumber: partNumber,
+    });
+
+    return await getSignedUrl(s3Client, command, { expiresIn: 3600 });
+  }
+}

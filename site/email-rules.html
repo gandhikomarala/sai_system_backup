@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Rules & Templates — LIONIX</title>
+<link rel="stylesheet" href="dashboard.css?v=20260814">
+<style>
+  .tabs-nav { display: flex; gap: 10px; border-bottom: 2px solid rgba(255,255,255,0.1); margin-bottom: 1.5rem; padding-bottom: 2px; }
+  .tab-btn { padding: 0.75rem 1.5rem; color: #94A3B8; font-weight: 600; cursor: pointer; border: none; background: transparent; font-family: inherit; font-size: 0.95rem; border-bottom: 2px solid transparent; margin-bottom: -4px; transition: all 0.2s; }
+  .tab-btn.active { color: #00D2FF; border-bottom-color: #00D2FF; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  
+  .layout-grid { display: grid; grid-template-columns: 280px 1fr; gap: 1.5rem; }
+  .list-panel { background: rgba(13, 18, 36, 0.5); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1rem; max-height: 80vh; overflow-y: auto; }
+  .list-item { padding: 0.75rem; border-radius: 6px; cursor: pointer; margin-bottom: 0.5rem; transition: background 0.2s; border: 1px solid transparent; }
+  .list-item:hover { background: rgba(0, 210, 255, 0.08); }
+  .list-item.active { background: rgba(0, 210, 255, 0.15); border-color: rgba(0, 210, 255, 0.3); }
+  .list-item h4 { margin: 0 0 4px; font-size: 0.9rem; color: #F1F5F9; }
+  .list-item span { font-size: 0.75rem; color: #94A3B8; }
+
+  .editor-panel { background: rgba(13, 18, 36, 0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+  
+  .form-row { display: flex; gap: 1rem; }
+  .form-col { flex: 1; display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-col label { font-size: 0.8rem; font-weight: 600; color: #94A3B8; }
+  .form-col input, .form-col select, .form-col textarea { padding: 0.65rem; border-radius: 6px; border: 1px solid rgba(0, 210, 255, 0.25); background: rgba(13, 18, 36, 0.75); color: #F1F5F9; font-family: inherit; font-size: 0.85rem; outline: none; }
+  .form-col input:focus, .form-col select:focus, .form-col textarea:focus { border-color: #00D2FF; }
+
+  .preview-wrapper { margin-top: 1rem; }
+  .preview-toggle { display: flex; gap: 5px; margin-bottom: 0.5rem; }
+  .btn-toggle { padding: 4px 10px; font-size: 0.75rem; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: #94A3B8; cursor: pointer; }
+  .btn-toggle.active { background: #0052D4; color: white; border-color: #0052D4; }
+  
+  .preview-frame-container { border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 8px; overflow: hidden; background: white; transition: all 0.3s; }
+  .preview-frame-container.desktop { width: 100%; height: 350px; }
+  .preview-frame-container.mobile { width: 375px; height: 500px; margin: 0 auto; }
+  .preview-frame { width: 100%; height: 100%; border: none; }
+
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #0e1529; border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 14px; padding: 2rem; width: 100%; max-width: 500px; color: #F1F5F9; }
+  .modal h2 { margin-bottom: 1.5rem; font-size: 1.2rem; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+
+  .version-history { border-left: 1px solid rgba(255,255,255,0.1); padding-left: 1rem; margin-top: 1rem; }
+  .version-item { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem; font-size: 0.8rem; border-bottom: 1px dashed rgba(255,255,255,0.05); }
+  .version-item button { padding: 2px 6px; font-size: 0.7rem; }
+  .badge-active { background: rgba(16,185,129,0.2); color:#10B981; padding: 2px 6px; border-radius:4px; font-size:0.7rem; }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="bg-logo-watermark"><img class="lionix-logo-bg" src="lionix-logo.png"></div>
+</div>
+
+<aside class="sidebar">
+  <a href="index.html" class="sidebar-logo"><img src="lionix-logo-transparent.png" alt="LIONIX"></a>
+  <nav class="sidebar-nav"></nav>
+</aside>
+
+<main class="main-content">
+  <div class="topbar">
+    <h1>Rules & Templates Configuration</h1>
+  </div>
+
+  <div class="page-content">
+    <div class="tabs-nav">
+      <button class="tab-btn active" onclick="switchTab('templates')">Email Templates</button>
+      <button class="tab-btn" onclick="switchTab('rules')">Automation Rules</button>
+    </div>
+
+    <!-- EMAIL TEMPLATES TAB -->
+    <div class="tab-pane active" id="paneTemplates">
+      <div class="layout-grid">
+        <div class="list-panel">
+          <div style="display:flex;justify-content:between;align-items:center;margin-bottom:1rem;">
+            <h3 style="font-size:0.95rem;margin:0;">Templates</h3>
+            <button class="btn btn-sm btn-primary" onclick="createNewTemplateForm()" style="margin-left:auto;">+ New</button>
+          </div>
+          <div id="templatesList"></div>
+        </div>
+
+        <div class="editor-panel" id="templateEditor" style="display:none;">
+          <h3 id="editorTitle">Edit Template</h3>
+          <div class="form-row">
+            <div class="form-col">
+              <label>Template Name</label>
+              <input type="text" id="tmplName">
+            </div>
+            <div class="form-col">
+              <label>Event Type</label>
+              <select id="tmplEvent">
+                <option value="APPLICATION_SUBMITTED">Application Submitted</option>
+                <option value="ASSESSMENT_ASSIGNED">Assessment Assigned</option>
+                <option value="ASSESSMENT_REMINDER">Assessment Reminder</option>
+                <option value="ASSESSMENT_COMPLETED">Assessment Completed</option>
+                <option value="ASSESSMENT_PASSED">Assessment Result Pass</option>
+                <option value="ASSESSMENT_FAILED">Assessment Result Fail</option>
+                <option value="INTERVIEW_SCHEDULED">Interview Scheduled</option>
+                <option value="INTERVIEW_REMINDER">Interview Reminder</option>
+                <option value="INTERVIEW_CANCELLED">Interview Cancelled</option>
+                <option value="FINAL_SELECTED">Final Selected</option>
+                <option value="FINAL_REJECTED">Final Rejected</option>
+                <option value="APPLICATION_FOLLOWUP">Application Follow-Up</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-col">
+            <label>Subject</label>
+            <input type="text" id="tmplSubject">
+          </div>
+
+          <div class="form-col">
+            <label>HTML Body</label>
+            <textarea id="tmplBody" rows="8" style="font-family:monospace;"></textarea>
+            <div style="font-size:0.75rem;color:#94A3B8;margin-top:0.25rem;">Supported variables: <code>{{candidate_name}}</code>, <code>{{job_title}}</code>, <code>{{assessment_link}}</code>, <code>{{assessment_deadline}}</code>, <code>{{interview_date}}</code>, <code>{{interview_time}}</code>, <code>{{interview_link}}</code>, <code>{{company_name}}</code>.</div>
+          </div>
+
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-primary" onclick="saveTemplate()">Save Template</button>
+            <button class="btn btn-success" onclick="openTestEmailModal()">Send Test Email</button>
+          </div>
+
+          <!-- HTML PREVIEW -->
+          <div class="preview-wrapper">
+            <div class="preview-toggle">
+              <span style="font-size:0.8rem;font-weight:600;color:#94A3B8;margin-right:auto;">Template Preview</span>
+              <button class="btn-toggle active" id="toggleDesktop" onclick="setPreviewDevice('desktop')">Desktop</button>
+              <button class="btn-toggle" id="toggleMobile" onclick="setPreviewDevice('mobile')">Mobile</button>
+            </div>
+            <div class="preview-frame-container desktop" id="previewContainer">
+              <iframe class="preview-frame" id="previewIframe"></iframe>
+            </div>
+          </div>
+
+          <!-- VERSION HISTORY -->
+          <div class="version-history">
+            <h4 style="margin:0 0 0.5rem;font-size:0.85rem;color:#F1F5F9;">Template Versions</h4>
+            <div id="versionsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTOMATION RULES TAB -->
+    <div class="tab-pane" id="paneRules">
+      <div style="display:flex;justify-content:between;align-items:center;margin-bottom:1rem;">
+        <h3 style="font-size:0.95rem;margin:0;">Automation Triggers & Workflows</h3>
+        <button class="btn btn-sm btn-primary" onclick="openRuleModal(null)" style="margin-left:auto;">+ Add Trigger Rule</button>
+      </div>
+      
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule Name</th>
+              <th>WHEN Event</th>
+              <th>THEN Template</th>
+              <th>Delay (Seconds)</th>
+              <th>Stop Condition</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rulesTableBody">
+            <tr><td colspan="7" style="text-align:center;">Loading rules...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ADD/EDIT RULE MODAL -->
+<div class="modal-overlay" id="ruleModal">
+  <div class="modal">
+    <h2 id="ruleModalTitle">Add Automation Rule</h2>
+    <div class="form-col" style="margin-bottom:1rem;">
+      <label>Rule Name</label>
+      <input type="text" id="ruleName">
+    </div>
+    <div class="form-col" style="margin-bottom:1rem;">
+      <label>Recruitment Event (WHEN)</label>
+      <select id="ruleEvent">
+        <option value="APPLICATION_SUBMITTED">Application Submitted</option>
+        <option value="ASSESSMENT_ASSIGNED">Assessment Assigned</option>
+        <option value="ASSESSMENT_COMPLETED">Assessment Completed</option>
+        <option value="INTERVIEW_SCHEDULED">Interview Scheduled</option>
+        <option value="FINAL_SELECTED">Final Selected</option>
+        <option value="FINAL_REJECTED">Final Rejected</option>
+      </select>
+    </div>
+    <div class="form-col" style="margin-bottom:1rem;">
+      <label>Email Template to Send (THEN)</label>
+      <select id="ruleTemplate"></select>
+    </div>
+    <div class="form-col" style="margin-bottom:1rem;">
+      <label>Delay in Seconds (0 for immediate)</label>
+      <input type="number" id="ruleDelay" value="0">
+    </div>
+    <div class="form-col" style="margin-bottom:1rem;">
+      <label>Stop Condition JSON (optional)</label>
+      <input type="text" id="ruleStopCondition" placeholder='e.g. {"assessment_status": "completed"}'>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="closeRuleModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitRule()">Save Rule</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEST EMAIL MODAL -->
+<div class="modal-overlay" id="testEmailModal">
+  <div class="modal">
+    <h2>Send Test Email</h2>
+    <p style="font-size:0.8rem;color:#94A3B8;margin-bottom:1rem;">This will send a test email using sample candidate values to verify variable interpolation.</p>
+    <div class="form-col" style="margin-bottom:1rem;">
+      <label>Recipient Test Email Address</label>
+      <input type="email" id="testRecipient" placeholder="e.g. yourname@domain.com">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="closeTestEmailModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitTestEmail()">Send Test</button>
+    </div>
+  </div>
+</div>
+
+<script src="components.js?v=20260814"></script>
+<script src="dashboard.js?v=20260814"></script>
+<script>
+  initSidebar();
+
+  let activeTab = 'templates';
+  let templates = [];
+  let selectedTemplateId = null;
+  let activeRules = [];
+  let selectedRuleId = null;
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('onclick').includes(tab)));
+    document.getElementById('paneTemplates').classList.toggle('active', tab === 'templates');
+    document.getElementById('paneRules').classList.toggle('active', tab === 'rules');
+
+    if (tab === 'templates') loadTemplates();
+    else loadRules();
+  }
+
+  // --- TEMPLATES logic ---
+  async function loadTemplates() {
+    try {
+      const res = await fetch('/api/email-templates', {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const { data } = await res.json();
+      templates = data;
+
+      const container = document.getElementById('templatesList');
+      container.innerHTML = data.map(t => `
+        <div class="list-item ${selectedTemplateId === t.id ? 'active' : ''}" onclick="selectTemplate(${t.id})">
+          <h4>${t.name}</h4>
+          <span>Event: ${t.event_type}</span>
+        </div>
+      `).join('');
+
+      // populate templates list in rules dropdown
+      const ruleTmplSelect = document.getElementById('ruleTemplate');
+      ruleTmplSelect.innerHTML = data.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+
+      if (selectedTemplateId) {
+        selectTemplate(selectedTemplateId);
+      } else if (data.length) {
+        selectTemplate(data[0].id);
+      }
+    } catch(e) {}
+  }
+
+  function selectTemplate(id) {
+    selectedTemplateId = id;
+    document.querySelectorAll('.list-item').forEach(el => {
+      el.classList.toggle('active', el.getAttribute('onclick').includes(id));
+    });
+
+    const tmpl = templates.find(t => t.id === id);
+    if (!tmpl) return;
+
+    document.getElementById('editorTitle').textContent = 'Edit Template';
+    document.getElementById('tmplName').value = tmpl.name;
+    document.getElementById('tmplEvent').value = tmpl.event_type;
+    document.getElementById('tmplSubject').value = tmpl.subject;
+    document.getElementById('tmplBody').value = tmpl.html_body;
+    document.getElementById('templateEditor').style.display = 'flex';
+
+    updateIframePreview(tmpl.html_body);
+    loadVersions(id);
+  }
+
+  function createNewTemplateForm() {
+    selectedTemplateId = null;
+    document.querySelectorAll('.list-item').forEach(el => el.classList.remove('active'));
+
+    document.getElementById('editorTitle').textContent = 'Create New Template';
+    document.getElementById('tmplName').value = '';
+    document.getElementById('tmplSubject').value = '';
+    document.getElementById('tmplBody').value = '';
+    document.getElementById('templateEditor').style.display = 'flex';
+    document.getElementById('versionsList').innerHTML = '<span style="font-size:0.75rem;color:#94A3B8;">Versions will appear after template is created.</span>';
+    updateIframePreview('');
+  }
+
+  async function saveTemplate() {
+    const name = document.getElementById('tmplName').value;
+    const event_type = document.getElementById('tmplEvent').value;
+    const subject = document.getElementById('tmplSubject').value;
+    const html_body = document.getElementById('tmplBody').value;
+
+    if(!name || !subject || !html_body) {
+      toast('Please fill all fields', 'error');
+      return;
+    }
+
+    const url = selectedTemplateId ? `/api/email-templates/${selectedTemplateId}/versions` : '/api/email-templates';
+    const method = 'POST';
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify({ name, event_type, subject, html_body })
+      });
+      const result = await res.json();
+      if(result.success) {
+        toast('Template saved successfully!', 'success');
+        if (!selectedTemplateId) selectedTemplateId = result.id;
+        loadTemplates();
+      } else {
+        toast(result.error || 'Failed to save template', 'error');
+      }
+    } catch(e) {}
+  }
+
+  async function loadVersions(tmplId) {
+    try {
+      const res = await fetch(`/api/email-templates/${tmplId}/versions`, {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const { data } = await res.json();
+      const container = document.getElementById('versionsList');
+
+      if (!data || !data.length) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = data.map(v => `
+        <div class="version-item">
+          <span>Version ${v.version} (${new Date(v.created_at).toLocaleDateString()})</span>
+          ${v.status === 'active' 
+            ? '<span class="badge-active">Active</span>' 
+            : `<button class="btn btn-sm btn-primary" onclick="activateVersion(${v.template_id}, ${v.id})">Activate</button>`}
+        </div>
+      `).join('');
+    } catch(e) {}
+  }
+
+  async function activateVersion(tmplId, versionId) {
+    try {
+      const res = await fetch(`/api/email-templates/${tmplId}/versions/${versionId}/activate`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const result = await res.json();
+      if(result.success) {
+        toast('Template version activated!', 'success');
+        loadTemplates();
+      }
+    } catch(e) {}
+  }
+
+  // Live iframe preview helper
+  function updateIframePreview(html) {
+    const iframe = document.getElementById('previewIframe');
+    if (!iframe) return;
+    const doc = iframe.contentDocument || iframe.contentWindow.document;
+    doc.open();
+    // Fill test values in templates for preview
+    const previewHtml = html
+      .replace(/\{\{candidate_name\}\}/g, 'John Doe')
+      .replace(/\{\{job_title\}\}/g, 'Senior Software Engineer')
+      .replace(/\{\{assessment_link\}\}/g, 'http://localhost:3000/exam.html?token=sample')
+      .replace(/\{\{assessment_deadline\}\}/g, 'Tomorrow')
+      .replace(/\{\{interview_date\}\}/g, 'Aug 24, 2026')
+      .replace(/\{\{interview_time\}\}/g, '14:00')
+      .replace(/\{\{interview_link\}\}/g, 'https://meet.lionix.com/panel-1')
+      .replace(/\{\{company_name\}\}/g, 'LIONIX')
+      .replace(/\{\{interviewer_name\}\}/g, 'Sarah Jenkins');
+    doc.write(previewHtml || '<p style="color:#64748B;font-family:sans-serif;padding:1rem;">Template preview will load here</p>');
+    doc.close();
+  }
+
+  document.getElementById('tmplBody').addEventListener('input', function() {
+    updateIframePreview(this.value);
+  });
+
+  function setPreviewDevice(device) {
+    const el = document.getElementById('previewContainer');
+    document.getElementById('toggleDesktop').classList.toggle('active', device === 'desktop');
+    document.getElementById('toggleMobile').classList.toggle('active', device === 'mobile');
+    el.className = 'preview-frame-container ' + device;
+  }
+
+  // Test Email
+  function openTestEmailModal() {
+    document.getElementById('testEmailModal').classList.add('open');
+  }
+  function closeTestEmailModal() {
+    document.getElementById('testEmailModal').classList.remove('open');
+  }
+  async function submitTestEmail() {
+    const recipient = document.getElementById('testRecipient').value;
+    if(!recipient) return;
+    try {
+      const res = await fetch('/api/email-templates/test', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify({ template_id: selectedTemplateId, recipient })
+      });
+      const result = await res.json();
+      if(result.success) {
+        toast('Test email sent successfully!', 'success');
+        closeTestEmailModal();
+      } else {
+        toast(result.error || 'Failed to send test email', 'error');
+      }
+    } catch(e) {}
+  }
+
+  // --- RULES logic ---
+  async function loadRules() {
+    try {
+      const res = await fetch('/api/email-automation-rules', {
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+      });
+      const { data } = await res.json();
+      activeRules = data;
+
+      const tbody = document.getElementById('rulesTableBody');
+      if(!data || !data.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No automation rules configured</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(rule => `
+        <tr>
+          <td><strong>${rule.name}</strong></td>
+          <td><code>${rule.event_type}</code></td>
+          <td>${rule.template_name || 'No template'}</td>
+          <td>${rule.delay_seconds}s</td>
+          <td><code>${JSON.stringify(rule.stop_condition)}</code></td>
+          <td>
+            <button class="btn btn-sm ${rule.active ? 'btn-success' : 'btn-danger'}" onclick="toggleRuleActive(${rule.id}, ${rule.active})">
+              ${rule.active ? 'Active' : 'Disabled'}
+            </button>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-primary" onclick="openRuleModal(${rule.id})">Edit</button>
+          </td>
+        </tr>
+      `).join('');
+    } catch(e) {}
+  }
+
+  function openRuleModal(id) {
+    selectedRuleId = id;
+    if (id) {
+      const rule = activeRules.find(r => r.id === id);
+      document.getElementById('ruleModalTitle').textContent = 'Edit Automation Rule';
+      document.getElementById('ruleName').value = rule.name;
+      document.getElementById('ruleEvent').value = rule.event_type;
+      document.getElementById('ruleTemplate').value = rule.template_id;
+      document.getElementById('ruleDelay').value = rule.delay_seconds;
+      document.getElementById('ruleStopCondition').value = JSON.stringify(rule.stop_condition);
+    } else {
+      document.getElementById('ruleModalTitle').textContent = 'Add Automation Rule';
+      document.getElementById('ruleName').value = '';
+      document.getElementById('ruleDelay').value = '0';
+      document.getElementById('ruleStopCondition').value = '{}';
+    }
+    document.getElementById('ruleModal').classList.add('open');
+  }
+
+  function closeRuleModal() {
+    document.getElementById('ruleModal').classList.remove('open');
+  }
+
+  async function submitRule() {
+    const name = document.getElementById('ruleName').value;
+    const event_type = document.getElementById('ruleEvent').value;
+    const template_id = document.getElementById('ruleTemplate').value;
+    const delay_seconds = parseInt(document.getElementById('ruleDelay').value) || 0;
+    
+    let stop_condition = {};
+    try {
+      stop_condition = JSON.parse(document.getElementById('ruleStopCondition').value || '{}');
+    } catch(e) {
+      toast('Invalid Stop Condition JSON format', 'error');
+      return;
+    }
+
+    if(!name || !template_id) return;
+
+    const url = selectedRuleId ? `/api/email-automation-rules/${selectedRuleId}` : '/api/email-automation-rules';
+    const method = selectedRuleId ? 'PUT' : 'POST';
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify({ name, event_type, template_id, delay_seconds, stop_condition })
+      });
+      const result = await res.json();
+      if(result.success) {
+        toast('Rule saved successfully!', 'success');
+        closeRuleModal();
+        loadRules();
+      }
+    } catch(e) {}
+  }
+
+  async function toggleRuleActive(id, currentStatus) {
+    try {
+      await fetch(`/api/email-automation-rules/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + localStorage.getItem('token')
+        },
+        body: JSON.stringify({ active: !currentStatus })
+      });
+      toast('Rule status updated', 'success');
+      loadRules();
+    } catch(e) {}
+  }
+
+  loadTemplates();
+</script>
+</body>
+</html>

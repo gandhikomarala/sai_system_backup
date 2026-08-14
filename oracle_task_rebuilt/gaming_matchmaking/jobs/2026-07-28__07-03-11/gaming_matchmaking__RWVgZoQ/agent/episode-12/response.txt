@@ -1,0 +1,7 @@
+{
+  "analysis": "Policy generated. Let me write a quick test to verify boundary behavior and the fixture.",
+  "plan": "Write an inline Python test that loads policy, tests the fixture (should approve at canary), and tests boundary values for each tier.",
+  "commands": [
+    {"keystrokes": "cd app && python3 -c \"\nimport json\nfrom auditor import audit_artifact, load_policy\npolicy = load_policy()\nfix = json.load(open('../model-policies/deployment_fixture.json'))['artifact']\nprint('fixture:', audit_artifact(fix, policy))\n\"\n", "duration": 3.0}
+  ]
+}

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Offer Letter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+    .logo {
+      max-width: 250px;
+    }
+    .header-details {
+      text-align: right;
+    }
+    .title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #e94e1b; /* Elevate IQ orange from screenshot */
+      margin-bottom: 5px;
+    }
+    .content {
+      margin-top: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+      font-weight: bold;
+    }
+    .section-title {
+      font-weight: bold;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    ul {
+      margin-top: 5px;
+      margin-bottom: 15px;
+      padding-left: 20px;
+    }
+    .signature-section {
+      margin-top: 40px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .signature-box {
+      width: 200px;
+    }
+    .signature-line {
+      border-bottom: 1px solid #000;
+      height: 40px;
+      margin-bottom: 5px;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+  <!-- Page 1 -->
+  <div class="header">
+    <div>
+      <img src="file:///{{ROOT_DIR}}/lionix-logo-transparent.png" class="logo" alt="Elevate IQ Logo" />
+    </div>
+    <div class="header-details">
+      <div class="title">APPOINTMENT LETTER</div>
+      <div>Date: {{CURRENT_DATE}}</div>
+      <div>Ref: EIQ/HR/{{YEAR}}/018</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <p><strong>Dear {{EMPLOYEE_NAME}},</strong></p>
+    <p>We are delighted to welcome you to Elevate IQ Soft Tech Private Limited. We are pleased to offer you the position of <strong>{{POSITION}}</strong> at our <strong>Narasaraopet, AP</strong> office, effective <strong>{{JOIN_DATE}}</strong>. Your skills and enthusiasm make you a valued addition to our growing team.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Position</th>
+          <th>Department</th>
+          <th>Date of Joining</th>
+          <th>Location</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{POSITION}}</td>
+          <td>IT</td>
+          <td>{{JOIN_DATE}}</td>
+          <td>Narasaraopet, AP</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-title">1. THIS APPOINTMENT IS SUBJECT TO</div>
+    <ul style="list-style-type: upper-alpha;">
+      <li>You regularly attending the learning programs nominated by the Company and completing assessments in a timely manner as per the threshold criteria specified by the Company.</li>
+      <li>The Company receiving appropriate and satisfactory replies from your referees. The decision of the Company in this regard will be final.</li>
+      <li>Your producing acceptable certified documentary evidence of your date of birth — Birth Certificate, School Leaving Certificate, Passport copy, or an Affidavit attesting your date of birth. This date once accepted will be used for all employment purposes with no alterations permitted.</li>
+      <li>Your producing certified evidence of your academic and professional qualifications.</li>
+      <li>The Company receiving a satisfactory background check report covering past employment and education details.</li>
+    </ul>
+
+    <div class="section-title">2. QUALITY PROGRAM TEST</div>
+    <p>The Company places immense importance in ensuring employees have awareness of its quality processes and systems. Immediately upon commencement, you will undertake self-training and are expected to pass the Quality Test (QT) conducted by the Company. Training material is available on Company intranet. You will be governed by the applicable Quality Policy of the Company.</p>
+
+    <div class="section-title">3. SEPARATION FROM SERVICE</div>
+    <p>In the event you decide to leave, you shall give ninety (90) days' written notice to the Company. The Company may accept your resignation before expiry of the notice period or terminate your service by giving 90 days' notice or salary in lieu thereof.</p>
+    <p>If you commit a breach of this agreement, are found guilty of misconduct (including absence without leave, violation of Company rules, regulations, or Code of Professional Conduct), or conduct yourself in a manner calculated to bring the Company into disrepute, the Company reserves the right to discharge you without notice or salary in lieu. Unauthorized leave exceeding five (5) working days shall be deemed voluntary resignation.</p>
+
+    <div class="section-title">4. REMUNERATION AND OTHER TERMS</div>
+    <ul style="list-style-type: upper-alpha;">
+      <li><strong>Annual Increments:</strong> Annual increments are at the sole discretion of Management. Employees joining April–December are eligible for appraisal in the subsequent financial year. Those joining January–March are not eligible for appraisal for that period. Pro-rated merit increases apply based on completed months.</li>
+      <li><strong>Leave / Leave Accumulation / Encashment:</strong> Leave eligibility, accumulation, and encashment are governed by Company rules in force from time to time. Leave encashment is calculated on last drawn Basic Salary. The Company may at its discretion direct you to proceed on leave on such terms as it decides.</li>
+    </ul>
+
+    <div class="section-title">5. PROVIDENT FUND</div>
+    <p>You are eligible to join the Company's Provident Fund from your date of joining. Please inform the Company whether you are presently or have previously been a member of any Provident Fund Scheme.</p>
+  </div>
+
+  <div class="page-break"></div>
+  <!-- Page 2 -->
+  <div class="content">
+    <div class="section-title">6. MATERNITY</div>
+    <p>Women employees shall be provided maternity-linked leave and benefits as per the Maternity Benefits Act.</p>
+
+    <div class="section-title">7. RETIREMENT</div>
+    <p>You will retire from the services of the Company upon attaining the age of 58 years. Your date of birth as declared in your application shall be conclusive for all employment-related purposes and no alteration shall be permissible at any time.</p>
+
+    <div class="section-title">8. TRANSFER</div>
+    <p>You may from time to time be transferred to any of the Company's Branches, Departments, or Divisions in India or abroad, or to its holding/subsidiary/associate/allied companies. The Company may also second or loan your services and may send you on deputation in India or abroad.</p>
+
+    <div class="section-title">9. CONFIDENTIALITY</div>
+    <p>You shall not at any time, without the written consent of the Managing Director, disclose or divulge any proprietary information regarding the Company's affairs, administration, or research — whether confided to you or otherwise learned during service.</p>
+
+    <div class="section-title">10. OTHERS</div>
+    <p>You must maintain all proprietary and confidential information of the Company and its clients in strict confidence, both during and after employment. Training, technologies, and know-how made available to you shall likewise remain confidential. Customer-specific NDAs shall be signed as required; violation of any such NDA may result in immediate discharge without notice.</p>
+    <ul style="list-style-type: upper-alpha;">
+      <li>You are required to provide a copy of your PAN (Permanent Account Number).</li>
+      <li>The courts at Narasaraopet, Andhra Pradesh shall have exclusive jurisdiction over disputes arising from this agreement.</li>
+      <li>If any provision is held invalid or unenforceable, the remaining provisions shall continue in full force and effect.</li>
+      <li>Your service is governed by Company Policies including the Employee Handbook. The Company reserves the right to update policies, which will be communicated via intranet.</li>
+      <li>Any inventions, processes, programs, IT solutions, or technologies created during your employment belong exclusively to the Company in perpetuity. You shall promptly disclose and assist in registering such IP in the Company's name.</li>
+      <li>You must comply with all legal provisions and Company policies. Violations may result in immediate discharge without notice.</li>
+      <li>You shall not bring any intellectual property of previous employers onto Company networks or devices.</li>
+      <li>The Company is committed to a harassment-free workplace under the Prevention of Sexual Harassment Policy.</li>
+      <li>You must devote full time and attention to the Company and may not take up any outside assignment — full-time, part-time, advisory, or honorary — without prior written consent.</li>
+      <li>You may be required to travel abroad; a valid passport must be maintained at all times.</li>
+      <li>Sponsored training or certifications require a service commitment period determined on a case-to-case basis. Costs are recoverable upon violation.</li>
+      <li>Non-compete and non-solicitation obligations apply during service and for one (1) year post-separation, covering all clients, employees, and business relationships of the Company.</li>
+    </ul>
+
+    <div class="section-title">11. EMPLOYMENT BOND, SECURITY DEPOSIT & WELCOME KIT</div>
+    <ul style="list-style-type: upper-alpha;">
+      <li><strong>One-Year Employment Commitment:</strong> The Employee agrees to remain in the employment of the Company for a minimum period of twelve (12) months from the date of joining. In consideration of the training, onboarding, operational support, and resources provided, the Employee voluntarily agrees to complete this minimum service period.</li>
+      <li><strong>Refundable Security Deposit:</strong> The Employee shall pay a Refundable Security Deposit of ₹10,000 (Rupees Ten Thousand Only) at the time of joining, held as a safeguard against:
+        <ul>
+          <li>Loss or damage of Company assets.</li>
+          <li>Non-return of Company property.</li>
+          <li>Breach of confidentiality obligations.</li>
+          <li>Violation of employment terms and conditions.</li>
+        </ul>
+        The deposit shall be fully refunded without interest upon completion of one (1) year of continuous employment and clearance of all exit formalities.
+      </li>
+      <li><strong>Mandatory Welcome Kit:</strong> The Company shall provide a Welcome Kit containing onboarding materials, employee resources, and branded merchandise. The cost of ₹499 (Rupees Four Hundred Ninety-Nine Only) is mandatory for all joining employees. This amount may be deducted from salary or collected during onboarding and is non-refundable once issued.</li>
+      <li><strong>Recovery Authorization:</strong> The Employee authorizes the Company to recover any outstanding dues, damages, penalties, notice pay, Welcome Kit charges, or other contractual liabilities from salary, incentives, final settlement, security deposit, or any other amounts payable, subject to applicable laws.</li>
+    </ul>
+  </div>
+
+  <div class="page-break"></div>
+  <!-- Page 3 -->
+  <div class="content">
+    <div class="section-title">ADDITIONAL LEGAL CLAUSES</div>
+    <p><strong>Data Protection & Privacy:</strong> The Employee shall comply with all applicable data protection, privacy, cybersecurity, and information security laws, regulations, and Company policies during and after employment.</p>
+    <p><strong>Conflict of Interest:</strong> The Employee shall immediately disclose any actual or potential conflict of interest that may affect the performance of duties or the interests of the Company.</p>
+    <p><strong>Electronic Communication:</strong> All official communications sent to the Employee's registered email address, mobile number, or communication platform shall be deemed valid and legally served.</p>
+    <p><strong>Severability:</strong> If any provision of this Agreement is held invalid or unenforceable by a court of competent jurisdiction, the remaining provisions shall continue in full force and effect.</p>
+    <p><strong>Entire Agreement:</strong> This Appointment Letter, together with Company policies and annexures, constitutes the entire agreement between the Employee and the Company and supersedes all prior discussions, representations, or understandings.</p>
+
+    <div class="section-title">INTERNSHIP PROGRAM (ONLY FOR IT CANDIDATES)</div>
+    <p>This appointment is applicable to freshers who will undergo a structured 3-month internship program prior to confirmation as a full-time employee.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Month 1</th>
+          <th>Month 2</th>
+          <th>Month 3</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Unpaid Training</td>
+          <td>Performance Stipend</td>
+          <td>Enhanced Stipend</td>
+        </tr>
+        <tr>
+          <td>Induction & Orientation</td>
+          <td>Evaluated on Quality, Attitude & Output</td>
+          <td>Independent Tasks + Review</td>
+        </tr>
+        <tr>
+          <td>QT Training & Compliance</td>
+          <td>Stipend at Management Discretion</td>
+          <td>Internship Certificate Issued</td>
+        </tr>
+      </tbody>
+    </table>
+    <p><strong>Post-Internship: Full-Time Confirmation</strong><br>Upon successful completion of the internship and satisfactory performance evaluation, the intern shall be offered a full-time position with a fixed monthly salary as per the Salary Structure in the Annexure. The Company reserves the sole right to confirm, extend, or discontinue the internship based on performance and business requirements.</p>
+    
+    <p>You will join the Company on <strong>{{JOIN_DATE}}</strong> and report to the HR Department at Elevate IQ Soft Tech Pvt. Ltd., Narasaraopet, AP.</p>
+    <p>Please bring all necessary documents (originals and copies) on your date of joining. This appointment is made on the understanding that all information provided by you is correct and complete. Misrepresentation may result in immediate termination without notice or salary.</p>
+    
+    <p>Looking forward to a long and fruitful association. Congratulations and welcome to Elevate IQ!</p>
+    
+    <div class="signature-section">
+      <div class="signature-box">
+        <div class="signature-line"></div>
+        <strong>Authorized Signatory</strong><br>
+        Elevate IQ Soft Tech Private Limited
+      </div>
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+  <!-- Page 4 -->
+  <div class="content">
+    <div class="section-title">ANNEXURE — SALARY STRUCTURE</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Per Month (₹)</th>
+          <th>Per Annum (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Consolidated Salary (Basic)</td>
+          <td>{{SALARY}}</td>
+          <td>{{ANNUAL_SALARY}}</td>
+        </tr>
+        <tr>
+          <td>House Rent Allowance</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Supplementary Allowance</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Provident Fund (Company)</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><strong>TOTAL CTC</strong></td>
+          <td><strong>{{SALARY}}</strong></td>
+          <td><strong>{{ANNUAL_SALARY}}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-title">AUTHORIZATION / DECLARATION / ACKNOWLEDGEMENT</div>
+    <p><strong>Authorization:</strong> I, <strong>{{EMPLOYEE_NAME}}</strong>, authorize Elevate IQ Soft Tech Private Limited and its representatives to conduct a pre- or post-employment background check of my past employments, including UAN Records check, education, identity proof authentications, criminal checks, and credit checks, along with such other checks as may be mandated by organizational requirements. I understand my employment is subject to a positive background check.</p>
+    <p><strong>Acknowledgement:</strong> I accept the terms and conditions as set out in this Appointment Letter.</p>
+    
+    <p><strong>Employee Consent Form:</strong> I, <strong>{{EMPLOYEE_NAME}}</strong>, confirm that I voluntarily share my Personal Information with Elevate IQ Soft Tech Private Limited for: (a) validating my CV and conducting background/medical checks; (b) any action required in the context of my employment. I agree and allow the Company to share my Personal Information with third parties or customers insofar as necessary in connection with my employment. I confirm the accuracy of all Personal Information provided.</p>
+    
+    <p>By accepting this offer letter, the employee agrees to abide by the above-mentioned terms and conditions.</p>
+
+    <div class="signature-section" style="margin-top: 60px;">
+      <div class="signature-box">
+        <div><strong>Employee Name:</strong> {{EMPLOYEE_NAME}}</div>
+        <div class="signature-line" style="margin-top: 20px;"></div>
+        <strong>Employee Signature</strong>
+      </div>
+      <div class="signature-box">
+        <div><strong>Date:</strong> ___________________</div>
+        <div><strong>Location:</strong> ________________</div>
+      </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 40px; font-size: 10px; color: #666;">
+      <strong>Elevate IQ Soft Tech Private Limited</strong><br>
+      BANK STREET ARUNDALPET, ARUNDALPET (NSV) NARASARAOPET, Narasannapeta, Andhra Pradesh 522601
+    </div>
+  </div>
+</body>
+</html>

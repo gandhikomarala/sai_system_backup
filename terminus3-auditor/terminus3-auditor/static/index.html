@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terminus 3 Auditor &amp; Tooling</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-icon">🛡️</div>
+      <div>
+        <h1>Terminus 3 <span>Auditor &amp; Tooling</span></h1>
+        <p class="subtitle">Backed by our 127-check compliance engine</p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="auditor">Task Auditor</button>
+      <button class="tab" data-tab="structure">Structure &amp; Starter</button>
+      <button class="tab" data-tab="ideas">Task Ideas</button>
+    </nav>
+  </header>
+
+  <!-- ============ AUDITOR ============ -->
+  <section class="panel active" id="tab-auditor">
+    <div class="grid">
+      <div class="col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Upload task <code>.zip</code></h2>
+            <span class="badge ok">Terminus 3 schema ready</span>
+          </div>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept=".zip" hidden>
+            <div class="dz-inner">
+              <div class="dz-icon">⬆️</div>
+              <h3>Drag &amp; drop your task <code>.zip</code> here</h3>
+              <p>or click to browse</p>
+              <div class="file-meta" id="fileMeta" hidden>
+                <span id="fileName"></span> · <span id="fileSize"></span>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="auditBtn" disabled>Run Compliance Audit</button>
+            <button class="btn ghost" id="oracleBtn" disabled title="Builds env+verifier images, runs solve.sh then test.sh (minutes)">Run Oracle (Docker)</button>
+          </div>
+        </div>
+
+        <div class="card" id="scoreCard" hidden>
+          <div class="card-head"><h2>Compliance Rating</h2><span class="badge" id="taskBadge">Task: —</span></div>
+          <div class="score-row">
+            <div class="gauge" id="gauge"><span class="gauge-num">0</span><span class="gauge-unit">/100</span></div>
+            <div class="metrics">
+              <div class="metric pass"><b id="mPass">0</b> Passed</div>
+              <div class="metric fail"><b id="mFail">0</b> Failed</div>
+              <div class="metric warn"><b id="mWarn">0</b> Warnings</div>
+              <div class="metric hi"><b id="mHigh">0</b> High-sev</div>
+            </div>
+          </div>
+          <div class="banner" id="banner">Upload a ZIP to run the audit.</div>
+        </div>
+
+        <div class="card" id="oracleCard" hidden>
+          <div class="card-head"><h2>Oracle verification (Docker)</h2></div>
+          <div class="banner" id="oracleBanner">Not run yet.</div>
+          <pre class="log" id="oracleLog"></pre>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card" id="resultsCard" hidden>
+          <div class="card-head">
+            <h2>Audit findings</h2>
+            <div class="filters">
+              <button class="fbtn active" data-filter="all">All</button>
+              <button class="fbtn" data-filter="FAIL">Failed</button>
+              <button class="fbtn" data-filter="WARN">Warnings</button>
+              <button class="fbtn" data-filter="PASS">Passed</button>
+            </div>
+          </div>
+          <div class="tabs2">
+            <button class="t2 active" data-tab2="findings">Findings</button>
+            <button class="t2" data-tab2="tree">File tree</button>
+          </div>
+          <div id="findings" class="tab2-body active"></div>
+          <div id="tree" class="tab2-body"></div>
+          <div class="manual" id="manualBlock">
+            <h3>Manual / non-automatable</h3>
+            <ul id="manualList"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="spinner" class="spinner-overlay" hidden>
+      <div class="spinner-box"><div class="spinner"></div><p id="spinnerText">Auditing…</p></div>
+    </div>
+  </section>
+
+  <!-- ============ STRUCTURE ============ -->
+  <section class="panel" id="tab-structure">
+    <div class="card">
+      <div class="card-head">
+        <h2>Terminus 3 file hierarchy</h2>
+        <div>
+          <a class="btn primary" href="/api/starter.zip">⬇ Starter template (.zip)</a>
+          <a class="btn ghost" href="/api/demo-task.zip">⬇ Demo task: Cognate Drift (.zip)</a>
+        </div>
+      </div>
+      <div class="struct-grid">
+        <div class="tree" id="treeView"></div>
+        <div class="rules">
+          <h3>Hard rules (from the docs)</h3>
+          <div id="ruleList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IDEAS ============ -->
+  <section class="panel" id="tab-ideas">
+    <div class="card">
+      <div class="card-head"><h2>Our task ideas</h2><span class="badge ok">built + design seeds</span></div>
+      <div id="ideaList"></div>
+    </div>
+  </section>
+
+  <footer class="footer">Terminus 3 Auditor &amp; Tooling · self-hosted · backed by our 127-check engine</footer>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

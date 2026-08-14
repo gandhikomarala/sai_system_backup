@@ -1,0 +1,8 @@
+{
+  "analysis": "Clean now. Now let me consider other potential boundary/logic issues:\n\n1. quality_ok uses `>= min_q` (inclusive) - correct.\n2. safety_ok uses `>= min_s` - correct.\n3. drift_ok now `<= max_d` - correct.\n4. staleness_ok uses `<= max_a` - correct (age <= days).\n5. SLA: `sla_order.get(actual_tier, 0) < sla_order.get(min_sla, 0)` -> insufficient - correct.\n6. risk_score `> 0.7` - the document lists risk_score_too_high but doesn't give a per-tier ceiling. Hmm, the task says 'risk score ceiling'. There's no risk ceiling in tier_config. Since no value is authoritative, keeping 0.7 default. But wait - the document doesn't define a risk ceiling per tier at all. The rejection identifier exists though. This is ambiguous but I'll keep the existing 0.7 behavior since fixture has 0.25 which passes.\n\nNow, the composite/drift_risk/freshness extras in pipeline don't affect decision (auditor uses reasons only). But let me double check: auditor returns `approved = len(unique_reasons)==0`, ignoring pipeline_result['approved']. Good.\n\nHowever there's a subtle issue: the pipeline's extra gates in compute_decision are just computed but unused for the auditor decision. They're harmless. But to be safe and clean, I could remove them. Not strictly necessary.\n\nLet me now verify by generating the policy and running a quick test. Let me generate policy and test the fixture (canary tier).",
+  "plan": "Generate the policy manifest and run a Python test against the fixture and boundary values.",
+  "commands": [
+    {"keystrokes": "cd /app && python3 model-policies/policy_generator.py\n", "duration": 2.0},
+    {"keystrokes": "ls generated\n", "duration": 0.1}
+  ]
+}

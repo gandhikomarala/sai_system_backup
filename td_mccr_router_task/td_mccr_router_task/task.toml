@@ -1,0 +1,31 @@
+version = "2.0"
+expert_time_estimate_hours = 2.0
+name = "td-mccr-router"
+artifacts = ["/app/td_mccr.py"]
+difficulty = "advanced"
+category = "Software"
+subcategory = "Algorithms"
+tags = ["graph-algorithms", "dijkstra", "contraction-hierarchies", "time-dependent-routing", "constrained-optimization"]
+[metadata]
+author_name = "anonymous"
+author_email = "anonymous"
+difficulty = "advanced"
+category = "Software"
+subcategory = "Algorithms"
+languages = ["python"]
+tags = ["graph-algorithms", "dijkstra", "contraction-hierarchies", "time-dependent-routing", "constrained-optimization"]
+difficulty_explanation = "Requires a correct time-dependent multi-criteria shortest path with departure windows, waiting, turn penalties, flow-dependent travel times, contraction shortcuts, capacity reservation, and lexicographic tie-breaking. Many interacting constraints make partial implementations fail hidden tests."
+solution_explanation = "Store edges with interval travel models and loads. Run a Dijkstra-style search over (node, incoming edge) states, applying turn penalties, window waits, and load-based travel times. Preprocess optional shortcuts. Reserve and cancel by updating edge loads against capacity."
+verification_explanation = "Pytest constructs routers and checks validation errors, same-node paths, waiting, blocked windows, turn penalties, capacity saturation, piecewise intervals, shortcuts, lex tie-break, and dynamic flow factor updates."
+relevant_experience = "Experience with graph algorithms, time-dependent routing, and constrained pathfinding."
+[verifier]
+timeout_sec = 1800
+environment_mode = "separate"
+[agent]
+timeout_sec = 1800
+[environment]
+network_mode = "public"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

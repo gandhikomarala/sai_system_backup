@@ -1,0 +1,12 @@
+{
+  "rmse": 19.8554,
+  "mae": 13.8297,
+  "r2": 0.8962,
+  "total_train": 233,
+  "total_test": 59,
+  "total_rows": 292,
+  "duplicates_removed": 19,
+  "dropped_target": 9,
+  "imputed_temp": 21,
+  "imputed_humidity": 15
+}

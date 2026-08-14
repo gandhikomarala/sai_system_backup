@@ -1,0 +1,8 @@
+{
+  "analysis": "Lines 74-102 are the extra blocks (line 73 is 'reasons.append(risk_score_too_high)', line 74 blank, lines 75-101 blocks, line 102 blank). I'll delete lines 74-102 to leave a clean gap before '# Deduplicate'.",
+  "plan": "Delete lines 74 through 102.",
+  "commands": [
+    {"keystrokes": "sed -i '74,102d' app/auditor.py\n", "duration": 0.1},
+    {"keystrokes": "sed -n '68,82p' app/auditor.py\n", "duration": 0.1}
+  ]
+}

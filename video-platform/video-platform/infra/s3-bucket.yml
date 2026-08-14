@@ -1,0 +1,176 @@
+# CloudFormation template for the production-grade S3 bucket
+# Deploy: aws cloudformation deploy --template-file infra/s3-bucket.yml \
+#         --stack-name video-platform-s3 --parameter-overrides EnvType=prod
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  S3 bucket for video-platform — block public access, versioning, encryption,
+  lifecycle rules, CORS, and access logging.
+
+Parameters:
+  EnvType:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Environment suffix used in the bucket name.
+
+  FrontendDomain1:
+    Type: String
+    Default: "https://admin.yourdomain.com"
+    Description: Allowed CORS origin for the admin frontend.
+
+  FrontendDomain2:
+    Type: String
+    Default: "https://vendor.yourdomain.com"
+    Description: Allowed CORS origin for the vendor frontend.
+
+Resources:
+  # ──────────────────────────────────────────────────────────────────
+  # S3 Bucket
+  # ──────────────────────────────────────────────────────────────────
+  VideoPlatformBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "video-platform-${EnvType}-storage"
+      # 2. Region — keep in ap-south-1 (Mumbai) or your backend region
+      #    Handled at deploy time via --region.
+
+      # 5. Versioning — enabled
+      VersioningConfiguration:
+        Status: Enabled
+
+      # 6. Default Encryption — SSE-S3 (recommended)
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+      # 8, 11. Lifecycle Rules — IA at 90d, Glacier IR at 180d, Delete at 7yr
+      LifecycleConfiguration:
+        Rules:
+          - Id: TransitionToIA
+            Status: Enabled
+            Transitions:
+              - StorageClass: STANDARD_IA
+                TransitionInDays: 90
+          - Id: TransitionToGlacierIR
+            Status: Enabled
+            Transitions:
+              - StorageClass: GLACIER_IR
+                TransitionInDays: 180
+          - Id: ExpireAfter7Years
+            Status: Enabled
+            ExpirationInDays: 2555
+
+      # 12. CORS — restrict to explicit frontend origins
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins:
+              - !Ref FrontendDomain1
+              - !Ref FrontendDomain2
+            AllowedMethods:
+              - GET
+              - PUT
+              - POST
+            AllowedHeaders:
+              - "*"
+            MaxAge: 3600
+
+      # 18. Logging — access logs to a separate prefix
+      LoggingConfiguration:
+        DestinationBucketName: !Ref AccessLogsBucket
+        LogFilePrefix: !Sub "s3-access-logs/${EnvType}/"
+
+      # 4. Object Ownership — bucket owner enforced (disables ACLs)
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
+    # 17. Block Public Access — all four settings enabled
+    Metadata:
+      "BlockPublicAccess": "enabled"
+
+  # ──────────────────────────────────────────────────────────────────
+  # Block Public Access (standalone resource covers all four settings)
+  # ──────────────────────────────────────────────────────────────────
+  VideoPlatformBucketPublicAccessBlock:
+    Type: AWS::S3::BucketPublicAccessBlock
+    Properties:
+      Bucket: !Ref VideoPlatformBucket
+      BlockPublicAcls: true
+      BlockPublicPolicy: true
+      IgnorePublicAcls: true
+      RestrictPublicBuckets: true
+
+  # ──────────────────────────────────────────────────────────────────
+  # Access Logs Bucket (separate bucket for audit logs)
+  # ──────────────────────────────────────────────────────────────────
+  AccessLogsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "video-platform-${EnvType}-access-logs"
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireLogsAfter1Year
+            Status: Enabled
+            ExpirationInDays: 365
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
+  AccessLogsBucketPublicAccessBlock:
+    Type: AWS::S3::BucketPublicAccessBlock
+    Properties:
+      Bucket: !Ref AccessLogsBucket
+      BlockPublicAcls: true
+      BlockPublicPolicy: true
+      IgnorePublicAcls: true
+      RestrictPublicBuckets: true
+
+  # ──────────────────────────────────────────────────────────────────
+  # Bucket Policy — enforce HTTPS only
+  # ──────────────────────────────────────────────────────────────────
+  VideoPlatformBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref VideoPlatformBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureConnections
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !Sub "${VideoPlatformBucket.Arn}/*"
+              - !Sub "${VideoPlatformBucket.Arn}"
+            Condition:
+              Bool:
+                "aws:SecureTransport": false
+
+# ──────────────────────────────────────────────────────────────────
+# Outputs
+# ──────────────────────────────────────────────────────────────────
+Outputs:
+  BucketName:
+    Description: Name of the created S3 bucket
+    Value: !Ref VideoPlatformBucket
+    Export:
+      Name: !Sub "${AWS::StackName}-BucketName"
+
+  BucketArn:
+    Description: ARN of the created S3 bucket
+    Value: !GetAtt VideoPlatformBucket.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-BucketArn"
+
+  AccessLogsBucketName:
+    Description: S3 bucket for access logs
+    Value: !Ref AccessLogsBucket
+    Export:
+      Name: !Sub "${AWS::StackName}-AccessLogsBucketName"
+
