@@ -1,0 +1,10 @@
+{
+  "analysis": "Project has main.go, pkg/harness/harness.go, pkg/mlflow/client.go, fixtures ndjson, and an existing eval-harness binary. Need to read sources.",
+  "plan": "cat all Go source files and inspect fixtures.",
+  "commands": [
+    {"keystrokes": "cat go.mod main.go\n", "duration": 0.2},
+    {"keystrokes": "cat pkg/harness/harness.go\n", "duration": 0.2},
+    {"keystrokes": "cat pkg/mlflow/client.go\n", "duration": 0.2},
+    {"keystrokes": "head -3 api_fixtures/eval_requests.ndjson; wc -l api_fixtures/eval_requests.ndjson\n", "duration": 0.2}
+  ]
+}

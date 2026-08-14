@@ -1,0 +1,4 @@
+2026/08/07 07:00:06 Failed to process request run-001: mlflow api rejected request with status: 400
+2026/08/07 07:00:06 Failed to process request run-002: mlflow api rejected request with status: 400
+2026/08/07 07:00:06 Failed to process request run-003: mlflow api rejected request with status: 400
+Successfully processed 0 evaluation requests

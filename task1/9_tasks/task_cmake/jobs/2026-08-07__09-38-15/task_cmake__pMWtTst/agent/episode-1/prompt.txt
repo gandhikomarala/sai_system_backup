@@ -1,0 +1,42 @@
+New Terminal Output:
+root@4d20378f0815:/app# ls -la /app
+total 32
+drwxr-xr-x 1 root root 4096 Aug  7 09:36 .
+drwxr-xr-x 1 root root 4096 Aug  7 09:38 ..
+-rwxrwxrwx 1 root root  377 Aug  5 05:38 CMakeLists.txt
+drwxrwxrwx 3 root root 4096 Aug  7 09:21 build
+drwxrwxrwx 2 root root 4096 Aug  5 05:38 docs
+drwxrwxrwx 2 root root 4096 Aug  5 05:38 schemas
+drwxrwxrwx 2 root root 4096 Aug  5 05:38 src
+drwxrwxrwx 2 root root 4096 Aug  7 09:36 tests
+root@4d20378f0815:/app# ls -R /app/src /app/docs /app/schemas /app/tests 2>/dev/null | head -50
+/app/docs:
+floorplan_spec.md
+
+/app/schemas:
+audit_report.schema.json
+
+/app/src:
+geometry.cpp
+geometry.hpp
+main.cpp
+
+/app/tests:
+test_outputs.py
+root@4d20378f0815:/app# cat /app/CMakeLists.txt
+cmake_minimum_required(VERSION 3.16)
+project(polynest_auditor CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(nlohmann_json REQUIRED)
+
+add_executable(polynest_auditor
+    src/main.cpp
+    src/geometry.cpp
+)
+
+target_include_directories(polynest_auditor PRIVATE src)
+target_link_libraries(polynest_auditor PRIVATE nlohmann_json::nlohmann_json)
+root@4d20378f0815:/app#

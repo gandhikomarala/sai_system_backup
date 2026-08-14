@@ -1,0 +1,43 @@
+New Terminal Output:
+root@9c641060cc64:/app# ls -la
+total 7352
+drwxr-xr-x 1 root root    4096 Aug  7 09:22 .
+drwxr-xr-x 1 root root    4096 Aug  7 09:38 ..
+drwxrwxrwx 2 root root    4096 Aug  3 09:50 api_fixtures
+-rwxr-xr-x 1 root root 7502738 Aug  7 09:22 eval-harness
+-rwxrwxrwx 1 root root      29 Aug  3 09:50 go.mod
+-rwxrwxrwx 1 root root    1063 Aug  3 09:50 main.go
+drwxrwxrwx 4 root root    4096 Aug  3 09:50 pkg
+root@9c641060cc64:/app# find . -maxdepth 3 -type f | sort
+./api_fixtures/eval_requests.ndjson
+./eval-harness
+./go.mod
+./main.go
+./pkg/harness/harness.go
+./pkg/mlflow/client.go
+root@9c641060cc64:/app# grep -RIn "mlflow\|batch\|telemetry\|metric\|param\|tag" --include='*.go' . | head -300
+./pkg/harness/harness.go:11:    Metrics   map[string]float64 `json:"metrics"`
+./pkg/mlflow/client.go:1:package mlflow
+./pkg/mlflow/client.go:34:      Metrics []Metric `json:"metrics,omitempty"`
+./pkg/mlflow/client.go:35:      Tags    []Tag    `json:"tags,omitempty"`
+./pkg/mlflow/client.go:44:      var tags []Tag
+./pkg/mlflow/client.go:50:              tags = append(tags, Tag{
+./pkg/mlflow/client.go:68:      var metrics []Metric
+./pkg/mlflow/client.go:70:              metrics = append(metrics, Metric{
+./pkg/mlflow/client.go:79:              Metrics: metrics,
+./pkg/mlflow/client.go:80:              Tags:    tags,
+./pkg/mlflow/client.go:88:      url := fmt.Sprintf("%s/api/2.0/mlflow/runs/log-batch", c.baseURL)
+./pkg/mlflow/client.go:103:             return fmt.Errorf("mlflow api rejected request with status: %d", resp.StatusCode)
+./main.go:11:   "eval-harness/pkg/mlflow"
+./main.go:15:   mlflowURL := os.Getenv("MLFLOW_TRACKING_URI")
+./main.go:16:   if mlflowURL == "" {
+./main.go:17:           mlflowURL = "http://localhost:5000"
+./main.go:20:   client := mlflow.NewClient(mlflowURL)
+root@9c641060cc64:/app# cat go.mod && printf '\n--- tests ---\n' && go test ./...
+module eval-harness
+
+go 1.22
+
+--- tests ---
+bash: go: command not found
+root@9c641060cc64:/app#

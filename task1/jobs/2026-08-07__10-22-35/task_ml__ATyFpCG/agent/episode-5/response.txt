@@ -1,0 +1,8 @@
+{
+  "analysis": "No mock server or verifier scripts are present on disk; I must infer requirements from the task text. Key defects in the current adapter: it drops `_`-prefixed metadata, uses `omitempty` on arrays (so nil arrays vanish instead of being sent as arrays), never sends a `params` array, and can produce zero/missing metric timestamps for non-float timestamp forms. I'll rewrite the client to always send array fields, preserve all metadata as tags, and compute a valid millisecond timestamp.",
+  "plan": "1) Check go toolchain & any listener on port 5000. 2) Rewrite pkg/mlflow/client.go with robust batch logging (metrics, params, tags arrays, mandatory timestamps, all metadata preserved). 3) Build /app/harness. 4) Write a local mock MLflow server that validates the schema and records to /tmp/mlflow_requests.json, run the harness against it and verify output.",
+  "commands": [
+    {"keystrokes": "go version; which go python3; ss -ltnp 2>/dev/null | head\n", "duration": 3},
+    {"keystrokes": "cat /app/api_fixtures/eval_requests.ndjson\n", "duration": 0.2}
+  ]
+}

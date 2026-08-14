@@ -1,0 +1,3 @@
+Skipping image OS validation for hb__c476409e0de0a77575c2422cd0fa1621: docker inspect returned 1
+Collecting main service artifacts
+Trial task4_agent__4iFT5BY failed: [Errno 2] No such file or directory

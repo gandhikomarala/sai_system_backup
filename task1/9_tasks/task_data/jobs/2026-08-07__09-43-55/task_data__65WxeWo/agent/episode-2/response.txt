@@ -1,0 +1,10 @@
+{
+  "analysis": "Implementation appears complete. Let's run pytest to verify.",
+  "plan": "Run pytest in /app.",
+  "commands": [
+    {
+      "keystrokes": "cd /app && python -m pytest tests -q 2>&1 | tail -30\n",
+      "duration": 15
+    }
+  ]
+}

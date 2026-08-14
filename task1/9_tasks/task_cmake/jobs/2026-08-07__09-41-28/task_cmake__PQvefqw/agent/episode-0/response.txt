@@ -1,0 +1,14 @@
+{
+  "analysis": "Fresh terminal at /app. I need to explore the project files: sources, CMakeLists, docs spec, schema, and tests.",
+  "plan": "List the directory tree and view key files to understand what's broken.",
+  "commands": [
+    {
+      "keystrokes": "ls -la /app\n",
+      "duration": 0.2
+    },
+    {
+      "keystrokes": "find /app -type f -not -path '*/.git/*' | head -50\n",
+      "duration": 0.3
+    }
+  ]
+}

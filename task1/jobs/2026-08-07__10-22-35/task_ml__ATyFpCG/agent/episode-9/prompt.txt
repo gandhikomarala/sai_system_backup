@@ -1,0 +1,272 @@
+New Terminal Output:
+
+root@68a74fd79e2a:/app# cat > /app/pkg/mlflow/client.go << 'EOF'
+> package mlflow
+>
+> import (
+> "bytes"
+> "encoding/json"
+> "fmt"
+> "io"
+> "math"
+> "net/http"
+> "sort"
+> "strconv"
+> "strings"
+> "time"
+>
+> "eval-harness/pkg/harness"
+> )
+>
+> type Client struct {
+> baseURL    string
+> httpClient *http.Client
+> }
+>
+> func NewClient(url string) *Client {
+> return &Client{
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> baseURL:    strings.TrimRight(url, "/"),
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> httpClient: &http.Client{Timeout: 30 * time.Second},
+> }
+> }
+>
+> type Metric struct {
+> Key       string  `json:"key"`
+> Value     float64 `json:"value"`
+json:"tags"`
+}
+EOF
+> Timestamp int64   `json:"timestamp"`
+> Step      int64   `json:"step"`
+> }
+>
+> type Param struct {
+> Key   string `json:"key"`
+> Value string `json:"value"`
+> }
+>
+> type Tag struct {
+> Key   string `json:"key"`
+> Value string `json:"value"`
+> }
+>
+> // logBatchRequest is the body of POST /api/2.0/mlflow/runs/log-batch.
+> // metrics, params and tags are always emitted as JSON arrays.
+> type logBatchRequest struct {
+> RunID   string   `json:"run_id"`
+> Metrics []Metric `json:"metrics"`
+> Params  []Param  `json:"params"`
+> Tags    []Tag    `json:"tags"`
+> }
+> EOF
+root@68a74fd79e2a:/app# cat >> /app/pkg/mlflow/client.go << 'EOF'
+>
+> // normalizeTimestampMs converts legacy timestamps (epoch seconds, fractional
+> // seconds, epoch millis or string form) into mandatory epoch milliseconds.
+> func normalizeTimestampMs(raw interface{}) int64 {
+> convert := func(v float64) int64 {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> if v <= 0 {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return 0
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> }
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> if v >= 1e12 {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return int64(math.Round(v))
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> }
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return int64(math.Round(v * 1000))
+> }
+>
+> var ms int64
+> switch v := raw.(type) {
+> case float64:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> ms = convert(v)
+> case float32:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> ms = convert(float64(v))
+> case int:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> ms = convert(float64(v))
+> case int64:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> ms = convert(float64(v))
+> case json.Number:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> if f, err := v.Float64(); err == nil {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> ms = convert(f)
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> }
+> case string:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> s := strings.TrimSpace(v)
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> if f, err := strconv.ParseFloat(s, 64); err == nil {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> ms = convert(f)
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> } else if t, err := time.Parse(time.RFC3339Nano, s); err == nil {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> ms = t.UnixMilli()
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> }
+> }
+> if ms <= 0 {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> ms = time.Now().UnixMilli()
+> }
+> return ms
+> }
+> EOF
+root@68a74fd79e2a:/app# cat >> /app/pkg/mlflow/client.go << 'EOF'
+ake([]Param, 0)
+
+        payload := logBatchRequest{RunID: req.RunID, Metrics: metrics, Params: params, Tags: tags}
+
+        data, err := json.Marshal(payload)
+        if err != nil {
+                return fmt.Errorf("failed to marshal payload: %w", err)
+        }
+
+        url := fmt.Sprintf("%s/api/2.0/mlflow/runs/log-batch", c.baseURL)
+        httpReq, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(data))
+        if err != nil {
+                return fmt.Errorf("failed to create request: %w", err)
+        }
+        httpReq.Header.Set("Content-Type", "application/json")
+
+        resp, err := c.httpClient.Do(httpReq)
+        if err != nil {
+                return fmt.Errorf("http error: %w", err)
+        }
+        defer resp.Body.Close()
+        body, _ := io.ReadAll(resp.Body)
+
+        if resp.StatusCode >= 400 {
+                return fmt.Errorf("mlflow api rejected request with status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+        }
+        return nil
+}
+EOF
+>
+> // LogRun translates a legacy evaluation request into one MLflow 2.0 batch call.
+> // Every metadata field is preserved as a tag, including internal "_"-prefixed
+> // fields; nothing is dropped or overwritten.
+> func (c *Client) LogRun(req harness.EvalRequest) error {
+> if req.RunID == "" {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return fmt.Errorf("missing run_id")
+> }
+>
+> tsMs := normalizeTimestampMs(req.Timestamp)
+>
+> metricKeys := make([]string, 0, len(req.Metrics))
+> for k := range req.Metrics {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> metricKeys = append(metricKeys, k)
+> }
+> sort.Strings(metricKeys)
+> metrics := make([]Metric, 0, len(metricKeys))
+> for _, k := range metricKeys {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> metrics = append(metrics, Metric{Key: k, Value: req.Metrics[k], Timestamp: tsMs, Step: 0})
+> }
+>
+> metaKeys := make([]string, 0, len(req.Metadata))
+> for k := range req.Metadata {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> metaKeys = append(metaKeys, k)
+> }
+> sort.Strings(metaKeys)
+> tags := make([]Tag, 0, len(metaKeys))
+> for _, k := range metaKeys {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> tags = append(tags, Tag{Key: k, Value: req.Metadata[k]})
+> }
+>
+> params := make([]Param, 0)
+>
+> payload := logBatchRequest{RunID: req.RunID, Metrics: metrics, Params: params, Tags: tags}
+>
+> data, err := json.Marshal(payload)
+> if err != nil {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return fmt.Errorf("failed to marshal payload: %w", err)
+> }
+>
+> url := fmt.Sprintf("%s/api/2.0/mlflow/runs/log-batch", c.baseURL)
+> httpReq, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(data))
+> if err != nil {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return fmt.Errorf("failed to create request: %w", err)
+> }
+> httpReq.Header.Set("Content-Type", "application/json")
+>
+> resp, err := c.httpClient.Do(httpReq)
+> if err != nil {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return fmt.Errorf("http error: %w", err)
+> }
+> defer resp.Body.Close()
+> body, _ := io.ReadAll(resp.Body)
+>
+> if resp.StatusCode >= 400 {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return fmt.Errorf("mlflow api rejected request with status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+> }
+> return nil
+> }
+> EOF
+root@68a74fd79e2a:/app# gofmt -l /app/pkg/mlflow/client.go; go build -o /app/harness ./... 2>&1 | head -20
+/app/pkg/mlflow/client.go
+go: cannot write multiple packages to non-directory /app/harness
+root@68a74fd79e2a:/app#

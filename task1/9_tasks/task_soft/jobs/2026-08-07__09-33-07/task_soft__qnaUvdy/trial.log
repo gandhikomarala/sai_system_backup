@@ -1,0 +1,3 @@
+Skipping image OS validation for hb__0549b3d48fb4940a7a9e2e9d53eae206: docker inspect returned 1
+Collecting main service artifacts
+Trial task_soft__qnaUvdy failed: [Errno 2] No such file or directory

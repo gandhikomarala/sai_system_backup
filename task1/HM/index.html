@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MediLog — Hospital Staff & Patient Log Management</title>
+  <meta name="description" content="Mobile healthcare management system for hospital employees, doctors, nurses, patient forms, and medical report uploads.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- EMBEDDED COMPLETE STYLESHEET -->
+  <style>
+    /* ==========================================================================
+       HOSPITAL STAFF & LOG MANAGEMENT SYSTEM - ALL-IN-ONE CSS
+       ========================================================================== */
+
+    :root {
+      --primary: #00A896;
+      --primary-hover: #028090;
+      --primary-light: rgba(0, 168, 150, 0.08);
+      --secondary: #05668D;
+      --dark-bg: #0B132B;
+      --dark-card: #1C2541;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFC;
+      --surface-hover: #F1F5F9;
+      --text-main: #0F172A;
+      --text-soft: #475569;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --border-light: #F1F5F9;
+      
+      --status-on-duty: #10B981;
+      --status-on-call: #F59E0B;
+      --status-off-duty: #94A3B8;
+      --status-urgent: #EF4444;
+
+      --shadow-sm: 0 2px 8px rgba(11, 19, 43, 0.04);
+      --shadow-md: 0 8px 24px rgba(11, 19, 43, 0.08);
+      --shadow-lg: 0 16px 36px rgba(11, 19, 43, 0.12);
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.6);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background: #E0E7FF;
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* --- APP SHELL CONTAINER (Mobile Frame or Full Width) --- */
+    .app-viewport {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      max-height: 920px;
+      background: var(--surface-alt);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(11, 19, 43, 0.25);
+      border-radius: 36px;
+      display: flex;
+      flex-direction: column;
+      border: 10px solid #0F172A;
+      transition: all 0.35s ease;
+    }
+
+    /* Full Width Viewport Toggle Mode */
+    body.full-screen-mode .app-viewport {
+      max-width: 100vw;
+      max-height: 100vh;
+      border-radius: 0;
+      border: none;
+    }
+
+    /* --- HEADER BAR --- */
+    .app-header {
+      background: var(--dark-bg);
+      color: #FFFFFF;
+      padding: 16px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 20;
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(0, 168, 150, 0.4);
+    }
+
+    .brand-title h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+
+    .brand-title span {
+      font-size: 11px;
+      color: #94A3B8;
+      font-weight: 500;
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-icon-head {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .btn-icon-head:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .notif-badge-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      background: #EF4444;
+      border-radius: 50%;
+      border: 1.5px solid var(--dark-bg);
+    }
+
+    /* --- MAIN CONTENT AREA (Scrollable) --- */
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 100px;
+      scroll-behavior: smooth;
+    }
+
+    .app-content::-webkit-scrollbar {
+      width: 5px;
+    }
+    .app-content::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+
+    /* Views Management */
+    .view-panel {
+      display: none;
+      animation: fadeInView 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeInView {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Titles */
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.2px;
+    }
+
+    .section-title .badge-count {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    /* --- DASHBOARD STATS GRID --- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .stat-card.stat-teal .stat-icon { background: rgba(0, 168, 150, 0.12); color: var(--primary); }
+    .stat-card.stat-blue .stat-icon { background: rgba(5, 102, 141, 0.12); color: var(--secondary); }
+    .stat-card.stat-amber .stat-icon { background: rgba(245, 158, 11, 0.12); color: var(--status-on-call); }
+    .stat-card.stat-purple .stat-icon { background: rgba(139, 92, 246, 0.12); color: #8B5CF6; }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* --- QUICK ACTIONS BAR --- */
+    .quick-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-width: 105px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 10px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .action-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .action-btn i {
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .action-btn span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    /* --- SEARCH & FILTER CONTROLS --- */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .search-input-wrap {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-input-wrap input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input-wrap input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .search-input-wrap i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .select-filter {
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-soft);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* --- STAFF DIRECTORY CARDS --- */
+    .staff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .staff-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .staff-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: var(--shadow-md);
+    }
+
+    .staff-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .staff-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border-light);
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      position: absolute;
+      bottom: 0;
+      right: 0;
+    }
+
+    .status-dot.on-duty { background: var(--status-on-duty); box-shadow: 0 0 8px rgba(16, 185, 129, 0.5); }
+    .status-dot.on-call { background: var(--status-on-call); box-shadow: 0 0 8px rgba(245, 158, 11, 0.5); }
+    .status-dot.off-duty { background: var(--status-off-duty); }
+
+    .staff-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .staff-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .staff-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .role-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .role-badge.Doctor { background: rgba(5, 102, 141, 0.12); color: var(--secondary); }
+    .role-badge.Nurse { background: rgba(0, 168, 150, 0.12); color: var(--primary); }
+    .role-badge.Lab-Tech, .role-badge.Technician { background: rgba(139, 92, 246, 0.12); color: #8B5CF6; }
+    .role-badge.Admin { background: rgba(100, 116, 139, 0.12); color: #475569; }
+
+    .staff-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-mini:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* --- PATIENT REPORTS & FORMS GALLERY --- */
+    .reports-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .report-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .report-card:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .report-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .report-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .report-type-badge {
+      font-size: 9px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--secondary);
+      padding: 1px 4px;
+      border-radius: 3px;
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+    }
+
+    .report-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .report-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .report-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .patient-tag {
+      font-weight: 600;
+      color: var(--primary-hover);
+    }
+
+    .report-status {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      display: inline-block;
+    }
+
+    .report-status.Reviewed { background: rgba(16, 185, 129, 0.12); color: #059669; }
+    .report-status.Urgent-Review { background: rgba(239, 68, 68, 0.12); color: #DC2626; }
+    .report-status.Approved { background: rgba(59, 130, 246, 0.12); color: #2563EB; }
+    .report-status.Archived { background: rgba(148, 163, 184, 0.15); color: #64748B; }
+
+    /* --- LOGS & AUDIT TIMELINE --- */
+    .logs-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .log-item {
+      background: var(--surface);
+      border-left: 4px solid var(--primary);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .log-item.warning { border-left-color: var(--status-on-call); }
+    .log-item.urgent { border-left-color: var(--status-urgent); }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .log-type {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .log-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .log-desc {
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.4;
+    }
+
+    .log-user {
+      font-size: 11px;
+      color: var(--primary-hover);
+      font-weight: 600;
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* --- BOTTOM NAVIGATION BAR --- */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 10px;
+      z-index: 30;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: transparent;
+    }
+
+    .nav-item i {
+      font-size: 20px;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item.active i {
+      transform: translateY(-2px);
+    }
+
+    /* --- FLOATING ACTION BUTTON (FAB) --- */
+    .fab-btn {
+      position: absolute;
+      bottom: 80px;
+      right: 20px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #FFFFFF;
+      border: none;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 168, 150, 0.4);
+      cursor: pointer;
+      z-index: 25;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .fab-btn:hover {
+      transform: scale(1.08) rotate(90deg);
+    }
+
+    /* --- MODALS --- */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 19, 43, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-height: 90vh;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: 20px 20px 30px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .btn-close-modal {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* File Dropzone */
+    .dropzone {
+      border: 2px dashed #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dropzone:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .dropzone i {
+      font-size: 28px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 168, 150, 0.3);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: absolute;
+      top: 70px;
+      left: 20px;
+      right: 20px;
+      z-index: 120;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--dark-bg);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 8px;
+      animation: toastIn 0.3s ease forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .app-footer-credit {
+      text-align: center;
+      padding: 24px 0 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .app-footer-credit span {
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      body {
+        background: var(--surface-alt);
+      }
+      .app-viewport {
+        max-width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE APP VIEWPORT SHELL -->
+  <div class="app-viewport">
+    
+    <!-- HEADER BAR -->
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <div class="brand-icon">
+          <i class="lucide-activity"></i>
+        </div>
+        <div class="brand-title">
+          <h1>MediLog HM</h1>
+          <span>City General Hospital</span>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <span id="header-clock" style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.85);margin-right:2px;">--:--</span>
+        
+        <button class="btn-icon-head" id="toggle-frame-btn" title="Toggle Desktop / Mobile Shell">
+          <i class="lucide-smartphone" style="font-size:16px;"></i>
+        </button>
+
+        <button class="btn-icon-head" onclick="window.ui.showToast('All notifications read', 'info')" title="Notifications">
+          <i class="lucide-bell" style="font-size:16px;"></i>
+          <span class="notif-badge-dot"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN SCROLLABLE CONTENT AREA -->
+    <main class="app-content">
+      
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view-panel active">
+        <!-- Emergency Alert Banner -->
+        <div style="background:linear-gradient(135deg, #1C2541 0%, #0B132B 100%);color:#FFFFFF;padding:14px;border-radius:var(--radius-md);margin-bottom:16px;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:12px;border-left:4px solid var(--primary);">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(0,168,150,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="lucide-shield-alert" style="color:var(--primary);font-size:20px;"></i>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:700;">Shift Status: Active (Day Shift)</div>
+            <div style="font-size:11px;color:#94A3B8;">4 Doctors & Nurses currently On Duty. 1 Urgent report pending.</div>
+          </div>
+        </div>
+
+        <!-- Dashboard Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card stat-teal" onclick="window.ui.switchView('staff')" style="cursor:pointer;">
+            <div class="stat-icon"><i class="lucide-users"></i></div>
+            <div class="stat-value" id="stat-staff-count">0</div>
+            <div class="stat-label">Total Hospital Staff</div>
+          </div>
+          
+          <div class="stat-card stat-blue" onclick="window.ui.switchView('staff')" style="cursor:pointer;">
+            <div class="stat-icon"><i class="lucide-user-check"></i></div>
+            <div class="stat-value" id="stat-onduty-count">0</div>
+            <div class="stat-label">Staff On Duty</div>
+          </div>
+
+          <div class="stat-card stat-purple" onclick="window.ui.switchView('reports')" style="cursor:pointer;">
+            <div class="stat-icon"><i class="lucide-file-text"></i></div>
+            <div class="stat-value" id="stat-reports-count">0</div>
+            <div class="stat-label">Patient Forms & Scans</div>
+          </div>
+
+          <div class="stat-card stat-amber" onclick="window.ui.switchView('reports')" style="cursor:pointer;">
+            <div class="stat-icon"><i class="lucide-alert-triangle"></i></div>
+            <div class="stat-value" id="stat-urgent-count">0</div>
+            <div class="stat-label">Urgent Reviews</div>
+          </div>
+        </div>
+
+        <!-- Quick Action Buttons -->
+        <div class="section-title">
+          <h2>Quick Actions</h2>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" onclick="window.ui.openModal('modal-upload')">
+            <i class="lucide-upload-cloud"></i>
+            <span>Upload Form</span>
+          </button>
+          <button class="action-btn" onclick="window.ui.openModal('modal-vitals')">
+            <i class="lucide-heart-pulse"></i>
+            <span>Log Vitals</span>
+          </button>
+          <button class="action-btn" onclick="window.ui.openAddStaffModal()">
+            <i class="lucide-user-plus"></i>
+            <span>Add Employee</span>
+          </button>
+          <button class="action-btn" onclick="window.ui.exportLogsCSV()">
+            <i class="lucide-download"></i>
+            <span>Export Logs</span>
+          </button>
+        </div>
+
+        <!-- Recent Medical Reports Widget -->
+        <div class="section-title">
+          <h2>Recent Medical Uploads</h2>
+          <a href="#" onclick="window.ui.switchView('reports');return false;" style="font-size:12px;font-weight:700;color:var(--primary);text-decoration:none;">View All</a>
+        </div>
+        <div id="dash-recent-reports" class="reports-grid" style="margin-bottom:20px;"></div>
+
+        <!-- Recent Activity Feed -->
+        <div class="section-title">
+          <h2>Recent Activity & Logs</h2>
+          <a href="#" onclick="window.ui.switchView('logs');return false;" style="font-size:12px;font-weight:700;color:var(--primary);text-decoration:none;">View All</a>
+        </div>
+        <div id="dash-recent-logs" class="logs-timeline"></div>
+      </section>
+
+      <!-- 2. STAFF DIRECTORY VIEW -->
+      <section id="view-staff" class="view-panel">
+        <div class="section-title">
+          <h2>Hospital Personnel</h2>
+          <span class="badge-count" id="staff-total-count">0 Staff</span>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="filter-bar">
+          <div class="search-input-wrap">
+            <i class="lucide-search"></i>
+            <input type="text" id="staff-search" placeholder="Search doctor, nurse, dept...">
+          </div>
+          <select id="staff-role-filter" class="select-filter">
+            <option value="all">All Roles</option>
+            <option value="doctor">Doctors</option>
+            <option value="nurse">Nurses</option>
+            <option value="tech">Technicians</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
+        <!-- Staff List Container -->
+        <div id="staff-container" class="staff-list"></div>
+      </section>
+
+      <!-- 3. PATIENT REPORTS & FORMS VIEW -->
+      <section id="view-reports" class="view-panel">
+        <div class="section-title">
+          <h2>Patient Forms & Reports</h2>
+          <span class="badge-count" id="reports-total-count">0 Files</span>
+        </div>
+
+        <!-- Search & Category Filter Bar -->
+        <div class="filter-bar">
+          <div class="search-input-wrap">
+            <i class="lucide-search"></i>
+            <input type="text" id="report-search" placeholder="Search patient name, ID, title...">
+          </div>
+          <select id="report-category-filter" class="select-filter">
+            <option value="all">All Categories</option>
+            <option value="radiology">Radiology</option>
+            <option value="lab">Lab Results</option>
+            <option value="consent">Consent Forms</option>
+            <option value="cardiology">Cardiology</option>
+          </select>
+        </div>
+
+        <!-- Reports List Container -->
+        <div id="reports-container" class="reports-grid"></div>
+      </section>
+
+      <!-- 4. LOGS & AUDIT TIMELINE VIEW -->
+      <section id="view-logs" class="view-panel">
+        <div class="section-title">
+          <h2>Clinical & Audit Logs</h2>
+          <button onclick="window.ui.exportLogsCSV()" style="font-size:11px;font-weight:700;color:var(--primary);background:var(--primary-light);border:none;padding:4px 10px;border-radius:var(--radius-full);cursor:pointer;display:flex;align-items:center;gap:4px;">
+            <i class="lucide-file-spread-sheet" style="font-size:12px;"></i> CSV Export
+          </button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <select id="log-type-filter" class="select-filter" style="width:100%;">
+            <option value="all">All Log Types & Categories</option>
+            <option value="warning">Alerts & Warnings Only</option>
+            <option value="vitals">Clinical Vitals Logs</option>
+            <option value="report">Report Upload Logs</option>
+            <option value="staff">Staff Activity Logs</option>
+          </select>
+        </div>
+
+        <!-- Logs Feed Container -->
+        <div id="logs-container" class="logs-timeline"></div>
+      </section>
+
+      <!-- FOOTER CREDIT -->
+      <div class="app-footer-credit">
+        Powered by <span>ElevateIQ-Softtech</span>
+      </div>
+
+    </main>
+
+    <!-- FLOATING ACTION BUTTON -->
+    <button class="fab-btn" onclick="window.ui.openModal('modal-upload')" title="Upload Document / Log Entry">
+      <i class="lucide-plus"></i>
+    </button>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-view="dashboard">
+        <i class="lucide-layout-dashboard"></i>
+        <span>Home</span>
+      </button>
+      
+      <button class="nav-item" data-view="staff">
+        <i class="lucide-user-cog"></i>
+        <span>Staff</span>
+      </button>
+
+      <button class="nav-item" data-view="reports">
+        <i class="lucide-folder-archive"></i>
+        <span>Reports</span>
+      </button>
+
+      <button class="nav-item" data-view="logs">
+        <i class="lucide-clipboard-list"></i>
+        <span>Logs</span>
+      </button>
+    </nav>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ==================== MODALS SHEET ==================== -->
+
+    <!-- MODAL 1: ADD / EDIT STAFF -->
+    <div id="modal-staff" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="form-staff-title">Add New Staff Member</h3>
+          <button class="btn-close-modal" onclick="window.ui.closeModal('modal-staff')">&times;</button>
+        </div>
+        <form id="form-staff">
+          <input type="hidden" id="form-staff-id">
+          
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="staff-input-name" class="form-control" placeholder="e.g. Dr. Jane Smith" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Role</label>
+              <select id="staff-input-role" class="form-control">
+                <option value="Doctor">Doctor</option>
+                <option value="Nurse">Nurse</option>
+                <option value="Lab Tech">Lab Technician</option>
+                <option value="Admin">Admin Staff</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Department *</label>
+              <input type="text" id="staff-input-dept" class="form-control" placeholder="e.g. Cardiology" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="staff-input-email" class="form-control" placeholder="name@hospital.med">
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="text" id="staff-input-phone" class="form-control" placeholder="+1 (555) 000-0000">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Assigned Shift</label>
+            <select id="staff-input-shift" class="form-control">
+              <option value="Morning (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
+              <option value="Day Shift (07:00 - 19:00)">Day Shift (07:00 - 19:00)</option>
+              <option value="Night Shift (19:00 - 07:00)">Night Shift (19:00 - 07:00)</option>
+              <option value="On Call 24/7">On Call 24/7</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary" style="margin-top:10px;">Save Staff Record</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 2: UPLOAD PATIENT FORM / REPORT -->
+    <div id="modal-upload" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3>Upload Patient Form & Medical Report</h3>
+          <button class="btn-close-modal" onclick="window.ui.closeModal('modal-upload')">&times;</button>
+        </div>
+        <form id="form-upload-report">
+          
+          <div class="dropzone" onclick="document.getElementById('file-picker').click()">
+            <i class="lucide-cloud-upload"></i>
+            <div style="font-size:13px;font-weight:700;color:var(--text-main);">Tap to Upload Document or Scan</div>
+            <div style="font-size:11px;color:var(--text-muted);">Supports PDF, PNG, JPG, DICOM (Max 15MB)</div>
+            <input type="file" id="file-picker" style="display:none;" onchange="document.querySelector('.dropzone div').textContent = this.files[0] ? this.files[0].name : 'Tap to Upload Document'">
+          </div>
+
+          <div class="form-group" style="margin-top:14px;">
+            <label>Document Title *</label>
+            <input type="text" id="report-input-title" class="form-control" placeholder="e.g. Abdominal Ultrasound Scan" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Patient Name *</label>
+              <input type="text" id="report-input-patient-name" class="form-control" placeholder="e.g. John Doe" required>
+            </div>
+            <div class="form-group">
+              <label>Patient ID</label>
+              <input type="text" id="report-input-patient-id" class="form-control" placeholder="PAT-2024-xxx">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Category</label>
+              <select id="report-input-category" class="form-control">
+                <option value="Radiology">Radiology / Imaging</option>
+                <option value="Lab Results">Lab Results</option>
+                <option value="Consent Form">Consent Form</option>
+                <option value="Cardiology">Cardiology / ECG</option>
+                <option value="Prescription">Prescription Note</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Assigned Doctor</label>
+              <select id="report-input-doctor" class="form-control">
+                <option value="Dr. Sarah Jenkins">Dr. Sarah Jenkins</option>
+                <option value="Dr. Robert Chen">Dr. Robert Chen</option>
+                <option value="Dr. Amanda Torres">Dr. Amanda Torres</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Status</label>
+              <select id="report-input-status" class="form-control">
+                <option value="Reviewed">Reviewed</option>
+                <option value="Urgent Review">Urgent Review</option>
+                <option value="Approved">Approved</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Uploader Staff Name</label>
+              <input type="text" id="report-input-uploader" class="form-control" value="Marcus Vance, RN">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Report Clinical Summary</label>
+            <textarea id="report-input-summary" class="form-control" rows="2" placeholder="Enter key observations, diagnosis summary, or notes..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">Upload & Log Medical Document</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 3: LOG PATIENT VITALS -->
+    <div id="modal-vitals" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3>Record Patient Vitals & Clinical Round</h3>
+          <button class="btn-close-modal" onclick="window.ui.closeModal('modal-vitals')">&times;</button>
+        </div>
+        <form id="form-vitals">
+          <div class="form-group">
+            <label>Patient Name *</label>
+            <input type="text" id="vitals-patient-name" class="form-control" placeholder="e.g. Eleanor Vance" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Blood Pressure (mmHg)</label>
+              <input type="text" id="vitals-bp" class="form-control" placeholder="e.g. 120/80">
+            </div>
+            <div class="form-group">
+              <label>Heart Rate (bpm)</label>
+              <input type="number" id="vitals-hr" class="form-control" placeholder="e.g. 75">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Oxygen SpO2 (%)</label>
+              <input type="number" id="vitals-spo2" class="form-control" placeholder="e.g. 98">
+            </div>
+            <div class="form-group">
+              <label>Temperature (°F)</label>
+              <input type="text" id="vitals-temp" class="form-control" placeholder="e.g. 98.6">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Attending Nurse / Staff Name</label>
+            <input type="text" id="vitals-nurse-name" class="form-control" value="Marcus Vance, RN">
+          </div>
+
+          <div class="form-group">
+            <label>Nurse Round Notes</label>
+            <textarea id="vitals-notes" class="form-control" rows="2" placeholder="Patient condition, medication administered, or observations..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">Log Patient Vitals</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 4: DOCUMENT PREVIEWER -->
+    <div id="modal-preview" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3>Medical Document Inspector</h3>
+          <button class="btn-close-modal" onclick="window.ui.closeModal('modal-preview')">&times;</button>
+        </div>
+        <div id="preview-modal-body"></div>
+        <button class="btn-primary" onclick="window.ui.closeModal('modal-preview')">Close Viewer</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EMBEDDED COMPLETE JAVASCRIPT LOGIC -->
+  <script>
+    /* --- DATA STORE --- */
+    const DEFAULT_STAFF = [
+      {
+        id: "STF-101",
+        name: "Dr. Sarah Jenkins",
+        role: "Doctor",
+        department: "Cardiology",
+        shiftStatus: "On Duty",
+        email: "s.jenkins@cityhospital.med",
+        phone: "+1 (555) 234-5678",
+        avatar: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&auto=format&fit=crop&q=80",
+        experience: "12 Years",
+        assignedPatients: 8,
+        shift: "Morning (08:00 - 16:00)"
+      },
+      {
+        id: "STF-102",
+        name: "Marcus Vance, RN",
+        role: "Nurse",
+        department: "Emergency Care",
+        shiftStatus: "On Duty",
+        email: "m.vance@cityhospital.med",
+        phone: "+1 (555) 345-6789",
+        avatar: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80",
+        experience: "7 Years",
+        assignedPatients: 14,
+        shift: "Day Shift (07:00 - 19:00)"
+      },
+      {
+        id: "STF-103",
+        name: "Dr. Robert Chen",
+        role: "Doctor",
+        department: "Pediatrics",
+        shiftStatus: "On Call",
+        email: "r.chen@cityhospital.med",
+        phone: "+1 (555) 456-7890",
+        avatar: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=150&auto=format&fit=crop&q=80",
+        experience: "15 Years",
+        assignedPatients: 6,
+        shift: "Night Shift (19:00 - 07:00)"
+      },
+      {
+        id: "STF-104",
+        name: "Elena Rostova",
+        role: "Lab Technician",
+        department: "Radiology & Pathology",
+        shiftStatus: "On Duty",
+        email: "e.rostova@cityhospital.med",
+        phone: "+1 (555) 567-8901",
+        avatar: "https://images.unsplash.com/photo-1594824813566-88855ce78946?w=150&auto=format&fit=crop&q=80",
+        experience: "5 Years",
+        assignedPatients: 0,
+        shift: "Morning (08:00 - 16:00)"
+      },
+      {
+        id: "STF-105",
+        name: "Dr. Amanda Torres",
+        role: "Doctor",
+        department: "Neurology",
+        shiftStatus: "Off Duty",
+        email: "a.torres@cityhospital.med",
+        phone: "+1 (555) 678-9012",
+        avatar: "https://images.unsplash.com/photo-1594824813566-88855ce78946?w=150&auto=format&fit=crop&q=80",
+        experience: "9 Years",
+        assignedPatients: 4,
+        shift: "Off Duty"
+      },
+      {
+        id: "STF-106",
+        name: "David Kim",
+        role: "Admin Staff",
+        department: "Patient Admissions",
+        shiftStatus: "On Duty",
+        email: "d.kim@cityhospital.med",
+        phone: "+1 (555) 789-0123",
+        avatar: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=150&auto=format&fit=crop&q=80",
+        experience: "4 Years",
+        assignedPatients: 0,
+        shift: "General (09:00 - 17:00)"
+      }
+    ];
+
+    const DEFAULT_REPORTS = [
+      {
+        id: "REP-9041",
+        patientId: "PAT-2024-089",
+        patientName: "Eleanor Vance",
+        patientAge: 45,
+        patientGender: "Female",
+        title: "Chest Radiograph X-Ray Report",
+        category: "Radiology",
+        uploadedBy: "Elena Rostova (Lab Tech)",
+        doctorAssigned: "Dr. Sarah Jenkins",
+        uploadDate: "2026-08-04 14:15",
+        fileType: "PDF",
+        fileSize: "3.4 MB",
+        fileUrl: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?w=800&auto=format&fit=crop&q=80",
+        summary: "Bilateral lung expansion within normal limits. Mild costophrenic angle blunting noted on right side.",
+        status: "Reviewed"
+      },
+      {
+        id: "REP-9042",
+        patientId: "PAT-2024-112",
+        patientName: "James Harrison",
+        patientAge: 62,
+        patientGender: "Male",
+        title: "Comprehensive Metabolic Panel & CBC",
+        category: "Lab Results",
+        uploadedBy: "Marcus Vance, RN",
+        doctorAssigned: "Dr. Robert Chen",
+        uploadDate: "2026-08-04 12:30",
+        fileType: "PDF",
+        fileSize: "1.8 MB",
+        fileUrl: "https://images.unsplash.com/photo-1579154204601-01588f351e67?w=800&auto=format&fit=crop&q=80",
+        summary: "Elevated WBC count (14.2 K/uL). Blood glucose slightly elevated at 142 mg/dL.",
+        status: "Urgent Review"
+      },
+      {
+        id: "REP-9043",
+        patientId: "PAT-2024-055",
+        patientName: "Sophia Martinez",
+        patientAge: 29,
+        patientGender: "Female",
+        title: "Informed Surgical Consent Form",
+        category: "Consent Form",
+        uploadedBy: "David Kim (Admin)",
+        doctorAssigned: "Dr. Amanda Torres",
+        uploadDate: "2026-08-04 10:05",
+        fileType: "DOCX",
+        fileSize: "850 KB",
+        fileUrl: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&auto=format&fit=crop&q=80",
+        summary: "Patient and legal guardian signed consent for laparoscopic appendectomy procedure.",
+        status: "Approved"
+      },
+      {
+        id: "REP-9044",
+        patientId: "PAT-2024-089",
+        patientName: "Eleanor Vance",
+        patientAge: 45,
+        patientGender: "Female",
+        title: "12-Lead Electrocardiogram (ECG)",
+        category: "Cardiology",
+        uploadedBy: "Dr. Sarah Jenkins",
+        doctorAssigned: "Dr. Sarah Jenkins",
+        uploadDate: "2026-08-03 16:45",
+        fileType: "PNG",
+        fileSize: "2.1 MB",
+        fileUrl: "https://images.unsplash.com/photo-1516549655169-df83a0774514?w=800&auto=format&fit=crop&q=80",
+        summary: "Normal sinus rhythm at 72 bpm. PR interval 160ms. QRS duration 88ms.",
+        status: "Archived"
+      }
+    ];
+
+    const DEFAULT_LOGS = [
+      {
+        id: "LOG-5001",
+        timestamp: "2026-08-04 14:15:22",
+        type: "Report Upload",
+        category: "Radiology",
+        user: "Elena Rostova",
+        role: "Lab Tech",
+        details: "Uploaded 'Chest Radiograph X-Ray Report' for Patient Eleanor Vance (PAT-2024-089)",
+        severity: "info"
+      },
+      {
+        id: "LOG-5002",
+        timestamp: "2026-08-04 13:40:10",
+        type: "Vitals Recorded",
+        category: "Clinical",
+        user: "Marcus Vance, RN",
+        role: "Nurse",
+        details: "Vitals logged for James Harrison: BP 138/88 mmHg, HR 84 bpm, SpO2 98%, Temp 98.6°F",
+        severity: "info"
+      },
+      {
+        id: "LOG-5003",
+        timestamp: "2026-08-04 12:30:00",
+        type: "Report Upload",
+        category: "Lab Results",
+        user: "Marcus Vance, RN",
+        role: "Nurse",
+        details: "Uploaded 'Comprehensive Metabolic Panel' for Patient James Harrison (PAT-2024-112). Flagged for Urgent Review.",
+        severity: "warning"
+      },
+      {
+        id: "LOG-5004",
+        timestamp: "2026-08-04 08:00:00",
+        type: "Shift Change",
+        category: "Staff Management",
+        user: "System Administrator",
+        role: "Admin",
+        details: "Morning Shift initiated. 4 staff members marked On Duty.",
+        severity: "info"
+      },
+      {
+        id: "LOG-5005",
+        timestamp: "2026-08-03 17:10:45",
+        type: "Staff Added",
+        category: "Staff Management",
+        user: "David Kim",
+        role: "Admin Staff",
+        details: "Added new staff member: Elena Rostova (Lab Technician - Radiology)",
+        severity: "info"
+      }
+    ];
+
+    class DataStore {
+      constructor() {
+        this.init();
+      }
+
+      init() {
+        if (!localStorage.getItem("HM_STAFF")) {
+          localStorage.setItem("HM_STAFF", JSON.stringify(DEFAULT_STAFF));
+        }
+        if (!localStorage.getItem("HM_REPORTS")) {
+          localStorage.setItem("HM_REPORTS", JSON.stringify(DEFAULT_REPORTS));
+        }
+        if (!localStorage.getItem("HM_LOGS")) {
+          localStorage.setItem("HM_LOGS", JSON.stringify(DEFAULT_LOGS));
+        }
+      }
+
+      getStaff() {
+        try {
+          return JSON.parse(localStorage.getItem("HM_STAFF")) || DEFAULT_STAFF;
+        } catch (e) {
+          return DEFAULT_STAFF;
+        }
+      }
+
+      saveStaff(staffArray) {
+        localStorage.setItem("HM_STAFF", JSON.stringify(staffArray));
+      }
+
+      addStaff(member) {
+        const staff = this.getStaff();
+        const newMember = {
+          id: `STF-${Math.floor(100 + Math.random() * 900)}`,
+          assignedPatients: 0,
+          ...member
+        };
+        staff.unshift(newMember);
+        this.saveStaff(staff);
+        this.addLog({
+          type: "Staff Added",
+          category: "Staff Management",
+          user: "Current User",
+          role: "Admin",
+          details: `Added new staff: ${newMember.name} (${newMember.role} - ${newMember.department})`,
+          severity: "info"
+        });
+        return newMember;
+      }
+
+      updateStaff(id, updatedData) {
+        let staff = this.getStaff();
+        const idx = staff.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          staff[idx] = { ...staff[idx], ...updatedData };
+          this.saveStaff(staff);
+          this.addLog({
+            type: "Staff Updated",
+            category: "Staff Management",
+            user: "Current User",
+            role: "Admin",
+            details: `Updated records for ${staff[idx].name} (${staff[idx].id})`,
+            severity: "info"
+          });
+          return staff[idx];
+        }
+        return null;
+      }
+
+      deleteStaff(id) {
+        let staff = this.getStaff();
+        const target = staff.find(s => s.id === id);
+        staff = staff.filter(s => s.id !== id);
+        this.saveStaff(staff);
+        if (target) {
+          this.addLog({
+            type: "Staff Removed",
+            category: "Staff Management",
+            user: "Current User",
+            role: "Admin",
+            details: `Removed staff member: ${target.name} (${id})`,
+            severity: "warning"
+          });
+        }
+      }
+
+      getReports() {
+        try {
+          return JSON.parse(localStorage.getItem("HM_REPORTS")) || DEFAULT_REPORTS;
+        } catch (e) {
+          return DEFAULT_REPORTS;
+        }
+      }
+
+      saveReports(reportsArray) {
+        localStorage.setItem("HM_REPORTS", JSON.stringify(reportsArray));
+      }
+
+      addReport(reportData) {
+        const reports = this.getReports();
+        const now = new Date();
+        const dateStr = now.toISOString().replace("T", " ").substring(0, 16);
+        
+        const newReport = {
+          id: `REP-${Math.floor(9000 + Math.random() * 999)}`,
+          uploadDate: dateStr,
+          status: "Reviewed",
+          ...reportData
+        };
+        
+        reports.unshift(newReport);
+        this.saveReports(reports);
+        this.addLog({
+          type: "Report Upload",
+          category: newReport.category || "General",
+          user: newReport.uploadedBy || "Current User",
+          role: "Medical Staff",
+          details: `Uploaded document '${newReport.title}' for Patient ${newReport.patientName} (${newReport.patientId})`,
+          severity: newReport.status === "Urgent Review" ? "warning" : "info"
+        });
+        return newReport;
+      }
+
+      deleteReport(id) {
+        let reports = this.getReports();
+        const target = reports.find(r => r.id === id);
+        reports = reports.filter(r => r.id !== id);
+        this.saveReports(reports);
+        if (target) {
+          this.addLog({
+            type: "Report Deleted",
+            category: "Record Removal",
+            user: "Current User",
+            role: "Admin",
+            details: `Deleted document '${target.title}' (${id})`,
+            severity: "warning"
+          });
+        }
+      }
+
+      getLogs() {
+        try {
+          return JSON.parse(localStorage.getItem("HM_LOGS")) || DEFAULT_LOGS;
+        } catch (e) {
+          return DEFAULT_LOGS;
+        }
+      }
+
+      addLog(logData) {
+        const logs = this.getLogs();
+        const now = new Date();
+        const dateStr = now.toISOString().replace("T", " ").substring(0, 19);
+
+        const newLog = {
+          id: `LOG-${Math.floor(5000 + Math.random() * 9000)}`,
+          timestamp: dateStr,
+          severity: "info",
+          ...logData
+        };
+
+        logs.unshift(newLog);
+        localStorage.setItem("HM_LOGS", JSON.stringify(logs));
+        return newLog;
+      }
+
+      exportLogsCSV() {
+        const logs = this.getLogs();
+        if (!logs.length) return "";
+        
+        const headers = ["Log ID", "Timestamp", "Type", "Category", "User", "Role", "Details", "Severity"];
+        const rows = logs.map(l => [
+          l.id,
+          `"${l.timestamp}"`,
+          `"${l.type}"`,
+          `"${l.category}"`,
+          `"${l.user}"`,
+          `"${l.role}"`,
+          `"${l.details.replace(/"/g, '""')}"`,
+          l.severity
+        ]);
+
+        return [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      }
+    }
+
+    window.store = new DataStore();
+
+    /* --- UI MANAGER --- */
+    class UIManager {
+      constructor() {
+        this.currentView = 'dashboard';
+        this.staffFilterRole = 'all';
+        this.staffSearchQuery = '';
+        this.reportFilterCategory = 'all';
+        this.reportSearchQuery = '';
+        this.logFilterType = 'all';
+      }
+
+      init() {
+        this.renderView(this.currentView);
+      }
+
+      switchView(viewName) {
+        this.currentView = viewName;
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === viewName);
+        });
+        document.querySelectorAll('.view-panel').forEach(panel => {
+          panel.classList.toggle('active', panel.id === `view-${viewName}`);
+        });
+        this.renderView(viewName);
+      }
+
+      renderView(viewName) {
+        switch (viewName) {
+          case 'dashboard':
+            this.renderDashboard();
+            break;
+          case 'staff':
+            this.renderStaff();
+            break;
+          case 'reports':
+            this.renderReports();
+            break;
+          case 'logs':
+            this.renderLogs();
+            break;
+        }
+      }
+
+      renderDashboard() {
+        const staff = window.store.getStaff();
+        const reports = window.store.getReports();
+        const logs = window.store.getLogs();
+
+        const onDutyCount = staff.filter(s => s.shiftStatus === 'On Duty').length;
+        const urgentReportsCount = reports.filter(r => r.status === 'Urgent Review').length;
+
+        document.getElementById('stat-staff-count').textContent = staff.length;
+        document.getElementById('stat-onduty-count').textContent = onDutyCount;
+        document.getElementById('stat-reports-count').textContent = reports.length;
+        document.getElementById('stat-urgent-count').textContent = urgentReportsCount;
+
+        const recentReportsList = document.getElementById('dash-recent-reports');
+        if (recentReportsList) {
+          const top3 = reports.slice(0, 3);
+          recentReportsList.innerHTML = top3.map(r => `
+            <div class="report-card" onclick="window.ui.openPreviewModal('${r.id}')" style="cursor:pointer;">
+              <div class="report-thumb">
+                <i class="lucide-${r.category === 'Radiology' ? 'file-image' : 'file-text'}" style="font-size:22px;color:var(--primary);"></i>
+                <span class="report-type-badge">${r.fileType}</span>
+              </div>
+              <div class="report-details">
+                <div class="report-title">${this.escapeHTML(r.title)}</div>
+                <div class="report-sub">
+                  <span class="patient-tag">${this.escapeHTML(r.patientName)}</span>
+                  <span>• ${r.uploadDate.split(' ')[0]}</span>
+                </div>
+                <span class="report-status ${r.status.replace(' ', '-')}">${r.status}</span>
+              </div>
+            </div>
+          `).join('') || '<p style="color:var(--text-muted);font-size:12px;">No reports available.</p>';
+        }
+
+        const recentLogsList = document.getElementById('dash-recent-logs');
+        if (recentLogsList) {
+          const top4 = logs.slice(0, 4);
+          recentLogsList.innerHTML = top4.map(l => `
+            <div class="log-item ${l.severity}">
+              <div class="log-header">
+                <span class="log-type">${l.type} (${l.category})</span>
+                <span class="log-time">${l.timestamp.split(' ')[1] || ''}</span>
+              </div>
+              <div class="log-desc">${this.escapeHTML(l.details)}</div>
+              <span class="log-user">By ${this.escapeHTML(l.user)} (${l.role})</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      renderStaff() {
+        const staffListEl = document.getElementById('staff-container');
+        if (!staffListEl) return;
+
+        let staff = window.store.getStaff();
+
+        if (this.staffFilterRole !== 'all') {
+          staff = staff.filter(s => s.role.toLowerCase().includes(this.staffFilterRole.toLowerCase()));
+        }
+        if (this.staffSearchQuery.trim()) {
+          const q = this.staffSearchQuery.toLowerCase();
+          staff = staff.filter(s => s.name.toLowerCase().includes(q) || s.department.toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
+        }
+
+        document.getElementById('staff-total-count').textContent = `${staff.length} Staff`;
+
+        if (!staff.length) {
+          staffListEl.innerHTML = `
+            <div style="text-align:center;padding:40px 20px;color:var(--text-muted);">
+              <i class="lucide-user-x" style="font-size:36px;margin-bottom:8px;opacity:0.5;"></i>
+              <p style="font-size:13px;font-weight:600;">No staff members found matching criteria.</p>
+            </div>
+          `;
+          return;
+        }
+
+        staffListEl.innerHTML = staff.map(s => `
+          <div class="staff-card">
+            <div class="staff-avatar-wrap">
+              <img src="${s.avatar}" alt="${this.escapeHTML(s.name)}" class="staff-avatar" onerror="this.src='https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=150&auto=format&fit=crop&q=80'">
+              <div class="status-dot ${s.shiftStatus.toLowerCase().replace(' ', '-')}" title="${s.shiftStatus}"></div>
+            </div>
+            <div class="staff-info">
+              <div class="staff-name">${this.escapeHTML(s.name)}</div>
+              <div class="staff-meta">
+                <span class="role-badge ${s.role.replace(' ', '-')}">${s.role}</span>
+                <span>${this.escapeHTML(s.department)}</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+                Shift: ${s.shift} | Patients: <strong>${s.assignedPatients}</strong>
+              </div>
+            </div>
+            <div class="staff-actions">
+              <button class="btn-mini" onclick="window.ui.toggleStaffShift('${s.id}')" title="Toggle Duty Status">
+                <i class="lucide-rotate-cw" style="font-size:14px;"></i>
+              </button>
+              <button class="btn-mini" onclick="window.ui.openEditStaffModal('${s.id}')" title="Edit Employee">
+                <i class="lucide-edit-3" style="font-size:14px;"></i>
+              </button>
+              <button class="btn-mini" onclick="window.ui.confirmDeleteStaff('${s.id}')" title="Remove Staff">
+                <i class="lucide-trash-2" style="font-size:14px;color:#EF4444;"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      toggleStaffShift(id) {
+        const staff = window.store.getStaff();
+        const target = staff.find(s => s.id === id);
+        if (target) {
+          const statuses = ['On Duty', 'On Call', 'Off Duty'];
+          const currentIdx = statuses.indexOf(target.shiftStatus);
+          const nextStatus = statuses[(currentIdx + 1) % statuses.length];
+          window.store.updateStaff(id, { shiftStatus: nextStatus });
+          this.showToast(`${target.name} status changed to ${nextStatus}`, 'info');
+          this.renderStaff();
+        }
+      }
+
+      renderReports() {
+        const reportsListEl = document.getElementById('reports-container');
+        if (!reportsListEl) return;
+
+        let reports = window.store.getReports();
+
+        if (this.reportFilterCategory !== 'all') {
+          reports = reports.filter(r => r.category.toLowerCase().includes(this.reportFilterCategory.toLowerCase()));
+        }
+        if (this.reportSearchQuery.trim()) {
+          const q = this.reportSearchQuery.toLowerCase();
+          reports = reports.filter(r => r.title.toLowerCase().includes(q) || r.patientName.toLowerCase().includes(q) || r.patientId.toLowerCase().includes(q));
+        }
+
+        document.getElementById('reports-total-count').textContent = `${reports.length} Files`;
+
+        if (!reports.length) {
+          reportsListEl.innerHTML = `
+            <div style="text-align:center;padding:40px 20px;color:var(--text-muted);">
+              <i class="lucide-folder-open" style="font-size:36px;margin-bottom:8px;opacity:0.5;"></i>
+              <p style="font-size:13px;font-weight:600;">No medical reports found.</p>
+            </div>
+          `;
+          return;
+        }
+
+        reportsListEl.innerHTML = reports.map(r => `
+          <div class="report-card">
+            <div class="report-thumb" onclick="window.ui.openPreviewModal('${r.id}')" style="cursor:pointer;">
+              <img src="${r.fileUrl}" alt="Preview" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+              <i class="lucide-file-text" style="font-size:24px;color:var(--primary);display:none;"></i>
+              <span class="report-type-badge">${r.fileType}</span>
+            </div>
+            <div class="report-details">
+              <div class="report-title" onclick="window.ui.openPreviewModal('${r.id}')" style="cursor:pointer;">${this.escapeHTML(r.title)}</div>
+              <div class="report-sub">
+                <span class="patient-tag">${this.escapeHTML(r.patientName)} (${r.patientId})</span>
+                <span>Category: <strong>${r.category}</strong></span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+                <span class="report-status ${r.status.replace(' ', '-')}">${r.status}</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-mini" onclick="window.ui.openPreviewModal('${r.id}')" title="View Document">
+                    <i class="lucide-eye" style="font-size:14px;"></i>
+                  </button>
+                  <button class="btn-mini" onclick="window.ui.deleteReport('${r.id}')" title="Delete Report">
+                    <i class="lucide-trash-2" style="font-size:14px;color:#EF4444;"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      deleteReport(id) {
+        if (confirm('Are you sure you want to remove this medical document?')) {
+          window.store.deleteReport(id);
+          this.showToast('Document deleted', 'warning');
+          this.renderReports();
+        }
+      }
+
+      renderLogs() {
+        const logsListEl = document.getElementById('logs-container');
+        if (!logsListEl) return;
+
+        let logs = window.store.getLogs();
+
+        if (this.logFilterType !== 'all') {
+          logs = logs.filter(l => l.severity === this.logFilterType || l.category.toLowerCase().includes(this.logFilterType.toLowerCase()));
+        }
+
+        if (!logs.length) {
+          logsListEl.innerHTML = `
+            <div style="text-align:center;padding:40px 20px;color:var(--text-muted);">
+              <i class="lucide-clipboard-x" style="font-size:36px;margin-bottom:8px;opacity:0.5;"></i>
+              <p style="font-size:13px;font-weight:600;">No activity logs recorded.</p>
+            </div>
+          `;
+          return;
+        }
+
+        logsListEl.innerHTML = logs.map(l => `
+          <div class="log-item ${l.severity}">
+            <div class="log-header">
+              <span class="log-type">${l.type} (${l.category})</span>
+              <span class="log-time">${l.timestamp}</span>
+            </div>
+            <div class="log-desc">${this.escapeHTML(l.details)}</div>
+            <span class="log-user">Logged by: ${this.escapeHTML(l.user)} [${l.role}]</span>
+          </div>
+        `).join('');
+      }
+
+      exportLogsCSV() {
+        const csvContent = window.store.exportLogsCSV();
+        if (!csvContent) {
+          this.showToast('No logs available to export.', 'warning');
+          return;
+        }
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `Hospital_Audit_Logs_${new Date().toISOString().substring(0,10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        this.showToast('Audit logs exported to CSV file!', 'info');
+      }
+
+      openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) modal.classList.add('active');
+      }
+
+      closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) modal.classList.remove('active');
+      }
+
+      openAddStaffModal() {
+        document.getElementById('form-staff-title').textContent = 'Add New Staff Member';
+        document.getElementById('form-staff-id').value = '';
+        document.getElementById('staff-input-name').value = '';
+        document.getElementById('staff-input-role').value = 'Doctor';
+        document.getElementById('staff-input-dept').value = 'General Medicine';
+        document.getElementById('staff-input-email').value = '';
+        document.getElementById('staff-input-phone').value = '';
+        document.getElementById('staff-input-shift').value = 'Morning (08:00 - 16:00)';
+        this.openModal('modal-staff');
+      }
+
+      openEditStaffModal(id) {
+        const staff = window.store.getStaff();
+        const member = staff.find(s => s.id === id);
+        if (!member) return;
+
+        document.getElementById('form-staff-title').textContent = 'Edit Staff Member';
+        document.getElementById('form-staff-id').value = member.id;
+        document.getElementById('staff-input-name').value = member.name;
+        document.getElementById('staff-input-role').value = member.role;
+        document.getElementById('staff-input-dept').value = member.department;
+        document.getElementById('staff-input-email').value = member.email;
+        document.getElementById('staff-input-phone').value = member.phone;
+        document.getElementById('staff-input-shift').value = member.shift;
+        this.openModal('modal-staff');
+      }
+
+      confirmDeleteStaff(id) {
+        if (confirm('Are you sure you want to remove this staff member from records?')) {
+          window.store.deleteStaff(id);
+          this.showToast('Staff member removed', 'warning');
+          this.renderStaff();
+        }
+      }
+
+      openPreviewModal(reportId) {
+        const reports = window.store.getReports();
+        const report = reports.find(r => r.id === reportId);
+        if (!report) return;
+
+        const previewContainer = document.getElementById('preview-modal-body');
+        previewContainer.innerHTML = `
+          <div style="text-align:center;margin-bottom:16px;">
+            <img src="${report.fileUrl}" alt="Medical Report" style="max-width:100%;max-height:240px;border-radius:var(--radius-md);border:1px solid var(--border);" onerror="this.style.display='none'">
+          </div>
+          <div style="background:var(--surface-alt);padding:14px;border-radius:var(--radius-md);margin-bottom:14px;">
+            <h4 style="font-size:15px;font-weight:700;margin-bottom:6px;">${this.escapeHTML(report.title)}</h4>
+            <p style="font-size:12px;color:var(--text-soft);margin-bottom:8px;">${this.escapeHTML(report.summary)}</p>
+            <div style="font-size:11px;color:var(--text-muted);display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <div>Patient: <strong>${this.escapeHTML(report.patientName)}</strong></div>
+              <div>Patient ID: <strong>${report.patientId}</strong></div>
+              <div>Category: <strong>${report.category}</strong></div>
+              <div>Status: <strong class="report-status ${report.status.replace(' ', '-')}">${report.status}</strong></div>
+              <div>Uploaded By: <strong>${this.escapeHTML(report.uploadedBy)}</strong></div>
+              <div>Date: <strong>${report.uploadDate}</strong></div>
+            </div>
+          </div>
+        `;
+        this.openModal('modal-preview');
+      }
+
+      showToast(message, type = 'info') {
+        const toastContainer = document.getElementById('toast-container');
+        if (!toastContainer) return;
+
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="lucide-check-circle" style="color:var(--primary);"></i> <span>${this.escapeHTML(message)}</span>`;
+        toastContainer.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-10px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      escapeHTML(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+    }
+
+    window.ui = new UIManager();
+
+    /* --- APP INITIALIZATION --- */
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+
+      window.ui.init();
+
+      function updateClock() {
+        const clockEl = document.getElementById('header-clock');
+        if (clockEl) {
+          const now = new Date();
+          clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetView = btn.dataset.view;
+          window.ui.switchView(targetView);
+        });
+      });
+
+      const staffSearchInput = document.getElementById('staff-search');
+      if (staffSearchInput) {
+        staffSearchInput.addEventListener('input', (e) => {
+          window.ui.staffSearchQuery = e.target.value;
+          window.ui.renderStaff();
+        });
+      }
+
+      const staffRoleFilter = document.getElementById('staff-role-filter');
+      if (staffRoleFilter) {
+        staffRoleFilter.addEventListener('change', (e) => {
+          window.ui.staffFilterRole = e.target.value;
+          window.ui.renderStaff();
+        });
+      }
+
+      const reportSearchInput = document.getElementById('report-search');
+      if (reportSearchInput) {
+        reportSearchInput.addEventListener('input', (e) => {
+          window.ui.reportSearchQuery = e.target.value;
+          window.ui.renderReports();
+        });
+      }
+
+      const reportCategoryFilter = document.getElementById('report-category-filter');
+      if (reportCategoryFilter) {
+        reportCategoryFilter.addEventListener('change', (e) => {
+          window.ui.reportFilterCategory = e.target.value;
+          window.ui.renderReports();
+        });
+      }
+
+      const logTypeFilter = document.getElementById('log-type-filter');
+      if (logTypeFilter) {
+        logTypeFilter.addEventListener('change', (e) => {
+          window.ui.logFilterType = e.target.value;
+          window.ui.renderLogs();
+        });
+      }
+
+      const staffForm = document.getElementById('form-staff');
+      if (staffForm) {
+        staffForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('form-staff-id').value;
+          const name = document.getElementById('staff-input-name').value.trim();
+          const role = document.getElementById('staff-input-role').value;
+          const dept = document.getElementById('staff-input-dept').value.trim();
+          const email = document.getElementById('staff-input-email').value.trim();
+          const phone = document.getElementById('staff-input-phone').value.trim();
+          const shift = document.getElementById('staff-input-shift').value;
+
+          if (!name || !dept) return;
+
+          if (id) {
+            window.store.updateStaff(id, { name, role, department: dept, email, phone, shift });
+            window.ui.showToast(`Updated record for ${name}`, 'info');
+          } else {
+            const newStaff = window.store.addStaff({
+              name,
+              role,
+              department: dept,
+              email,
+              phone,
+              shift,
+              shiftStatus: 'On Duty',
+              avatar: `https://images.unsplash.com/photo-${1537368910025 + Math.floor(Math.random()*1000)}?w=150&auto=format&fit=crop&q=80`
+            });
+            window.ui.showToast(`Added new ${role}: ${newStaff.name}`, 'info');
+          }
+
+          window.ui.closeModal('modal-staff');
+          window.ui.renderStaff();
+        });
+      }
+
+      const reportForm = document.getElementById('form-upload-report');
+      if (reportForm) {
+        reportForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('report-input-title').value.trim();
+          const category = document.getElementById('report-input-category').value;
+          const patientName = document.getElementById('report-input-patient-name').value.trim();
+          const patientId = document.getElementById('report-input-patient-id').value.trim();
+          const doctorAssigned = document.getElementById('report-input-doctor').value;
+          const status = document.getElementById('report-input-status').value;
+          const summary = document.getElementById('report-input-summary').value.trim();
+          const uploader = document.getElementById('report-input-uploader').value.trim() || 'Marcus Vance, RN';
+
+          if (!title || !patientName) return;
+
+          const sampleImages = [
+            "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?w=800&auto=format&fit=crop&q=80",
+            "https://images.unsplash.com/photo-1579154204601-01588f351e67?w=800&auto=format&fit=crop&q=80",
+            "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&auto=format&fit=crop&q=80"
+          ];
+          const randomImg = sampleImages[Math.floor(Math.random() * sampleImages.length)];
+
+          const newReport = window.store.addReport({
+            title,
+            category,
+            patientName,
+            patientId: patientId || `PAT-2024-${Math.floor(100+Math.random()*800)}`,
+            doctorAssigned,
+            status,
+            summary: summary || 'Document uploaded and logged into hospital EMR records.',
+            uploadedBy: uploader,
+            fileType: category === 'Radiology' ? 'PNG' : 'PDF',
+            fileSize: `${(Math.random() * 3 + 0.5).toFixed(1)} MB`,
+            fileUrl: randomImg
+          });
+
+          window.ui.showToast(`Uploaded '${newReport.title}' for ${newReport.patientName}`, 'info');
+          window.ui.closeModal('modal-upload');
+          reportForm.reset();
+          window.ui.switchView('reports');
+        });
+      }
+
+      const vitalsForm = document.getElementById('form-vitals');
+      if (vitalsForm) {
+        vitalsForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const patientName = document.getElementById('vitals-patient-name').value.trim();
+          const bp = document.getElementById('vitals-bp').value.trim();
+          const hr = document.getElementById('vitals-hr').value.trim();
+          const spo2 = document.getElementById('vitals-spo2').value.trim();
+          const temp = document.getElementById('vitals-temp').value.trim();
+          const notes = document.getElementById('vitals-notes').value.trim();
+          const nurseName = document.getElementById('vitals-nurse-name').value.trim() || 'Marcus Vance, RN';
+
+          if (!patientName) return;
+
+          const details = `Vitals logged for ${patientName}: BP ${bp || '120/80'} mmHg, HR ${hr || '75'} bpm, SpO2 ${spo2 || '99'}%, Temp ${temp || '98.6'}°F. Notes: ${notes || 'Normal progress'}`;
+
+          window.store.addLog({
+            type: 'Vitals Recorded',
+            category: 'Clinical Rounds',
+            user: nurseName,
+            role: 'Nurse',
+            details: details,
+            severity: (hr > 110 || spo2 < 95) ? 'warning' : 'info'
+          });
+
+          window.ui.showToast(`Logged clinical vitals for ${patientName}`, 'info');
+          window.ui.closeModal('modal-vitals');
+          vitalsForm.reset();
+          window.ui.switchView('logs');
+        });
+      }
+
+      const toggleFrameBtn = document.getElementById('toggle-frame-btn');
+      if (toggleFrameBtn) {
+        toggleFrameBtn.addEventListener('click', () => {
+          document.body.classList.toggle('full-screen-mode');
+          const isFull = document.body.classList.contains('full-screen-mode');
+          toggleFrameBtn.title = isFull ? 'Switch to Mobile Frame Mode' : 'Switch to Full Screen Mode';
+          window.ui.showToast(isFull ? 'Switched to Full Screen Mode' : 'Switched to Mobile Shell Mode', 'info');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

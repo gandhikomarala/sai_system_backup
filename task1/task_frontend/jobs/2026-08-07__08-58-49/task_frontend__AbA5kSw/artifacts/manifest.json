@@ -1,0 +1,8 @@
+[
+  {
+    "source": "/app/output/",
+    "destination": "artifacts/output",
+    "type": "directory",
+    "status": "ok"
+  }
+]

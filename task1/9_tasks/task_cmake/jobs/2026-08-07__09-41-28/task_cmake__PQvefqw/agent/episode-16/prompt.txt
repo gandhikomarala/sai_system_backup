@@ -1,0 +1,14 @@
+New Terminal Output:
+
+root@d9893cb81821:/app# rm -rf /app/build && cmake -B /app/build -S /app > /tmp/c.log 2>&1 && cmake --build /app/build > /tmp/b.log 2>&1; echo rc=$?; tail -3 /t
+mp/b.log
+rc=0
+[ 66%] Building CXX object CMakeFiles/polynest_auditor.dir/src/geometry.cpp.o
+[100%] Linking CXX executable polynest_auditor
+[100%] Built target polynest_auditor
+root@d9893cb81821:/app# /app/build/polynest_auditor /app/docs/floorplan_spec.md /app/audit_report.json; echo rc=$?
+rc=0
+root@d9893cb81821:/app# cd /app && python3 -m pytest tests/ -q 2>&1 | tail -5
+...                                                                      [100%]
+3 passed in 0.07s
+root@d9893cb81821:/app#

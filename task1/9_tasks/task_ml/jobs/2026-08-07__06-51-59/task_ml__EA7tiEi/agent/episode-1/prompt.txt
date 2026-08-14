@@ -1,0 +1,41 @@
+New Terminal Output:
+root@c05b4b273b83:/app# ls -la /app
+total 7348
+drwxr-xr-x 1 root root    4096 Aug  7 06:46 .
+drwxr-xr-x 1 root root    4096 Aug  7 06:52 ..
+drwxrwxrwx 2 root root    4096 Aug  7 06:45 api_fixtures
+-rwxr-xr-x 1 root root 7497486 Aug  7 06:46 eval-harness
+-rwxrwxrwx 1 root root      29 Aug  3 09:50 go.mod
+-rwxrwxrwx 1 root root    1063 Aug  3 09:50 main.go
+drwxrwxrwx 4 root root    4096 Aug  3 09:50 pkg
+root@c05b4b273b83:/app# find /app -type f | head -100
+/app/eval-harness
+/app/main.go
+/app/pkg/harness/harness.go
+/app/pkg/mlflow/client.go
+/app/go.mod
+/app/api_fixtures/eval_requests.ndjson
+root@c05b4b273b83:/app#
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

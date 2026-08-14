@@ -1,0 +1,10 @@
+{
+  "analysis": "python not found; try python3.",
+  "plan": "Run pytest with python3.",
+  "commands": [
+    {
+      "keystrokes": "python3 -m pytest tests -q 2>&1 | tail -30\n",
+      "duration": 20
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "analysis": "Fresh terminal at /app. Need to explore the project structure, tests, schema, and source files.",
+  "plan": "List files, view CMakeLists.txt, sources, docs, schema, and tests to understand requirements.",
+  "commands": [
+    {
+      "keystrokes": "ls -la /app\n",
+      "duration": 0.2
+    },
+    {
+      "keystrokes": "ls -R /app/src /app/docs /app/schemas /app/tests 2>/dev/null | head -50\n",
+      "duration": 0.2
+    },
+    {
+      "keystrokes": "cat /app/CMakeLists.txt\n",
+      "duration": 0.2
+    }
+  ]
+}

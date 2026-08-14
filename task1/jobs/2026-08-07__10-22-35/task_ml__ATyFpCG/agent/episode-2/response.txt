@@ -1,0 +1,7 @@
+{
+  "analysis": "I see the code. Issues include dropping underscore-prefixed metadata, omitempty arrays, timestamp handling. Need to see the mock server validation rules and any tests to know exact expectations.",
+  "plan": "Search the filesystem for the mock MLflow server and test scripts.",
+  "commands": [
+    {"keystrokes": "ls -la /tmp /; find / -name '*mlflow*' -not -path '/proc/*' -not -path '/sys/*' 2>/dev/null | head -40\n", "duration": 3}
+  ]
+}

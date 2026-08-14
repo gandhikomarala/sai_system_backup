@@ -1,0 +1,32 @@
+version = "2.0"
+name = "harden-terraform-defaults-go-worker"
+category = "Security"
+subcategory = "AppSec"
+difficulty = "frontier"
+languages = [ "go", "bash"]
+tags = [ "terraform", "go", "s3-security", "cloudfront", "log-parsing"]
+expert_time_estimate_hours = 2
+artifacts = [ "/app"]
+author_name = "anonymous"
+author_email = "anonymous@example.com"
+difficulty_explanation = "Terminus 3 standard task."
+solution_explanation = "Terminus 3 standard solution."
+verification_explanation = "Terminus 3 test harness."
+relevant_experience = "General software engineering."
+
+[package]
+name = "security-bench/task_terraform"
+
+[verifier]
+timeout_sec = 450.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+network_mode = "public"
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

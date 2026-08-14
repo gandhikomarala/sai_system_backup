@@ -1,0 +1,8 @@
+{
+  "analysis": "Build works and all runs are accepted, but gofmt flags pkg/harness/harness.go. I should verify that file wasn't corrupted by the earlier mangled heredoc attempt before finalizing.",
+  "plan": "Inspect harness.go and gofmt diff; format it if it's just whitespace.",
+  "commands": [
+    {"keystrokes": "cat -A pkg/harness/harness.go | head -20\n", "duration": 0.3},
+    {"keystrokes": "gofmt -d pkg/harness/harness.go | head -40\n", "duration": 0.5}
+  ]
+}

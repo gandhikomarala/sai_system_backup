@@ -1,0 +1,5 @@
+This project recovers a multi-tenant Redis frontend boot cache for an e-commerce storefront after a database migration crash. The system reconstructs the page hydration cache from a damaged Redis AOF export and a production SQLite database. The Python package in /app/src/bootcache includes aof_parser.py for parsing multi-type RESP streams, sql_loader.py for relational SQLite tree queries, reconciler.py for TTL eviction and component hash synthesis, and cli.py for generating the recovery manifest.
+
+The verifier tests this code in a separate container without running a Redis server. It checks if /app/output/cache_manifest.json contains required JSON metadata, tests if RESP parsing recovers cleanly from corrupt framing headers, verifies TTL expiration filtering, checks recursive category tree construction, asserts tenant variant override application, and validates the SHA-256 checksum.
+
+This task is rated as advanced/frontier difficulty due to complex stream protocol parsing, relational tree JOINs, TTL eviction arithmetic, component digest calculation, and multi-source cache reconciliation constraints.

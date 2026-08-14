@@ -1,0 +1,5 @@
+path	component_name
+/about	Sidebar
+/about->details	Navbar
+/home	Navbar
+/home/settings	Footer

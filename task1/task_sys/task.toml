@@ -1,0 +1,32 @@
+version = "2.0"
+name = "reconcile-homebrew-formula-deps-git-tags-c"
+category = "Software"
+subcategory = "Systems"
+difficulty = "frontier"
+languages = [ "c", "bash", "python"]
+tags = [ "c", "homebrew", "git", "dependencies", "ndjson", "systems"]
+expert_time_estimate_hours = 2
+author_name = "K Gandhi"
+author_email = "komaralagandhi@gmail.com"
+difficulty_explanation = "Requires resolving transitive C dependencies via JSON and topological sorting."
+solution_explanation = "Implements a recursive directed acyclic graph sort over JSON formula artifacts."
+verification_explanation = "Ensures output topological sorted order."
+relevant_experience = "C programming, JSON parsing, DAG sorting."
+artifacts = [ "/app"]
+
+[package]
+name = "security-bench/task_sys"
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+network_mode = "public"
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

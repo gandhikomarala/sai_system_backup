@@ -1,0 +1,126 @@
+{
+    "id": "170e33af-2a5d-4fc2-a052-62f739f00ed8",
+    "task_name": "task_cmake",
+    "trial_name": "task_cmake__PQvefqw",
+    "trial_uri": "file:///mnt/c/Users/balas/OneDrive/Documents/task1/task_cmake/jobs/2026-08-07__09-41-28/task_cmake__PQvefqw",
+    "task_id": {
+        "path": "."
+    },
+    "source": null,
+    "task_checksum": "349d72d847a7796ef85e3de94dc1eca64d16694604313ec5a552f01c191f2d2c",
+    "config": {
+        "task": {
+            "path": ".",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "task_cmake__PQvefqw",
+        "trials_dir": "jobs/2026-08-07__09-41-28",
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "anthropic/@anthropic/claude-opus-5",
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {},
+            "env": {}
+        },
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "suppress_override_warnings": false,
+            "mounts": null,
+            "env": {},
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {},
+            "disable": false
+        },
+        "artifacts": [],
+        "job_id": "59d7c04a-784d-4d7e-afd5-dea251787420"
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "@anthropic/claude-opus-5",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 348437,
+        "n_cache_tokens": 316824,
+        "n_output_tokens": 19909,
+        "cost_usd": 0.85367325,
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 18,
+            "api_request_times_msec": [
+                6925.647020339966,
+                3541.489839553833,
+                4971.403121948242,
+                3437.724828720093,
+                41939.66293334961,
+                10083.269596099854,
+                16309.088945388794,
+                30354.8903465271,
+                20780.76958656311,
+                32388.113260269165,
+                14957.304239273071,
+                5343.732833862305,
+                13956.584692001343,
+                20107.08999633789,
+                6643.446207046509,
+                11160.611152648926,
+                8146.8024253845215,
+                7564.042568206787
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-08-07T09:41:30.162284Z",
+    "finished_at": "2026-08-07T09:51:46.609034Z",
+    "environment_setup": {
+        "started_at": "2026-08-07T09:41:30.655343Z",
+        "finished_at": "2026-08-07T09:41:42.876925Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-08-07T09:41:42.876973Z",
+        "finished_at": "2026-08-07T09:41:45.624298Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-08-07T09:41:45.624404Z",
+        "finished_at": "2026-08-07T09:51:37.993475Z"
+    },
+    "verifier": {
+        "started_at": "2026-08-07T09:51:39.153108Z",
+        "finished_at": "2026-08-07T09:51:41.296070Z"
+    },
+    "step_results": null
+}

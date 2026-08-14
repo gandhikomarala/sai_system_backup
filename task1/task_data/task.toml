@@ -1,0 +1,32 @@
+version = "2.0"
+name = "recover-pnpm-ndjson-telemetry-python-linkage"
+category = "Software"
+subcategory = "Systems"
+difficulty = "frontier"
+tags = [ "benchmark", "security", "terminus"]
+languages = [ "bash", "python"]
+expert_time_estimate_hours = 2
+author_name = "anonymous"
+author_email = "anonymous@example.com"
+difficulty_explanation = "Terminus 3 standard task."
+solution_explanation = "Terminus 3 standard solution."
+verification_explanation = "Terminus 3 test harness."
+relevant_experience = "General software engineering."
+artifacts = [ "/app"]
+
+[package]
+name = "security-bench/task_data"
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+network_mode = "public"
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

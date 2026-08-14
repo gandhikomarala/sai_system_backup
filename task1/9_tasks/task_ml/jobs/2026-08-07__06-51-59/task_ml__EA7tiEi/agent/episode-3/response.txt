@@ -1,0 +1,8 @@
+{
+  "analysis": "No mock server files found in-container. There is a /logs dir; let's inspect. The test harness likely runs the mock server externally (or in the test phase). I need to infer the expected MLflow API from standard MLflow 2.0: POST /api/2.0/mlflow/runs/log-batch with {run_id, metrics:[{key,value,timestamp,step}], params:[{key,value}], tags:[{key,value}]}.",
+  "plan": "Check /logs and any docs/tests. Then implement the fix.",
+  "commands": [
+    {"keystrokes": "find /logs -type f | head -50\n", "duration": 0.3},
+    {"keystrokes": "ls -la /go; find / -name '*mlflow*' -not -path '/proc/*' 2>/dev/null | head -20\n", "duration": 5}
+  ]
+}

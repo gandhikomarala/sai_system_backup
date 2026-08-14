@@ -1,0 +1,91 @@
+New Terminal Output:
+
+root@4d20378f0815:/app# cat /app/docs/floorplan_spec.md
+# Floorplan Architectural Specification
+
+This document details the outer boundary shell and interior zone layouts for the PolyNest CAD suite.
+
+```json
+{
+  "polygons": [
+    {
+      "id": "outer_shell",
+      "role": "boundary",
+      "vertices": [
+        [0.0, 0.0],
+        [100.0, 0.0],
+        [100.0, 100.0],
+        [0.0, 100.0]
+      ]
+    },
+    {
+      "id": "zone_clean",
+      "role": "zone",
+      "vertices": [
+        [10.0, 10.0],
+        [40.0, 10.0],
+        [40.0, 40.0],
+        [10.0, 40.0]
+      ]
+    },
+    {
+      "id": "zone_spillover",
+      "role": "zone",
+      "vertices": [
+        [80.0, 80.0],
+        [120.0, 80.0],
+        [120.0, 120.0],
+        [80.0, 120.0]
+      ]
+    },
+    {
+      "id": "zone_dup_vertex",
+      "role": "zone",
+      "vertices": [
+        [50.0, 50.0],
+        [50.0, 50.0],
+        [70.0, 50.0],
+        [70.0, 70.0],
+        [50.0, 70.0]
+      ]
+    }
+  ]
+}
+```
+root@4d20378f0815:/app# cat /app/schemas/audit_report.schema.json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["polygons_analyzed", "summary", "violations"],
+  "properties": {
+    "polygons_analyzed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary": {
+      "type": "object",
+      "required": ["boundary_id", "total_violations", "valid_zones"],
+      "properties": {
+        "boundary_id": { "type": "string" },
+        "total_violations": { "type": "integer", "minimum": 0 },
+        "valid_zones": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["polygon_id", "violation_type", "details"],
+        "properties": {
+          "polygon_id": { "type": "string" },
+          "violation_type": {
+            "type": "string",
+            "enum": ["outside_boundary", "self_intersection", "collinear_edge_spill", "duplicate_vertices"]
+          },
+          "details": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+root@4d20378f0815:/app#

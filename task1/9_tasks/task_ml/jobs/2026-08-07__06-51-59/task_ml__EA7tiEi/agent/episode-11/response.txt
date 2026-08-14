@@ -1,0 +1,8 @@
+{
+  "analysis": "All 3 evaluation requests were accepted by the mock MLflow server: correct endpoint /api/2.0/mlflow/runs/log-batch, array-based metrics/params/tags, mandatory epoch-millisecond timestamps on each metric, and every metadata field preserved as its own tag (including underscore-prefixed internal fields). Binary /app/harness built successfully.",
+  "plan": "Kill the mock server, also refresh the legacy /app/eval-harness binary from the fixed source for consistency, and do a final verification run to confirm all 3 runs are recorded.",
+  "commands": [
+    {"keystrokes": "kill %1; go build -o /app/eval-harness . && ls -la /app/harness /app/eval-harness\n", "duration": 20},
+    {"keystrokes": "python3 /tmp/mock_mlflow.py & sleep 1; /app/harness; sleep 0.5; jq '[.[] | {run: .body.run_id, accepted: .accepted, tags: (.body.tags|length), metrics: (.body.metrics|length)}]' /tmp/mlflow_requests.json; kill %1\n", "duration": 8}
+  ]
+}

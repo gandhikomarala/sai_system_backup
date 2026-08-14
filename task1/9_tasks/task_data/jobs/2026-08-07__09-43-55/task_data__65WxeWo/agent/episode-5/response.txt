@@ -1,0 +1,6 @@
+{
+  "analysis": "The implementation of link_telemetry_shards works correctly: outputs match the golden summary exactly (session_001 SUCCESS with 2 packages, 0.5 cache hit rate, 400ms; session_002 FAILED with 1 package, 1.0 hit rate, 100ms), deduplication removes the duplicated resolve event, and the truncated line is reported as malformed_ndjson in the anomaly report. All 3 pytest tests pass.",
+  "plan": "Task is complete; no further commands needed.",
+  "commands": [],
+  "task_complete": true
+}

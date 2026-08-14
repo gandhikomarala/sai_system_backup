@@ -1,0 +1,163 @@
+New Terminal Output:
+
+root@79743a1479d5:/app# cd /app && cp src/server.c src/server.c.bak
+root@79743a1479d5:/app# cat > src/server.c <<'EOF'
+> #define _GNU_SOURCE
+> #include <stdio.h>
+> #include <stdlib.h>
+> #include <string.h>
+> #include <ctype.h>
+> #include <unistd.h>
+> #include <errno.h>
+> #include <fcntl.h>
+> #include <signal.h>
+> #include <sys/socket.h>
+> #include <sys/types.h>
+> #include <sys/wait.h>
+> #include <netinet/in.h>
+> #include <sqlite3.h>
+>
+> #define PORT 5000
+> #define BUFFER_SIZE 262144
+> #define MAX_ERRORS 16
+> #define ERR_LEN 256
+>
+> static const char *DB_PATH = "/app/policy.sqlite";
+> static const char *SCHEMA_PATH = "/app/schemas/compose-spec.json";
+>
+> /* ---------- error accumulator ---------- */
+> typedef struct {
+>     char items[MAX_ERRORS][ERR_LEN];
+>     int count;
+> } err_list;
+>
+> static void err_add(err_list *e, const char *msg) {
+>     if (e->count >= MAX_ERRORS) return;
+>     snprintf(e->items[e->count], ERR_LEN, "%s", msg);
+>     e->count++;
+> }
+> EOF
+root@79743a1479d5:/app# cat >> src/server.c <<'EOF'
+>
+> /* ---------- minimal JSON parsing helpers ---------- */
+> static const char *skip_ws(const char *p) {
+>     while (*p && (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r')) p++;
+>     return p;
+> }
+>
+> /* Parse a JSON string literal starting at '"'. Returns malloc'd decoded string,
+>    advances *pp past closing quote. */
+> static char *parse_json_string(const char **pp) {
+>     const char *p = skip_ws(*pp);
+>     if (*p != '"') return NULL;
+>     p++;
+>     size_t cap = 64, len = 0;
+>     char *out = malloc(cap);
+>     if (!out) return NULL;
+>     while (*p && *p != '"') {
+>         char c = *p;
+>         if (c == '\\') {
+>             p++;
+>             if (!*p) break;
+>             switch (*p) {
+>                 case 'n': c = '\n'; break;
+>                 case 't': c = '\t'; break;
+>                 case 'r': c = '\r'; break;
+>                 case 'b': c = '\b'; break;
+>                 case 'f': c = '\f'; break;
+>                 case '/': c = '/'; break;
+>                 case '"': c = '"'; break;
+>                 case '\\': c = '\\'; break;
+>                 case 'u': {
+>                     unsigned int cp = 0;
+>                     int ok = 1;
+>                     for (int i = 1; i <= 4; i++) {
+>                         char h = p[i];
+>                         if (!isxdigit((unsigned char)h)) { ok = 0; break; }
+>                         cp = cp * 16 + (unsigned)(isdigit((unsigned char)h) ? h - '0'
+>                               : (tolower((unsigned char)h) - 'a' + 10));
+>                     }
+>                     if (ok) { p += 4; c = (char)(cp & 0x7F); }
+>                     else c = '?';
+>                     break;
+>                 }
+>                 default: c = *p; break;
+>             }
+>         }
+>         if (len + 2 > cap) { cap *= 2; char *n = realloc(out, cap); if (!n) { free(out); return NULL; } out = n; }
+>         out[len++] = c;
+>         p++;
+>     }
+>     if (*p == '"') p++;
+>     out[len] = '\0';
+>     *pp = p;
+>     return out;
+> }
+> EOF
+root@79743a1479d5:/app# cat >> src/server.c <<'EOF'
+>
+> /* Skip any JSON value at *pp */
+> static const char *skip_json_value(const char *p);
+>
+> static const char *skip_json_value(const char *p) {
+>     p = skip_ws(p);
+>     if (!*p) return p;
+>     if (*p == '"') {
+>         const char *q = p;
+>         char *s = parse_json_string(&q);
+>         free(s);
+>         return q;
+>     }
+>     if (*p == '{' || *p == '[') {
+>         char open = *p, close = (open == '{') ? '}' : ']';
+>         int depth = 0;
+>         while (*p) {
+>             if (*p == '"') {
+>                 const char *q = p;
+>                 char *s = parse_json_string(&q);
+>                 free(s);
+>                 p = q;
+>                 continue;
+>             }
+>             if (*p == open) depth++;
+>             else if (*p == close) { depth--; p++; if (depth == 0) return p; continue; }
+>             p++;
+>         }
+>         return p;
+>     }
+>     while (*p && *p != ',' && *p != '}' && *p != ']') p++;
+>     return p;
+> }
+>
+> /* Find value pointer for key inside a JSON object text (top level of that object). */
+> static const char *find_key(const char *obj, const char *key) {
+>     const char *p = skip_ws(obj);
+>     if (*p != '{') return NULL;
+>     p++;
+>     while (1) {
+>         p = skip_ws(p);
+>         if (*p == '}' || !*p) return NULL;
+>         const char *kp = p;
+>         char *k = parse_json_string(&kp);
+>         if (!k) return NULL;
+>         p = skip_ws(kp);
+>         if (*p != ':') { free(k); return NULL; }
+>         p++;
+>         p = skip_ws(p);
+>         if (strcmp(k, key) == 0) { free(k); return p; }
+>         free(k);
+>         p = skip_json_value(p);
+>         p = skip_ws(p);
+>         if (*p == ',') p++;
+>     }
+> }
+>
+> static char *json_get_string(const char *obj, const char *key) {
+>     const char *v = find_key(obj, key);
+>     if (!v) return NULL;
+>     v = skip_ws(v);
+>     if (*v != '"') return NULL;
+>     return parse_json_string(&v);
+> }
+> EOF
+root@79743a1479d5:/app#

@@ -1,0 +1,18 @@
+[
+  {
+    "session_id": "session_001",
+    "package_count": 2,
+    "cache_hit_rate": 0.5,
+    "total_duration_ms": 400,
+    "has_failed_lifecycle": false,
+    "status": "SUCCESS"
+  },
+  {
+    "session_id": "session_002",
+    "package_count": 1,
+    "cache_hit_rate": 1.0,
+    "total_duration_ms": 100,
+    "has_failed_lifecycle": true,
+    "status": "FAILED"
+  }
+]

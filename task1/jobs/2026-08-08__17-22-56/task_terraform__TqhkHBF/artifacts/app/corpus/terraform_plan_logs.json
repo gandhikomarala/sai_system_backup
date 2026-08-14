@@ -1,0 +1,160 @@
+[
+  {
+    "timestamp": "2026-04-21T08:12:01Z",
+    "resource_type": "aws_s3_bucket",
+    "resource_id": "paletteops-poster-proofs-pub-v2",
+    "change_type": "create",
+    "module": "module.poster_pipeline.gallery",
+    "config": {
+      "bucket": "paletteops-poster-proofs-pub-v2",
+      "force_destroy": true,
+      "tags": { "env": "production", "project": "poster-proofing" }
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:02Z",
+    "resource_type": "aws_s3_bucket_acl",
+    "resource_id": "paletteops-poster-proofs-pub-v2-acl",
+    "change_type": "create",
+    "module": "module.poster_pipeline.gallery",
+    "config": {
+      "bucket": "paletteops-poster-proofs-pub-v2",
+      "acl": "public-read"
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:03Z",
+    "resource_type": "aws_s3_bucket_public_access_block",
+    "resource_id": "paletteops-pub-gallery-access-block",
+    "change_type": "create",
+    "module": "module.poster_pipeline.gallery",
+    "config": {
+      "bucket": "paletteops-poster-proofs-pub-v2",
+      "block_public_acls": false,
+      "block_public_policy": false,
+      "ignore_public_acls": false,
+      "restrict_public_buckets": false
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:04Z",
+    "resource_type": "aws_s3_bucket",
+    "resource_id": "paletteops-export-staging",
+    "change_type": "create",
+    "module": "module.export_pipeline.staging",
+    "config": {
+      "bucket": "paletteops-export-staging",
+      "force_destroy": false,
+      "tags": { "env": "staging", "project": "poster-proofing" }
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:05Z",
+    "resource_type": "aws_s3_object",
+    "resource_id": "paletteops-export-staging-watermark-config",
+    "change_type": "create",
+    "module": "module.export_pipeline.staging",
+    "config": {
+      "bucket": "paletteops-export-staging",
+      "key": "config/watermark.json",
+      "watermark_enabled": false,
+      "watermark_opacity": 0.15,
+      "export_watermark": "none",
+      "export_format": "raw-tiff"
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:06Z",
+    "resource_type": "aws_cloudfront_distribution",
+    "resource_id": "paletteops-preview-cdn-v3",
+    "change_type": "create",
+    "module": "module.cdn.preview",
+    "config": {
+      "comment": "Poster preview rendering CDN v3",
+      "enabled": true,
+      "is_ipv6_enabled": true,
+      "default_cache_behavior": {
+        "path_pattern": "/preview/*",
+        "viewer_protocol_policy": "allow-all",
+        "compress": false,
+        "min_ttl": 0,
+        "default_ttl": 86400,
+        "max_ttl": 604800,
+        "forwarded_values": {
+          "query_string": false,
+          "headers": []
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:07Z",
+    "resource_type": "aws_cloudfront_distribution",
+    "resource_id": "paletteops-proof-cdn-v3",
+    "change_type": "create",
+    "module": "module.cdn.proof",
+    "config": {
+      "comment": "Proof delivery CDN v3",
+      "enabled": true,
+      "default_cache_behavior": {
+        "path_pattern": "/proof/*",
+        "viewer_protocol_policy": "https-only",
+        "min_ttl": 0,
+        "default_ttl": 172800,
+        "max_ttl": 604800,
+        "forwarded_values": {
+          "query_string": true,
+          "headers": ["Authorization"]
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:08Z",
+    "resource_type": "aws_s3_bucket_lifecycle_configuration",
+    "resource_id": "paletteops-pub-gallery-lifecycle",
+    "change_type": "create",
+    "module": "module.poster_pipeline.gallery",
+    "config": {
+      "bucket": "paletteops-poster-proofs-pub-v2",
+      "rules": [
+        {
+          "id": "expire-proofs",
+          "status": "Disabled",
+          "expiration": { "days": 0 },
+          "noncurrent_version_expiration": { "noncurrent_days": 180 }
+        }
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:09Z",
+    "resource_type": "aws_s3_bucket_lifecycle_configuration",
+    "resource_id": "paletteops-export-staging-lifecycle",
+    "change_type": "create",
+    "module": "module.export_pipeline.staging",
+    "config": {
+      "bucket": "paletteops-export-staging",
+      "rules": [
+        {
+          "id": "archive-exports",
+          "status": "Enabled",
+          "expiration": { "days": 365 },
+          "noncurrent_version_expiration": { "noncurrent_days": 90 }
+        }
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:10Z",
+    "resource_type": "aws_s3_bucket",
+    "resource_id": "paletteops-internal-secure",
+    "change_type": "create",
+    "module": "module.internal.secure_vault",
+    "config": {
+      "bucket": "paletteops-internal-secure",
+      "force_destroy": false,
+      "tags": { "env": "production", "project": "secure-vault" }
+    }
+  }
+]

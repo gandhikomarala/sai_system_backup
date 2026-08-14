@@ -1,0 +1,5 @@
+make: Entering directory '/app'
+cc -Wall -Wextra -O2 -I./src src/server.c -o release_gate_server -lsqlite3
+python3 -c "import sqlite3; db = sqlite3.connect('policy.sqlite'); db.executescript(open('schema.sql').read()); db.executescript(open('seed.sql').read()); db.close()"
+make: Leaving directory '/app'
+Solution applied successfully to /app/src/server.c

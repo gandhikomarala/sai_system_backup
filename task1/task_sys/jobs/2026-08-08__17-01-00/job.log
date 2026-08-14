@@ -1,0 +1,265 @@
+Trial task_sys__butYNjq failed: Docker compose command failed for environment task_sys. Command: docker compose --project-name task_sys__butynjq__env --project-directory /mnt/c/Users/balas/OneDrive/Documents/task1/task_sys/environment -f /tmp/tmp69jks4l1/task_sys__butYNjq__env-docker-compose-resources.json -f /home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/environments/docker/docker-compose-build.yaml -f /tmp/tmp7841ggf5/docker-compose-environment.json -f /tmp/tmpija4fuyo/docker-compose-mounts.json build. Return code: 17. Stdout: #0 building with "default" instance using docker driver
+
+#1 [main internal] load build definition from Dockerfile
+#1 transferring dockerfile: 950B 0.0s done
+#1 DONE 0.1s
+
+#2 [main internal] load metadata for docker.io/library/ubuntu:24.04@sha256:72297848456d5d37d1262630108ab308d3e9ec7ed1c3286a32fe09856619a782
+#2 ...
+
+#3 [main auth] library/ubuntu:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [main internal] load metadata for docker.io/library/ubuntu:24.04@sha256:72297848456d5d37d1262630108ab308d3e9ec7ed1c3286a32fe09856619a782
+#2 DONE 4.0s
+
+#4 [main internal] load .dockerignore
+#4 transferring context: 174B 0.0s done
+#4 DONE 0.0s
+
+#5 [main 1/5] FROM docker.io/library/ubuntu:24.04@sha256:72297848456d5d37d1262630108ab308d3e9ec7ed1c3286a32fe09856619a782
+#5 resolve docker.io/library/ubuntu:24.04@sha256:72297848456d5d37d1262630108ab308d3e9ec7ed1c3286a32fe09856619a782 0.0s done
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 0B / 29.75MB 0.2s
+#5 ...
+
+#6 [main internal] load build context
+#6 transferring context: 154.21kB 0.8s done
+#6 DONE 0.8s
+
+#5 [main 1/5] FROM docker.io/library/ubuntu:24.04@sha256:72297848456d5d37d1262630108ab308d3e9ec7ed1c3286a32fe09856619a782
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 1.05MB / 29.75MB 5.3s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 2.10MB / 29.75MB 10.4s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 2.10MB / 29.75MB 15.4s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 4.19MB / 29.75MB 20.4s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 5.24MB / 29.75MB 25.5s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 5.24MB / 29.75MB 30.6s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 6.29MB / 29.75MB 35.7s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 7.34MB / 29.75MB 40.8s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 7.34MB / 29.75MB 45.9s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 7.34MB / 29.75MB 51.0s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 7.34MB / 29.75MB 56.1s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 8.39MB / 29.75MB 61.2s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 8.39MB / 29.75MB 66.3s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 8.39MB / 29.75MB 71.4s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 10.49MB / 29.75MB 76.5s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 10.49MB / 29.75MB 81.6s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 12.58MB / 29.75MB 86.1s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 13.63MB / 29.75MB 91.2s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 14.68MB / 29.75MB 96.3s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 14.68MB / 29.75MB 101.4s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 14.68MB / 29.75MB 106.5s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 14.68MB / 29.75MB 111.6s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 15.73MB / 29.75MB 116.7s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 15.73MB / 29.75MB 121.8s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 16.78MB / 29.75MB 126.9s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 17.83MB / 29.75MB 132.0s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 18.87MB / 29.75MB 137.1s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 19.92MB / 29.75MB 142.2s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 22.02MB / 29.75MB 145.3s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 24.12MB / 29.75MB 148.6s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 26.21MB / 29.75MB 152.7s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 27.26MB / 29.75MB 157.8s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 28.31MB / 29.75MB 162.9s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 29.36MB / 29.75MB 168.0s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 29.75MB / 29.75MB 168.2s done
+#5 extracting sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040
+#5 extracting sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 0.9s done
+#5 DONE 169.2s
+
+#7 [main 2/5] RUN apt-get update && apt-get install -y --no-install-recommends     gcc     make     git     cjson     libcjson-dev     python3     python3-pip     python3-pytest     python3-jsonschema     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*
+#7 1.059 Get:1 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+#7 2.225 Get:2 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+#7 2.562 Get:3 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1145 kB]
+#7 5.355 Get:4 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+#7 7.338 Get:5 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+#7 9.483 Get:6 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+#7 24.13 Get:7 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1643 kB]
+#7 43.28 Get:8 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+#7 46.39 Get:9 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+#7 46.91 Get:10 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+#7 53.83 Get:11 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [50.0 kB]
+#7 54.61 Get:12 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1522 kB]
+#7 99.91 Get:13 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1756 kB]
+#7 103.5 Get:14 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2140 kB]
+#7 105.9 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1470 kB]
+#7 108.5 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [55.8 kB]
+#7 108.5 Get:17 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [48.9 kB]
+#7 108.5 Get:18 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [35.9 kB]
+#7 108.8 Get:19 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [671 B]
+#7 108.8 Fetched 32.1 MB in 1min 48s (296 kB/s)
+#7 108.8 Reading package lists...
+#7 109.6 Reading package lists...
+#7 110.6 Building dependency tree...
+#7 110.7 Reading state information...
+#7 110.8 E: Unable to locate package cjson
+#7 ERROR: process "/bin/sh -c apt-get update && apt-get install -y --no-install-recommends     gcc     make     git     cjson     libcjson-dev     python3     python3-pip     python3-pytest     python3-jsonschema     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*" did not complete successfully: exit code: 100
+------
+ > [main 2/5] RUN apt-get update && apt-get install -y --no-install-recommends     gcc     make     git     cjson     libcjson-dev     python3     python3-pip     python3-pytest     python3-jsonschema     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*:
+105.9 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1470 kB]
+108.5 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [55.8 kB]
+108.5 Get:17 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [48.9 kB]
+108.5 Get:18 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [35.9 kB]
+108.8 Get:19 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [671 B]
+
+
+
+110.7 Reading state information...
+110.8 E: Unable to locate package cjson
+------
+failed to solve: process "/bin/sh -c apt-get update && apt-get install -y --no-install-recommends     gcc     make     git     cjson     libcjson-dev     python3     python3-pip     python3-pytest     python3-jsonschema     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*" did not complete successfully: exit code: 100
+. Stderr: None. 
+Collecting main service artifacts
+Failed to download artifact '/app' from service 'main' (best-effort)
+Traceback (most recent call last):
+  File "/home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/trial.py", line 351, in run
+    await self._prepare()
+  File "/home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/trial.py", line 385, in _prepare
+    await self._setup_agent_environment()
+  File "/home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/trial.py", line 1148, in _setup_agent_environment
+    await self._start_agent_environment()
+  File "/home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/trial.py", line 1154, in _start_agent_environment
+    await asyncio.wait_for(
+    ...<4 lines>...
+    )
+  File "/home/balas/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/asyncio/tasks.py", line 507, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/environments/docker/docker.py", line 891, in start
+    await self._run_docker_compose_command(["build"])
+  File "/home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/environments/docker/docker.py", line 656, in _run_docker_compose_command
+    raise RuntimeError(
+    ...<5 lines>...
+    )
+RuntimeError: Docker compose command failed for environment task_sys. Command: docker compose --project-name task_sys__butynjq__env --project-directory /mnt/c/Users/balas/OneDrive/Documents/task1/task_sys/environment -f /tmp/tmp69jks4l1/task_sys__butYNjq__env-docker-compose-resources.json -f /home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/environments/docker/docker-compose-build.yaml -f /tmp/tmp7841ggf5/docker-compose-environment.json -f /tmp/tmpija4fuyo/docker-compose-mounts.json build. Return code: 17. Stdout: #0 building with "default" instance using docker driver
+
+#1 [main internal] load build definition from Dockerfile
+#1 transferring dockerfile: 950B 0.0s done
+#1 DONE 0.1s
+
+#2 [main internal] load metadata for docker.io/library/ubuntu:24.04@sha256:72297848456d5d37d1262630108ab308d3e9ec7ed1c3286a32fe09856619a782
+#2 ...
+
+#3 [main auth] library/ubuntu:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [main internal] load metadata for docker.io/library/ubuntu:24.04@sha256:72297848456d5d37d1262630108ab308d3e9ec7ed1c3286a32fe09856619a782
+#2 DONE 4.0s
+
+#4 [main internal] load .dockerignore
+#4 transferring context: 174B 0.0s done
+#4 DONE 0.0s
+
+#5 [main 1/5] FROM docker.io/library/ubuntu:24.04@sha256:72297848456d5d37d1262630108ab308d3e9ec7ed1c3286a32fe09856619a782
+#5 resolve docker.io/library/ubuntu:24.04@sha256:72297848456d5d37d1262630108ab308d3e9ec7ed1c3286a32fe09856619a782 0.0s done
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 0B / 29.75MB 0.2s
+#5 ...
+
+#6 [main internal] load build context
+#6 transferring context: 154.21kB 0.8s done
+#6 DONE 0.8s
+
+#5 [main 1/5] FROM docker.io/library/ubuntu:24.04@sha256:72297848456d5d37d1262630108ab308d3e9ec7ed1c3286a32fe09856619a782
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 1.05MB / 29.75MB 5.3s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 2.10MB / 29.75MB 10.4s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 2.10MB / 29.75MB 15.4s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 4.19MB / 29.75MB 20.4s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 5.24MB / 29.75MB 25.5s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 5.24MB / 29.75MB 30.6s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 6.29MB / 29.75MB 35.7s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 7.34MB / 29.75MB 40.8s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 7.34MB / 29.75MB 45.9s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 7.34MB / 29.75MB 51.0s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 7.34MB / 29.75MB 56.1s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 8.39MB / 29.75MB 61.2s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 8.39MB / 29.75MB 66.3s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 8.39MB / 29.75MB 71.4s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 10.49MB / 29.75MB 76.5s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 10.49MB / 29.75MB 81.6s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 12.58MB / 29.75MB 86.1s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 13.63MB / 29.75MB 91.2s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 14.68MB / 29.75MB 96.3s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 14.68MB / 29.75MB 101.4s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 14.68MB / 29.75MB 106.5s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 14.68MB / 29.75MB 111.6s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 15.73MB / 29.75MB 116.7s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 15.73MB / 29.75MB 121.8s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 16.78MB / 29.75MB 126.9s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 17.83MB / 29.75MB 132.0s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 18.87MB / 29.75MB 137.1s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 19.92MB / 29.75MB 142.2s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 22.02MB / 29.75MB 145.3s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 24.12MB / 29.75MB 148.6s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 26.21MB / 29.75MB 152.7s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 27.26MB / 29.75MB 157.8s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 28.31MB / 29.75MB 162.9s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 29.36MB / 29.75MB 168.0s
+#5 sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 29.75MB / 29.75MB 168.2s done
+#5 extracting sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040
+#5 extracting sha256:5a7813e071bfadf18aaa6ca8318be4824a9b6297b3240f2cc84c1db6f4113040 0.9s done
+#5 DONE 169.2s
+
+#7 [main 2/5] RUN apt-get update && apt-get install -y --no-install-recommends     gcc     make     git     cjson     libcjson-dev     python3     python3-pip     python3-pytest     python3-jsonschema     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*
+#7 1.059 Get:1 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+#7 2.225 Get:2 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+#7 2.562 Get:3 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1145 kB]
+#7 5.355 Get:4 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+#7 7.338 Get:5 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+#7 9.483 Get:6 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+#7 24.13 Get:7 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1643 kB]
+#7 43.28 Get:8 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+#7 46.39 Get:9 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+#7 46.91 Get:10 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+#7 53.83 Get:11 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [50.0 kB]
+#7 54.61 Get:12 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1522 kB]
+#7 99.91 Get:13 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1756 kB]
+#7 103.5 Get:14 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2140 kB]
+#7 105.9 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1470 kB]
+#7 108.5 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [55.8 kB]
+#7 108.5 Get:17 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [48.9 kB]
+#7 108.5 Get:18 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [35.9 kB]
+#7 108.8 Get:19 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [671 B]
+#7 108.8 Fetched 32.1 MB in 1min 48s (296 kB/s)
+#7 108.8 Reading package lists...
+#7 109.6 Reading package lists...
+#7 110.6 Building dependency tree...
+#7 110.7 Reading state information...
+#7 110.8 E: Unable to locate package cjson
+#7 ERROR: process "/bin/sh -c apt-get update && apt-get install -y --no-install-recommends     gcc     make     git     cjson     libcjson-dev     python3     python3-pip     python3-pytest     python3-jsonschema     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*" did not complete successfully: exit code: 100
+------
+ > [main 2/5] RUN apt-get update && apt-get install -y --no-install-recommends     gcc     make     git     cjson     libcjson-dev     python3     python3-pip     python3-pytest     python3-jsonschema     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*:
+105.9 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1470 kB]
+108.5 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [55.8 kB]
+108.5 Get:17 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [48.9 kB]
+108.5 Get:18 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [35.9 kB]
+108.8 Get:19 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [671 B]
+
+
+
+110.7 Reading state information...
+110.8 E: Unable to locate package cjson
+------
+failed to solve: process "/bin/sh -c apt-get update && apt-get install -y --no-install-recommends     gcc     make     git     cjson     libcjson-dev     python3     python3-pip     python3-pytest     python3-jsonschema     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*" did not complete successfully: exit code: 100
+. Stderr: None. 
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/artifact_handler.py", line 330, in _download_artifact
+    await source_env.service_download_file(
+    ...<3 lines>...
+    )
+  File "/home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/environments/docker/docker.py", line 1052, in service_download_file
+    await self.download_file(source_path, target_path)
+  File "/home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/environments/docker/docker.py", line 1037, in download_file
+    await self._platform.download_file(source_path, target_path)
+  File "/home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/environments/docker/docker_unix.py", line 185, in download_file
+    await self._env._run_docker_compose_command(
+    ...<2 lines>...
+    )
+  File "/home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/environments/docker/docker.py", line 656, in _run_docker_compose_command
+    raise RuntimeError(
+    ...<5 lines>...
+    )
+RuntimeError: Docker compose command failed for environment task_sys. Command: docker compose --project-name task_sys__butynjq__env --project-directory /mnt/c/Users/balas/OneDrive/Documents/task1/task_sys/environment -f /tmp/tmp69jks4l1/task_sys__butYNjq__env-docker-compose-resources.json -f /home/balas/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/environments/docker/docker-compose-build.yaml -f /tmp/tmp7841ggf5/docker-compose-environment.json -f /tmp/tmpija4fuyo/docker-compose-mounts.json cp main:/app jobs/2026-08-08__17-01-00/task_sys__butYNjq/artifacts/app. Return code: 1. Stdout: no container found for service "main"
+. Stderr: None. 
+Not retrying trial because the maximum number of retries has been reached

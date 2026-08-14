@@ -1,0 +1,8 @@
+{
+  "analysis": "pkg/harness/harness.go is the original file, intact \u2014 gofmt only flags a trailing-whitespace blank line. I'll format it, rebuild both binaries, and do a final end-to-end verification.",
+  "plan": "gofmt -w harness.go, rebuild, rerun against mock server, then finalize.",
+  "commands": [
+    {"keystrokes": "gofmt -w pkg/harness/harness.go; gofmt -l pkg; go build -o /app/harness . && go build -o /app/eval-harness . && echo BUILD_OK\n", "duration": 20},
+    {"keystrokes": "python3 /tmp/mock_mlflow.py & sleep 1; /app/harness; sleep 0.5; jq '[.[] | {r: .body.run_id, ok: .accepted, ep: .path, t: [.body.tags[].key]}]' /tmp/mlflow_requests.json; kill %1\n", "duration": 8}
+  ]
+}

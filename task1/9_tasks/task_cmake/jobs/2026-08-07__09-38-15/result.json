@@ -1,0 +1,37 @@
+{
+    "id": "7d9f187e-0c5b-42f7-a4c2-f7ec28d4efda",
+    "started_at": "2026-08-07T09:38:16.853181",
+    "updated_at": "2026-08-07T09:41:16.885323Z",
+    "finished_at": null,
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 1,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__@anthropic/claude-opus-5__adhoc": {
+                "n_trials": 0,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {
+                    "CancelledError": [
+                        "task_cmake__pMWtTst"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 30032,
+        "n_cache_tokens": 21721,
+        "n_output_tokens": 3871,
+        "cost_usd": 0.15956425
+    }
+}

@@ -1,0 +1,128 @@
+New Terminal Output:
+
+root@d9893cb81821:/app# cat -n /app/src/main.cpp
+     1  #include "geometry.hpp"
+     2  #include <fstream>
+     3  #include <iostream>
+     4  #include <sstream>
+     5
+     6  int main(int argc, char* argv[]) {
+     7      if (argc < 3) {
+     8          std::cerr << "Usage: " << argv[0] << " <markdown_file> <output_json>" << std::endl;
+     9          return 1;
+    10      }
+    11
+    12      std::string md_path = argv[1];
+    13      std::string out_path = argv[2];
+    14
+    15      std::ifstream in(md_path);
+    16      if (!in.is_open()) {
+    17          std::cerr << "Error: Could not open markdown file " << md_path << std::endl;
+    18          return 1;
+    19      }
+    20
+    21      std::stringstream buffer;
+    22      buffer << in.rdbuf();
+    23      std::string content = buffer.str();
+    24
+    25      std::string json_str = extract_json_block(content);
+    26      if (json_str.empty()) {
+    27          std::cerr << "Error: No fenced json block found in " << md_path << std::endl;
+    28          return 1;
+    29      }
+    30
+    31      auto polygons = parse_polygons(json_str);
+    32      auto report = run_audit(polygons);
+    33      save_report(report, out_path);
+    34
+    35      return 0;
+    36  }
+root@d9893cb81821:/app# cat /app/schemas/audit_report.schema.json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["polygons_analyzed", "summary", "violations"],
+  "properties": {
+    "polygons_analyzed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary": {
+      "type": "object",
+      "required": ["boundary_id", "total_violations", "valid_zones"],
+      "properties": {
+        "boundary_id": { "type": "string" },
+        "total_violations": { "type": "integer", "minimum": 0 },
+        "valid_zones": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["polygon_id", "violation_type", "details"],
+        "properties": {
+          "polygon_id": { "type": "string" },
+          "violation_type": {
+            "type": "string",
+            "enum": ["outside_boundary", "self_intersection", "collinear_edge_spill", "duplicate_vertices"]
+          },
+          "details": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+root@d9893cb81821:/app# cat /app/docs/floorplan_spec.md
+# Floorplan Architectural Specification
+
+This document details the outer boundary shell and interior zone layouts for the PolyNest CAD suite.
+
+```json
+{
+  "polygons": [
+    {
+      "id": "outer_shell",
+      "role": "boundary",
+      "vertices": [
+        [0.0, 0.0],
+        [100.0, 0.0],
+        [100.0, 100.0],
+        [0.0, 100.0]
+      ]
+    },
+    {
+      "id": "zone_clean",
+      "role": "zone",
+      "vertices": [
+        [10.0, 10.0],
+        [40.0, 10.0],
+        [40.0, 40.0],
+        [10.0, 40.0]
+      ]
+    },
+    {
+      "id": "zone_spillover",
+      "role": "zone",
+      "vertices": [
+        [80.0, 80.0],
+        [120.0, 80.0],
+        [120.0, 120.0],
+        [80.0, 120.0]
+      ]
+    },
+    {
+      "id": "zone_dup_vertex",
+      "role": "zone",
+      "vertices": [
+        [50.0, 50.0],
+        [50.0, 50.0],
+        [70.0, 50.0],
+        [70.0, 70.0],
+        [50.0, 70.0]
+      ]
+    }
+  ]
+}
+```
+root@d9893cb81821:/app#

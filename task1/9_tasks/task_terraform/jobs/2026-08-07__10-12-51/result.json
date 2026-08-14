@@ -1,0 +1,37 @@
+{
+    "id": "35dbe201-9f67-4bd0-a209-63050e0080cb",
+    "started_at": "2026-08-07T10:12:53.233663",
+    "updated_at": "2026-08-07T10:18:27.527267",
+    "finished_at": "2026-08-07T10:18:27.527267",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__@openai/gpt-5.6__adhoc": {
+                "n_trials": 0,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {
+                    "FileNotFoundError": [
+                        "task_terraform__njxLWpt"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 82509,
+        "n_cache_tokens": 63702,
+        "n_output_tokens": 6663,
+        "cost_usd": 0.6515519999999999
+    }
+}

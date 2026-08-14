@@ -1,0 +1,125 @@
+{
+    "id": "7ca5eb43-7685-4e76-b821-0faea55e51eb",
+    "task_name": "task_ml",
+    "trial_name": "task_ml__EA7tiEi",
+    "trial_uri": "file:///mnt/c/Users/balas/OneDrive/Documents/task1/task_ml/jobs/2026-08-07__06-51-59/task_ml__EA7tiEi",
+    "task_id": {
+        "path": "."
+    },
+    "source": null,
+    "task_checksum": "252f38fbb2e4210b3ac054c49d0e58d2721bf9204d1efc8ec02c7c3e8fbe7e32",
+    "config": {
+        "task": {
+            "path": ".",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "task_ml__EA7tiEi",
+        "trials_dir": "jobs/2026-08-07__06-51-59",
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "anthropic/@anthropic/claude-opus-5",
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {},
+            "env": {}
+        },
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "suppress_override_warnings": false,
+            "mounts": null,
+            "env": {},
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {},
+            "disable": false
+        },
+        "artifacts": [],
+        "job_id": "b270a85e-781b-4dee-a3d2-e7ac23f7b8c0"
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "@anthropic/claude-opus-5",
+            "provider": "anthropic"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 309211,
+        "n_cache_tokens": 276298,
+        "n_output_tokens": 15890,
+        "cost_usd": 0.74106275,
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 17,
+            "api_request_times_msec": [
+                5431.6511154174805,
+                4794.385671615601,
+                7515.492677688599,
+                6425.349712371826,
+                15282.690525054932,
+                4754.033327102661,
+                14073.915719985962,
+                25813.217878341675,
+                35339.34545516968,
+                30022.63855934143,
+                22817.26622581482,
+                19310.269355773926,
+                5849.2913246154785,
+                9137.83311843872,
+                9416.025876998901,
+                6199.230432510376,
+                4810.555934906006
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-08-07T06:52:00.243944Z",
+    "finished_at": "2026-08-07T07:00:31.511381Z",
+    "environment_setup": {
+        "started_at": "2026-08-07T06:52:00.975457Z",
+        "finished_at": "2026-08-07T06:52:06.054452Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-08-07T06:52:06.054521Z",
+        "finished_at": "2026-08-07T06:52:08.020745Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-08-07T06:52:08.020863Z",
+        "finished_at": "2026-08-07T06:59:23.460826Z"
+    },
+    "verifier": {
+        "started_at": "2026-08-07T06:59:24.215560Z",
+        "finished_at": "2026-08-07T07:00:18.672414Z"
+    },
+    "step_results": null
+}

@@ -1,0 +1,38 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 2,
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1786212636.4467518,
+            "stop": 1786212757.9950342
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_dummy_newline",
+                "status": "passed",
+                "duration": 0.0004693199989560526,
+                "start": 1786212636.46982,
+                "stop": 1786212636.4707441,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_maven_property_tests_pass",
+                "status": "passed",
+                "duration": 121.52743665200069,
+                "start": 1786212636.4709663,
+                "stop": 1786212757.9942048,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

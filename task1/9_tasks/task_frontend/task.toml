@@ -1,0 +1,33 @@
+name = "frontend-report-checksums"
+category = "software-engineering"
+tags = ["python", "sql", "migrations", "database"]
+languages = ["python", "sql", "bash"]
+difficulty = "hard"
+expert_time_estimate_hours = 2
+difficulty_explanation = "The task requires writing a SQLite database migration containing recursive CTEs for hierarchical path resolution with A/B gate logic, alongside dynamic HSL-to-RGB hex string conversion in standard SQL without modifying existing data or schema."
+solution_explanation = "The oracle solution creates 004_fix_tokens.py, defining responsive_navigation_view with WITH RECURSIVE path_tree and theme_tokens_view with HSL math in SQL, then runs run_migrations.py and export_report.py."
+verification_explanation = "The verifier runs tests/test.sh in a separate isolated container, executing pytest on tests/test_outputs.py to compare sha256 hashes of responsive_navigation.tsv and theme_tokens.tsv."
+relevant_experience = "Database administration, SQL schema migrations, SQLite recursive CTEs, color space conversions."
+artifacts = ["/app/output/"]
+
+[metadata]
+subcategories = ["software-engineering"]
+codebase_size = "small"
+number_of_milestones = 3
+expert_time_estimate_min = 45
+junior_time_estimate_min = 120
+
+[verifier]
+timeout_sec = 60
+environment_mode = "separate"
+entrypoint = "/tests/test.sh"
+
+[agent]
+timeout_sec = 1800
+
+[environment]
+allow_internet = false
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 8192
+storage_mb = 10240

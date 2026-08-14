@@ -1,0 +1,6 @@
+{
+  "name": "openssl",
+  "version": "3.1.2",
+  "dependencies": [],
+  "expected_sha": "94d9bd3bfc6ffb797ad478ca58d0fde9d7d31dcc"
+}

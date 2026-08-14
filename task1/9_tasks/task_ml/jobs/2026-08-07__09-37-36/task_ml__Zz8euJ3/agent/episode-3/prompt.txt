@@ -1,0 +1,326 @@
+New Terminal Output:
+
+root@9c641060cc64:/app# cat > pkg/harness/harness.go <<'EOF'
+> package harness
+>
+> import "fmt"
+>
+> // EvalRequest represents the legacy submission format.
+> type EvalRequest struct {
+[key], Timestamp: tsMs, Step: 0,
+                })
+        }
+
+        params := make([]Param, 0, len(req.Parameters)+len(req.Params))
+        for _, key := range sortedKeys(req.Parame> RunID string `json:"run_id"`
+>
+> // Timestamp is intentionally flexible because legacy producers emitted both
+> // Unix seconds (including fractional seconds) and Unix milliseconds.
+> Timestamp interface{} `json:"timestamp"`
+> Metrics   map[string]float64 `json:"metrics"`
+>
+> // Parameters is the legacy long-form name. Params is also accepted for
+> // producers which used the MLflow-style short name.
+> Parameters map[string]interface{} `json:"parameters"`
+> Params      map[string]interface{} `json:"params"`
+> Metadata    map[string]string      `json:"metadata"`
+> }
+>
+> // Logger defines the interface for experiment tracking.
+> type Logger interface {
+> LogRun(req EvalRequest) error
+> }
+>
+> type Harness struct {
+> logger Logger
+> }
+>
+> func New(logger Logger) *Harness {
+> return &Harness{logger: logger}
+> }
+>
+> func (h *Harness) Process(req EvalRequest) error {
+> if req.RunID == "" {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return fmt.Errorf("missing run_id")
+> }
+> return h.logger.LogRun(req)
+> }
+> EOF
+dKeys(req.Metadata) {
+                tags = append(tags, Tag{Key: key, Value: req.Metadata[key]})
+        }
+
+        data, err := json.Marshal(logRequest{
+                RunID: req.RunID, Metrics: metrics, Params: params, Tags: tags,
+        })
+        if err != nil {
+                return fmt.Errorf("failed to marshal payload: %w", err)
+        }
+
+        httpReq, err := http.NewRequest(http.MethodPost,
+                c.baseURL+"/api/2.0/mlflow/runs/log-batch", bytes.NewReader(data))
+        if err != nil {
+                return fmt.Errorf("failed to create request: %w", err)
+        }
+        httpReq.Hroot@9c641060cc64:/app# cat > pkg/mlflow/client.go <<'EOF'
+> package mlflow
+>
+> import (
+> "bytes"
+> "encoding/json"
+> "fmt"
+> "math"
+> "net/http"
+> "sort"
+t.Error> "strconv"
+> "strings"
+> "time"
+>
+> "eval-harness/pkg/harness"
+> )
+>
+> type Client struct {
+> baseURL    string
+> httpClient *http.Client
+> }
+>
+> func NewClient(url string) *Client {
+> return &Client{
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> baseURL:    strings.TrimRight(url, "/"),
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> httpClient: &http.Client{Timeout: 30 * time.Second},
+> }
+> }
+>
+> // Metric follows the MLflow 2.0 Metric schema. Timestamp and step are
+> // required by the batch logging API.
+> type Metric struct {
+> Key       string  `json:"key"`
+> Value     float64 `json:"value"`
+> Timestamp int64   `json:"timestamp"`
+> Step      int64   `json:"step"`
+> }
+>
+> type Param struct {
+> Key   string `json:"key"`
+> Value string `json:"value"`
+> }
+>
+> type Tag struct {
+> Key   string `json:"key"`
+> Value string `json:"value"`
+> }
+>
+> type logRequest struct {
+> RunID   string   `json:"run_id"`
+> Metrics []Metric `json:"metrics"`
+> Params  []Param  `json:"params"`
+> Tags    []Tag    `json:"tags"`
+> }
+>
+> func timestampMillis(raw interface{}) (int64, error) {
+> var value float64
+> var err error
+>
+> switch v := raw.(type) {
+> case float64:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> value = v
+> case float32:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> value = float64(v)
+> case int:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> value = float64(v)
+> case int64:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> value = float64(v)
+> case json.Number:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> value, err = strconv.ParseFloat(string(v), 64)
+> case string:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> value, err = strconv.ParseFloat(v, 64)
+> case nil:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return 0, fmt.Errorf("missing timestamp")
+> default:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return 0, fmt.Errorf("unsupported timestamp type %T", raw)
+> }
+> if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return 0, fmt.Errorf("invalid timestamp %v", raw)
+> }
+> // Values before 10^12 are legacy Unix seconds. This also handles
+> // fractional seconds while leaving Unix millisecond values unchanged.
+> if math.Abs(value) < 1e12 {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> value *= 1000
+> }
+> return int64(math.Round(value)), nil
+> }
+>
+> func parameterString(value interface{}) string {
+> switch v := value.(type) {
+> case string:
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return v
+> case nil:
+>
+api_fixtures/ eval-harness  go.mod        main.
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+) error {
+> tsMs, err := timestampMillis(req.Timestamp)
+> if err != nil {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return err
+> }
+>
+> // Allocate all slices even when empty so the batch API always receives its
+> // required array-based schema rather than null or omitted fields.
+> metrics := make([]Metric, 0, len(req.Metrics))
+> for _, key := range sortedKeys(req.Metrics) {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> metrics = append(metrics, Metric{
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> Key: key, Value: req.Metrics[key], Timestamp: tsMs, Step: 0,
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> })
+> }
+>
+> params := make([]Param, 0, len(req.Parameters)+len(req.Params))
+> for _, key := range sortedKeys(req.Parameters) {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> params = append(params, Param{Key: key, Value: parameterString(req.Parameters[key])})
+> }
+> for _, key := range sortedKeys(req.Params) {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> params = append(params, Param{Key: key, Value: parameterString(req.Params[key])})
+> }
+>
+> // Metadata is translated verbatim into tags. In particular, underscore-
+> // prefixed/internal fields are legacy trace data and must not be filtered.
+> tags := make([]Tag, 0, len(req.Metadata))
+> for _, key := range sortedKeys(req.Metadata) {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> tags = append(tags, Tag{Key: key, Value: req.Metadata[key]})
+> }
+>
+> data, err := json.Marshal(logRequest{
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> RunID: req.RunID, Metrics: metrics, Params: params, Tags: tags,
+> })
+> if err != nil {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return fmt.Errorf("failed to marshal payload: %w", err)
+> }
+>
+> httpReq, err := http.NewRequest(http.MethodPost,
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> c.baseURL+"/api/2.0/mlflow/runs/log-batch", bytes.NewReader(data))
+> if err != nil {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return fmt.Errorf("failed to create request: %w", err)
+> }
+> httpReq.Header.Set("Content-Type", "application/json")
+>
+> resp, err := c.httpClient.Do(httpReq)
+> if err != nil {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return fmt.Errorf("http error: %w", err)
+> }
+> defer resp.Body.Close()
+> if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+>
+api_fixtures/ eval-harness  go.mod        main.go       pkg/
+> return fmt.Errorf("mlflow api rejected request with status: %d", resp.StatusCode)
+> }
+> return nil
+> }
+> EOF
+root@9c641060cc64:/app# /usr/local/go/bin/gofmt -w main.go pkg/harness/harness.go pkg/mlflow/client.go
+root@9c641060cc64:/app# /usr/local/go/bin/go test ./... && /usr/local/go/bin/go build -o /app/harness .
+cat > /tmp/mlflow_mock.py <<'PY'
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+OUT = '/tmp/mlflow_requests.json'
+requests = []
+
+class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        try:
+            assert self.path == '/api/2.0/mlflow/runs/log-batch'
+            assert self.headers.get_content_type() == 'application/json'
+            body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            assert isinstance(body.get('metrics'), list)
+            assert isinstance(body.get('params'), list)
+            assert isinstance(body.get('tags'), list)
+            for metric in body['metrics']:
+                assert all(k in metric for k in ('key', 'value', 'timestamp', 'step'))
+            requests.append(body)
+            with open(OUT, 'w') as f:
+                json.dump(requests, f, indent=2)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{}')
+        except Exception as exc:
+            self.send_response(400)
+            self.end_headers()
+            self.wfile.write(str(exc).encode())
+    def log_message(self, *_):
+        pass
+
+HTTPServer(('127.0.0.1', 5000), Handler).serve_forever()
+PY
+rm -f /tmp/mlflow_requests.json
+python3 /tmp/mlflow_mock.py >/tmp/mlflow_mock.log 2>&1 & echo $! >/tmp/mlflow_mock.pid
+sleep 0.2
+MLFLOW_TRACKING_URI=http://127.0.0.1:5000 /app/harness
+kill "$(cat /tmp/mlflow_mock.pid)"
+python3 - <<'PY'
+import json
+p='/tmp/mlflow_requests.json'
+r=json.load(open(p))
+assert len(r) == 3, len(r)
+expected_internal = {'run-001': '_worker_id', 'run-002': '_internal_retry', 'run-003': '_stage'}
+expected_ts = {'run-001': 1690000000000, 'run-002': 1690000010000, 'run-003': 1690000020123}
+for request in r:
+    rid=request['run_id']
+    assert set(request) == {'run_id','metrics','params','tags'}
+    assert expected_internal[rid] in {t['key'] for t in request['tags']}
+    assert all(m['timestamp'] == expected_ts[rid] and m['step'] == 0 for m in request['metrics'])
+print(json.dumps(r, indent=2))
+PY
+

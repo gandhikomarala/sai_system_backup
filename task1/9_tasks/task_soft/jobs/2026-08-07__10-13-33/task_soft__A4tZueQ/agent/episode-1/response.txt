@@ -1,0 +1,14 @@
+{
+  "analysis": "Files exist: Makefile, legacy script, policy.sqlite, an existing release_gate_server binary (maybe stale), schema.sql, seed.sql, schemas/compose-spec.json, src/, tests/test_outputs.py.",
+  "plan": "Cat all relevant files to understand expected behavior.",
+  "commands": [
+    {
+      "keystrokes": "cat /app/Makefile; echo ----; cat /app/legacy_release_gate.sh; echo ----; cat /app/schema.sql; echo ----; cat /app/seed.sql; echo ----; cat /app/schemas/compose-spec.json\n",
+      "duration": 0.2
+    },
+    {
+      "keystrokes": "cat /app/tests/test_outputs.py; echo ----; ls -la /app/src\n",
+      "duration": 0.2
+    }
+  ]
+}

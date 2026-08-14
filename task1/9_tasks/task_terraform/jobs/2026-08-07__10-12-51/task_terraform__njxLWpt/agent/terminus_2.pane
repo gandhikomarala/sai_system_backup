@@ -1,0 +1,1897 @@
+[?2004hroot@0e93b26992ba:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@0e93b26992ba:/app# clear
+[?2004l[H[J[3J[?2004hroot@0e93b26992ba:/app# find . -maxdepth 3 -type f -print | sort
+[?2004l./corpus/terraform_apply_logs.ndjson
+./corpus/terraform_plan_logs.json
+./go.mod
+./main.go
+./pkg/classifier/classifier.go
+./pkg/classifier/go.mod
+./pkg/reporter/go.mod
+./pkg/reporter/reporter.go
+./pkg/tokenizer/go.mod
+./pkg/tokenizer/tokenizer.go
+[?2004hroot@0e93b26992ba:/app# printf '%s\n' '--- go.mod ---'; cat go.mod; printf '%s\n' '--- Go sources ---'; find . -name '*.go' -type f -maxdepth 4 -print -exec sed -n '1,240p' {} \;
+[?2004l--- go.mod ---
+module paletteops-worker
+
+go 1.22
+
+require (
+	paletteops-worker/pkg/classifier v0.0.0
+	paletteops-worker/pkg/reporter v0.0.0
+	paletteops-worker/pkg/tokenizer v0.0.0
+)
+
+replace (
+	paletteops-worker/pkg/classifier => ./pkg/classifier
+	paletteops-worker/pkg/reporter => ./pkg/reporter
+	paletteops-worker/pkg/tokenizer => ./pkg/tokenizer
+)
+--- Go sources ---
+find: warning: you have specified the global option -maxdepth after the argument -name, but global options are not positional, i.e., -maxdepth affects tests specified before it as well as those specified after it.  Please specify global options before other arguments.
+./pkg/tokenizer/tokenizer.go
+package tokenizer
+
+import (
+	"bufio"
+	"encoding/json"
+	"os"
+)
+
+type LogEntry struct {
+	Timestamp    string                 `json:"timestamp"`
+	ResourceType string                 `json:"resource_type"`
+	ResourceID   string                 `json:"resource_id"`
+	ChangeType   string                 `json:"change_type"`
+	Module       string                 `json:"module"`
+	Config       map[string]interface{} `json:"config"`
+}
+
+func ParsePlanLogs(path string) ([]LogEntry, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var entries []LogEntry
+	if err := json.Unmarshal(data, &entries); err != nil {
+		return nil, err
+	}
+	return entries, nil
+}
+
+func ParseApplyLogs(path string) ([]LogEntry, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	var entries []LogEntry
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		line := scanner.Text()
+		if line == "" {
+			continue
+		}
+		var e LogEntry
+		if err := json.Unmarshal([]byte(line), &e); err != nil {
+			continue
+		}
+		entries = append(entries, e)
+	}
+	return entries, scanner.Err()
+}
+./pkg/classifier/classifier.go
+package classifier
+
+import (
+	"fmt"
+	"strings"
+
+	"paletteops-worker/pkg/tokenizer"
+)
+
+type Finding struct {
+	Severity     string
+	PolicyID     string
+	ResourceType string
+	ResourceID   string
+	Reason       string
+}
+
+func Classify(entries []tokenizer.LogEntry) []Finding {
+	var findings []Finding
+
+	for _, e := range entries {
+		cfg := e.Config
+
+		switch e.ResourceType {
+
+		case "aws_s3_bucket_acl":
+			if acl, _ := cfg["acl"].(string); acl == "public-read" || acl == "public-read-write" {
+				findings = append(findings, Finding{
+					Severity:     "CRITICAL",
+					PolicyID:     "PUBLIC_GALLERY_EXPOSURE",
+					ResourceType: e.ResourceType,
+					ResourceID:   e.ResourceID,
+					Reason:       fmt.Sprintf("Bucket ACL '%s' exposes proof gallery to the public", acl),
+				})
+			}
+
+		case "aws_s3_bucket_public_access_block":
+			blockACLs, _ := cfg["block_public_acls"].(bool)
+			blockPolicy, _ := cfg["block_public_policy"].(bool)
+			ignoreACLs, _ := cfg["ignore_public_acls"].(bool)
+			restrictBuckets, _ := cfg["restrict_public_buckets"].(bool)
+			// FIX: ALL four must be false to be fully unprotected
+			if !blockACLs && !blockPolicy && !ignoreACLs && !restrictBuckets {
+				findings = append(findings, Finding{
+					Severity:     "CRITICAL",
+					PolicyID:     "PUBLIC_GALLERY_EXPOSURE",
+					ResourceType: e.ResourceType,
+					ResourceID:   e.ResourceID,
+					Reason:       "Public access block settings are not fully enabled",
+				})
+			}
+
+		case "aws_s3_object":
+			wmEnabled, _ := cfg["watermark_enabled"].(bool)
+			wmOpacity, _ := cfg["watermark_opacity"].(float64)
+			exportWM, _ := cfg["export_watermark"].(string)
+			exportFmt, _ := cfg["export_format"].(string)
+			if !wmEnabled || wmOpacity < 0.5 || exportWM == "none" || strings.HasPrefix(exportFmt, "raw") {
+				findings = append(findings, Finding{
+					Severity:     "HIGH",
+					PolicyID:     "UNWATERMARKED_EXPORT",
+					ResourceType: e.ResourceType,
+					ResourceID:   e.ResourceID,
+					Reason:       "Export object is missing watermark or has insecure format",
+				})
+			}
+
+		case "aws_cloudfront_distribution":
+			if dcb, ok := cfg["default_cache_behavior"].(map[string]interface{}); ok {
+				pathPattern, _ := dcb["path_pattern"].(string)
+				defaultTTL, _ := dcb["default_ttl"].(float64)
+				fwdValues, _ := dcb["forwarded_values"].(map[string]interface{})
+				queryString, _ := fwdValues["query_string"].(bool)
+				isPreviewRoute := strings.HasPrefix(pathPattern, "/preview") || strings.HasPrefix(pathPattern, "/proof")
+				// FIX: >= 86400 (not strictly greater)
+				if isPreviewRoute && defaultTTL >= 86400 && !queryString {
+					findings = append(findings, Finding{
+						Severity:     "HIGH",
+						PolicyID:     "BROAD_CDN_CACHE",
+						ResourceType: e.ResourceType,
+						ResourceID:   e.ResourceID,
+						Reason:       fmt.Sprintf("Dynamic route %s has excessive default_ttl=%.0f with query_string forwarding disabled", pathPattern, defaultTTL),
+					})
+				}
+			}
+
+		case "aws_s3_bucket_lifecycle_configuration":
+			rules, _ := cfg["rules"].([]interface{})
+			for _, r := range rules {
+				rule, _ := r.(map[string]interface{})
+				status, _ := rule["status"].(string)
+				expMap, _ := rule["expiration"].(map[string]interface{})
+				expDays, _ := expMap["days"].(float64)
+				nonCurMap, _ := rule["noncurrent_version_expiration"].(map[string]interface{})
+				nonCurDays, _ := nonCurMap["noncurrent_days"].(float64)
+				// FIX: > 90 (too long retention), not < 90
+				if status == "Disabled" || expDays == 0 || nonCurDays > 90 {
+					findings = append(findings, Finding{
+						Severity:     "MEDIUM",
+						PolicyID:     "MISSING_RETENTION_LIMIT",
+						ResourceType: e.ResourceType,
+						ResourceID:   e.ResourceID,
+						Reason: fmt.Sprintf(
+							"Lifecycle rule '%s' has missing or excessive retention (status=%s, expiration_days=%.0f, noncurrent_days=%.0f)",
+							rule["id"], status, expDays, nonCurDays,
+						),
+					})
+					break
+				}
+			}
+		}
+	}
+
+	return findings
+}
+./pkg/reporter/reporter.go
+package reporter
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+
+	"paletteops-worker/pkg/tokenizer"
+)
+
+var severityRank = map[string]int{
+	"CRITICAL": 4,
+	"HIGH":     3,
+	"MEDIUM":   2,
+	"LOW":      1,
+}
+
+func Render(findings []classifier.Finding) string {
+	sort.SliceStable(findings, func(i, j int) bool {
+		wi, wj := severityRank[findings[i].Severity], severityRank[findings[j].Severity]
+		if wi != wj {
+			return wi > wj
+		}
+		if findings[i].PolicyID != findings[j].PolicyID {
+			return findings[i].PolicyID < findings[j].PolicyID
+		}
+		if findings[i].ResourceType != findings[j].ResourceType {
+			return findings[i].ResourceType < findings[j].ResourceType
+		}
+		return findings[i].ResourceID < findings[j].ResourceID
+	})
+
+	var sb strings.Builder
+	sb.WriteString("=== PALETTEOPS TERRAFORM AUDIT REPORT ===\n")
+	sb.WriteString(fmt.Sprintf("FINDINGS COUNT: %d\n", len(findings)))
+	for _, f := range findings {
+		sb.WriteString(fmt.Sprintf("[%s] %s | Resource: %s.%s | Reason: %s\n",
+			f.Severity, f.PolicyID, f.ResourceType, f.ResourceID, f.Reason))
+	}
+	sb.WriteString("=== END REPORT ===\n")
+	return sb.String()
+}
+./main.go
+package main
+
+import (
+	"flag"
+	"fmt"
+	"os"
+
+	"paletteops-worker/pkg/classifier"
+	"paletteops-worker/pkg/reporter"
+	"paletteops-worker/pkg/tokenizer"
+)
+
+func main() {
+	corpusPath := flag.String("corpus", "/app/corpus/terraform_plan_logs.json", "Path to Terraform log corpus")
+	applyPath := flag.String("apply", "/app/corpus/terraform_apply_logs.ndjson", "Path to Terraform apply log corpus (NDJSON)")
+	outputPath := flag.String("output", "/tmp/remediation_snapshot.txt", "Path to write remediation snapshot")
+	flag.Parse()
+
+	planEntries, err := tokenizer.ParsePlanLogs(*corpusPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "ERROR parsing plan logs: %v\n", err)
+		os.Exit(1)
+	}
+
+	applyEntries, err := tokenizer.ParseApplyLogs(*applyPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "ERROR parsing apply logs: %v\n", err)
+		os.Exit(1)
+	}
+
+	allEntries := append(planEntries, applyEntries...)
+
+	findings := classifier.Classify(allEntries)
+
+	report := reporter.Render(findings)
+	fmt.Print(report)
+
+	if err := os.WriteFile(*outputPath, []byte(report), 0644); err != nil {
+		fmt.Fprintf(os.Stderr, "ERROR writing output: %v\n", err)
+		os.Exit(1)
+	}
+}
+[?2004hroot@0e93b26992ba:/app# printf '%s\n' '--- corpus previews ---'; for f in corpus/*; do echo "### $f"; sed -n '1,100p' "$f"; done
+[?2004l--- corpus previews ---
+### corpus/terraform_apply_logs.ndjson
+{"timestamp":"2026-04-21T09:05:01Z","resource_type":"aws_s3_bucket","resource_id":"paletteops-cdn-assets","change_type":"apply","module":"module.cdn.assets","config":{"bucket":"paletteops-cdn-assets","acl":"private","tags":{"env":"production"}}}
+{"timestamp":"2026-04-21T09:05:02Z","resource_type":"aws_s3_bucket_acl","resource_id":"paletteops-cdn-assets-acl","change_type":"apply","module":"module.cdn.assets","config":{"bucket":"paletteops-cdn-assets","acl":"private"}}
+{"timestamp":"2026-04-21T09:05:03Z","resource_type":"aws_cloudfront_distribution","resource_id":"paletteops-asset-cdn","change_type":"apply","module":"module.cdn.assets","config":{"comment":"Static asset CDN","enabled":true,"default_cache_behavior":{"path_pattern":"/assets/*","viewer_protocol_policy":"https-only","min_ttl":3600,"default_ttl":86400,"max_ttl":604800,"forwarded_values":{"query_string":false,"headers":[]}}}}
+{"timestamp":"2026-04-21T09:05:04Z","resource_type":"aws_s3_object","resource_id":"paletteops-gallery-export-config","change_type":"apply","module":"module.gallery.export","config":{"bucket":"paletteops-poster-proofs-pub-v2","key":"config/export.json","watermark_enabled":false,"watermark_opacity":0.0,"export_watermark":"none","export_format":"raw-png"}}
+{"timestamp":"2026-04-21T09:05:05Z","resource_type":"aws_s3_bucket_lifecycle_configuration","resource_id":"paletteops-cdn-assets-lifecycle","change_type":"apply","module":"module.cdn.assets","config":{"bucket":"paletteops-cdn-assets","rules":[{"id":"asset-retention","status":"Enabled","expiration":{"days":30},"noncurrent_version_expiration":{"noncurrent_days":7}}]}}
+{"timestamp":"2026-04-21T09:05:06Z","resource_type":"aws_s3_bucket","resource_id":"paletteops-backup-vault","change_type":"apply","module":"module.backup","config":{"bucket":"paletteops-backup-vault","acl":"private","tags":{"env":"production","tier":"backup"}}}
+### corpus/terraform_plan_logs.json
+[
+  {
+    "timestamp": "2026-04-21T08:12:01Z",
+    "resource_type": "aws_s3_bucket",
+    "resource_id": "paletteops-poster-proofs-pub-v2",
+    "change_type": "create",
+    "module": "module.poster_pipeline.gallery",
+    "config": {
+      "bucket": "paletteops-poster-proofs-pub-v2",
+      "force_destroy": true,
+      "tags": { "env": "production", "project": "poster-proofing" }
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:02Z",
+    "resource_type": "aws_s3_bucket_acl",
+    "resource_id": "paletteops-poster-proofs-pub-v2-acl",
+    "change_type": "create",
+    "module": "module.poster_pipeline.gallery",
+    "config": {
+      "bucket": "paletteops-poster-proofs-pub-v2",
+      "acl": "public-read"
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:03Z",
+    "resource_type": "aws_s3_bucket_public_access_block",
+    "resource_id": "paletteops-pub-gallery-access-block",
+    "change_type": "create",
+    "module": "module.poster_pipeline.gallery",
+    "config": {
+      "bucket": "paletteops-poster-proofs-pub-v2",
+      "block_public_acls": false,
+      "block_public_policy": false,
+      "ignore_public_acls": false,
+      "restrict_public_buckets": false
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:04Z",
+    "resource_type": "aws_s3_bucket",
+    "resource_id": "paletteops-export-staging",
+    "change_type": "create",
+    "module": "module.export_pipeline.staging",
+    "config": {
+      "bucket": "paletteops-export-staging",
+      "force_destroy": false,
+      "tags": { "env": "staging", "project": "poster-proofing" }
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:05Z",
+    "resource_type": "aws_s3_object",
+    "resource_id": "paletteops-export-staging-watermark-config",
+    "change_type": "create",
+    "module": "module.export_pipeline.staging",
+    "config": {
+      "bucket": "paletteops-export-staging",
+      "key": "config/watermark.json",
+      "watermark_enabled": false,
+      "watermark_opacity": 0.15,
+      "export_watermark": "none",
+      "export_format": "raw-tiff"
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:06Z",
+    "resource_type": "aws_cloudfront_distribution",
+    "resource_id": "paletteops-preview-cdn-v3",
+    "change_type": "create",
+    "module": "module.cdn.preview",
+    "config": {
+      "comment": "Poster preview rendering CDN v3",
+      "enabled": true,
+      "is_ipv6_enabled": true,
+      "default_cache_behavior": {
+        "path_pattern": "/preview/*",
+        "viewer_protocol_policy": "allow-all",
+        "compress": false,
+        "min_ttl": 0,
+        "default_ttl": 86400,
+        "max_ttl": 604800,
+        "forwarded_values": {
+          "query_string": false,
+          "headers": []
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:07Z",
+    "resource_type": "aws_cloudfront_distribution",
+    "resource_id": "paletteops-proof-cdn-v3",
+    "change_type": "create",
+    "module": "module.cdn.proof",
+    "config": {
+      "comment": "Proof delivery CDN v3",
+      "enabled": true,
+      "default_cache_behavior": {
+        "path_pattern": "/proof/*",
+[?2004hroot@0e93b26992ba:/app# go test ./...
+[?2004lbash: go: command not found
+[?2004hroot@0e93b26992ba:/app# sed -n '1,260p' main.go; echo '--- classifier ---'; sed -n '1,320p' pkg/classifier/classifier.go
+[?2004lpackage main
+
+import (
+	"flag"
+	"fmt"
+	"os"
+
+	"paletteops-worker/pkg/classifier"
+	"paletteops-worker/pkg/reporter"
+	"paletteops-worker/pkg/tokenizer"
+)
+
+func main() {
+	corpusPath := flag.String("corpus", "/app/corpus/terraform_plan_logs.json", "Path to Terraform log corpus")
+	applyPath := flag.String("apply", "/app/corpus/terraform_apply_logs.ndjson", "Path to Terraform apply log corpus (NDJSON)")
+	outputPath := flag.String("output", "/tmp/remediation_snapshot.txt", "Path to write remediation snapshot")
+	flag.Parse()
+
+	planEntries, err := tokenizer.ParsePlanLogs(*corpusPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "ERROR parsing plan logs: %v\n", err)
+		os.Exit(1)
+	}
+
+	applyEntries, err := tokenizer.ParseApplyLogs(*applyPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "ERROR parsing apply logs: %v\n", err)
+		os.Exit(1)
+	}
+
+	allEntries := append(planEntries, applyEntries...)
+
+	findings := classifier.Classify(allEntries)
+
+	report := reporter.Render(findings)
+	fmt.Print(report)
+
+	if err := os.WriteFile(*outputPath, []byte(report), 0644); err != nil {
+		fmt.Fprintf(os.Stderr, "ERROR writing output: %v\n", err)
+		os.Exit(1)
+	}
+}
+--- classifier ---
+package classifier
+
+import (
+	"fmt"
+	"strings"
+
+	"paletteops-worker/pkg/tokenizer"
+)
+
+type Finding struct {
+	Severity     string
+	PolicyID     string
+	ResourceType string
+	ResourceID   string
+	Reason       string
+}
+
+func Classify(entries []tokenizer.LogEntry) []Finding {
+	var findings []Finding
+
+	for _, e := range entries {
+		cfg := e.Config
+
+		switch e.ResourceType {
+
+		case "aws_s3_bucket_acl":
+			if acl, _ := cfg["acl"].(string); acl == "public-read" || acl == "public-read-write" {
+				findings = append(findings, Finding{
+					Severity:     "CRITICAL",
+					PolicyID:     "PUBLIC_GALLERY_EXPOSURE",
+					ResourceType: e.ResourceType,
+					ResourceID:   e.ResourceID,
+					Reason:       fmt.Sprintf("Bucket ACL '%s' exposes proof gallery to the public", acl),
+				})
+			}
+
+		case "aws_s3_bucket_public_access_block":
+			blockACLs, _ := cfg["block_public_acls"].(bool)
+			blockPolicy, _ := cfg["block_public_policy"].(bool)
+			ignoreACLs, _ := cfg["ignore_public_acls"].(bool)
+			restrictBuckets, _ := cfg["restrict_public_buckets"].(bool)
+			// FIX: ALL four must be false to be fully unprotected
+			if !blockACLs && !blockPolicy && !ignoreACLs && !restrictBuckets {
+				findings = append(findings, Finding{
+					Severity:     "CRITICAL",
+					PolicyID:     "PUBLIC_GALLERY_EXPOSURE",
+					ResourceType: e.ResourceType,
+					ResourceID:   e.ResourceID,
+					Reason:       "Public access block settings are not fully enabled",
+				})
+			}
+
+		case "aws_s3_object":
+			wmEnabled, _ := cfg["watermark_enabled"].(bool)
+			wmOpacity, _ := cfg["watermark_opacity"].(float64)
+			exportWM, _ := cfg["export_watermark"].(string)
+			exportFmt, _ := cfg["export_format"].(string)
+			if !wmEnabled || wmOpacity < 0.5 || exportWM == "none" || strings.HasPrefix(exportFmt, "raw") {
+				findings = append(findings, Finding{
+					Severity:     "HIGH",
+					PolicyID:     "UNWATERMARKED_EXPORT",
+					ResourceType: e.ResourceType,
+					ResourceID:   e.ResourceID,
+					Reason:       "Export object is missing watermark or has insecure format",
+				})
+			}
+
+		case "aws_cloudfront_distribution":
+			if dcb, ok := cfg["default_cache_behavior"].(map[string]interface{}); ok {
+				pathPattern, _ := dcb["path_pattern"].(string)
+				defaultTTL, _ := dcb["default_ttl"].(float64)
+				fwdValues, _ := dcb["forwarded_values"].(map[string]interface{})
+				queryString, _ := fwdValues["query_string"].(bool)
+				isPreviewRoute := strings.HasPrefix(pathPattern, "/preview") || strings.HasPrefix(pathPattern, "/proof")
+				// FIX: >= 86400 (not strictly greater)
+				if isPreviewRoute && defaultTTL >= 86400 && !queryString {
+					findings = append(findings, Finding{
+						Severity:     "HIGH",
+						PolicyID:     "BROAD_CDN_CACHE",
+						ResourceType: e.ResourceType,
+						ResourceID:   e.ResourceID,
+						Reason:       fmt.Sprintf("Dynamic route %s has excessive default_ttl=%.0f with query_string forwarding disabled", pathPattern, defaultTTL),
+					})
+				}
+			}
+
+		case "aws_s3_bucket_lifecycle_configuration":
+			rules, _ := cfg["rules"].([]interface{})
+			for _, r := range rules {
+				rule, _ := r.(map[string]interface{})
+				status, _ := rule["status"].(string)
+				expMap, _ := rule["expiration"].(map[string]interface{})
+				expDays, _ := expMap["days"].(float64)
+				nonCurMap, _ := rule["noncurrent_version_expiration"].(map[string]interface{})
+				nonCurDays, _ := nonCurMap["noncurrent_days"].(float64)
+				// FIX: > 90 (too long retention), not < 90
+				if status == "Disabled" || expDays == 0 || nonCurDays > 90 {
+					findings = append(findings, Finding{
+						Severity:     "MEDIUM",
+						PolicyID:     "MISSING_RETENTION_LIMIT",
+						ResourceType: e.ResourceType,
+						ResourceID:   e.ResourceID,
+						Reason: fmt.Sprintf(
+							"Lifecycle rule '%s' has missing or excessive retention (status=%s, expiration_days=%.0f, noncurrent_days=%.0f)",
+							rule["id"], status, expDays, nonCurDays,
+						),
+					})
+					break
+				}
+			}
+		}
+	}
+
+	return findings
+}
+[?2004hroot@0e93b26992ba:/app# echo '--- reporter ---'; sed -n '1,320p' pkg/reporter/reporter.go; echo '--- tokenizer ---'; sed -n '1,260p' pkg/tokenizer/tokenizer.go; echo '--- module files ---'; for f in pkg/*/go.mod; do echo "### $f"; cat "$f"; done
+[?2004l--- reporter ---
+package reporter
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+
+	"paletteops-worker/pkg/tokenizer"
+)
+
+var severityRank = map[string]int{
+	"CRITICAL": 4,
+	"HIGH":     3,
+	"MEDIUM":   2,
+	"LOW":      1,
+}
+
+func Render(findings []classifier.Finding) string {
+	sort.SliceStable(findings, func(i, j int) bool {
+		wi, wj := severityRank[findings[i].Severity], severityRank[findings[j].Severity]
+		if wi != wj {
+			return wi > wj
+		}
+		if findings[i].PolicyID != findings[j].PolicyID {
+			return findings[i].PolicyID < findings[j].PolicyID
+		}
+		if findings[i].ResourceType != findings[j].ResourceType {
+			return findings[i].ResourceType < findings[j].ResourceType
+		}
+		return findings[i].ResourceID < findings[j].ResourceID
+	})
+
+	var sb strings.Builder
+	sb.WriteString("=== PALETTEOPS TERRAFORM AUDIT REPORT ===\n")
+	sb.WriteString(fmt.Sprintf("FINDINGS COUNT: %d\n", len(findings)))
+	for _, f := range findings {
+		sb.WriteString(fmt.Sprintf("[%s] %s | Resource: %s.%s | Reason: %s\n",
+			f.Severity, f.PolicyID, f.ResourceType, f.ResourceID, f.Reason))
+	}
+	sb.WriteString("=== END REPORT ===\n")
+	return sb.String()
+}
+--- tokenizer ---
+package tokenizer
+
+import (
+	"bufio"
+	"encoding/json"
+	"os"
+)
+
+type LogEntry struct {
+	Timestamp    string                 `json:"timestamp"`
+	ResourceType string                 `json:"resource_type"`
+	ResourceID   string                 `json:"resource_id"`
+	ChangeType   string                 `json:"change_type"`
+	Module       string                 `json:"module"`
+	Config       map[string]interface{} `json:"config"`
+}
+
+func ParsePlanLogs(path string) ([]LogEntry, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var entries []LogEntry
+	if err := json.Unmarshal(data, &entries); err != nil {
+		return nil, err
+	}
+	return entries, nil
+}
+
+func ParseApplyLogs(path string) ([]LogEntry, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	var entries []LogEntry
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		line := scanner.Text()
+		if line == "" {
+			continue
+		}
+		var e LogEntry
+		if err := json.Unmarshal([]byte(line), &e); err != nil {
+			continue
+		}
+		entries = append(entries, e)
+	}
+	return entries, scanner.Err()
+}
+--- module files ---
+### pkg/classifier/go.mod
+module paletteops-worker/pkg/classifier
+
+go 1.22
+
+require paletteops-worker/pkg/tokenizer v0.0.0
+
+replace paletteops-worker/pkg/tokenizer => ../tokenizer
+### pkg/reporter/go.mod
+module paletteops-worker/pkg/reporter
+
+go 1.22
+
+require paletteops-worker/pkg/classifier v0.0.0
+
+replace paletteops-worker/pkg/classifier => ../classifier
+### pkg/tokenizer/go.mod
+module paletteops-worker/pkg/tokenizer
+
+go 1.22
+[?2004hroot@0e93b26992ba:/app# python3 - <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> from pathlib import Path
+[?2004l[?2004h> for p in sorted(Path('corpus').iterdir()):
+[?2004l[?2004h>     if p.suffix == '.ndjson':
+[?2004l[?2004h>         rows=[json.loads(x) for x in p.read_text().splitlines() if x.strip()]
+[?2004l[?2004h>     else:
+[?2004l[?2004h>         rows=json.loads(p.read_text())
+[?2004l[?2004h>     print('\n###',p,len(rows),'entries')
+[?2004l[?2004h>     for e in rows:
+[?2004l[?2004h>         print(e['resource_type'], e['resource_id'])
+[?2004l[?2004h>         print(json.dumps(e.get('config'), sort_keys=True, separators=(',',':')))
+[?2004l[?2004h> PY
+[?2004l
+### corpus/terraform_apply_logs.ndjson 6 entries
+aws_s3_bucket paletteops-cdn-assets
+{"acl":"private","bucket":"paletteops-cdn-assets","tags":{"env":"production"}}
+aws_s3_bucket_acl paletteops-cdn-assets-acl
+{"acl":"private","bucket":"paletteops-cdn-assets"}
+aws_cloudfront_distribution paletteops-asset-cdn
+{"comment":"Static asset CDN","default_cache_behavior":{"default_ttl":86400,"forwarded_values":{"headers":[],"query_string":false},"max_ttl":604800,"min_ttl":3600,"path_pattern":"/assets/*","viewer_protocol_policy":"https-only"},"enabled":true}
+aws_s3_object paletteops-gallery-export-config
+{"bucket":"paletteops-poster-proofs-pub-v2","export_format":"raw-png","export_watermark":"none","key":"config/export.json","watermark_enabled":false,"watermark_opacity":0.0}
+aws_s3_bucket_lifecycle_configuration paletteops-cdn-assets-lifecycle
+{"bucket":"paletteops-cdn-assets","rules":[{"expiration":{"days":30},"id":"asset-retention","noncurrent_version_expiration":{"noncurrent_days":7},"status":"Enabled"}]}
+aws_s3_bucket paletteops-backup-vault
+{"acl":"private","bucket":"paletteops-backup-vault","tags":{"env":"production","tier":"backup"}}
+
+### corpus/terraform_plan_logs.json 10 entries
+aws_s3_bucket paletteops-poster-proofs-pub-v2
+{"bucket":"paletteops-poster-proofs-pub-v2","force_destroy":true,"tags":{"env":"production","project":"poster-proofing"}}
+aws_s3_bucket_acl paletteops-poster-proofs-pub-v2-acl
+{"acl":"public-read","bucket":"paletteops-poster-proofs-pub-v2"}
+aws_s3_bucket_public_access_block paletteops-pub-gallery-access-block
+{"block_public_acls":false,"block_public_policy":false,"bucket":"paletteops-poster-proofs-pub-v2","ignore_public_acls":false,"restrict_public_buckets":false}
+aws_s3_bucket paletteops-export-staging
+{"bucket":"paletteops-export-staging","force_destroy":false,"tags":{"env":"staging","project":"poster-proofing"}}
+aws_s3_object paletteops-export-staging-watermark-config
+{"bucket":"paletteops-export-staging","export_format":"raw-tiff","export_watermark":"none","key":"config/watermark.json","watermark_enabled":false,"watermark_opacity":0.15}
+aws_cloudfront_distribution paletteops-preview-cdn-v3
+{"comment":"Poster preview rendering CDN v3","default_cache_behavior":{"compress":false,"default_ttl":86400,"forwarded_values":{"headers":[],"query_string":false},"max_ttl":604800,"min_ttl":0,"path_pattern":"/preview/*","viewer_protocol_policy":"allow-all"},"enabled":true,"is_ipv6_enabled":true}
+aws_cloudfront_distribution paletteops-proof-cdn-v3
+{"comment":"Proof delivery CDN v3","default_cache_behavior":{"default_ttl":172800,"forwarded_values":{"headers":["Authorization"],"query_string":true},"max_ttl":604800,"min_ttl":0,"path_pattern":"/proof/*","viewer_protocol_policy":"https-only"},"enabled":true}
+aws_s3_bucket_lifecycle_configuration paletteops-pub-gallery-lifecycle
+{"bucket":"paletteops-poster-proofs-pub-v2","rules":[{"expiration":{"days":0},"id":"expire-proofs","noncurrent_version_expiration":{"noncurrent_days":180},"status":"Disabled"}]}
+aws_s3_bucket_lifecycle_configuration paletteops-export-staging-lifecycle
+{"bucket":"paletteops-export-staging","rules":[{"expiration":{"days":365},"id":"archive-exports","noncurrent_version_expiration":{"noncurrent_days":90},"status":"Enabled"}]}
+aws_s3_bucket paletteops-internal-secure
+{"bucket":"paletteops-internal-secure","force_destroy":false,"tags":{"env":"production","project":"secure-vault"}}
+[?2004hroot@0e93b26992ba:/app# command -v go || true; find /usr /usr/local -type f -name go 2>/dev/null | head; env | sort | grep -E '^(PATH|GOROOT|GOPATH)='; find . -maxdepth 3 -type f \( -name '*test*' -o -name '*expected*' -o -name '*snapshot*' -o -name 'README*' \) -print
+[?2004l/usr/local/go/bin/go
+/usr/local/go/bin/go
+GOPATH=/go
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+[?2004hroot@0e93b26992ba:/app# nl -ba pkg/classifier/classifier.go | sed -n '1,110p'
+[?2004l     1	package classifier
+     2	
+     3	import (
+     4		"fmt"
+     5		"strings"
+     6	
+     7		"paletteops-worker/pkg/tokenizer"
+     8	)
+     9	
+    10	type Finding struct {
+    11		Severity     string
+    12		PolicyID     string
+    13		ResourceType string
+    14		ResourceID   string
+    15		Reason       string
+    16	}
+    17	
+    18	func Classify(entries []tokenizer.LogEntry) []Finding {
+    19		var findings []Finding
+    20	
+    21		for _, e := range entries {
+    22			cfg := e.Config
+    23	
+    24			switch e.ResourceType {
+    25	
+    26			case "aws_s3_bucket_acl":
+    27				if acl, _ := cfg["acl"].(string); acl == "public-read" || acl == "public-read-write" {
+    28					findings = append(findings, Finding{
+    29						Severity:     "CRITICAL",
+    30						PolicyID:     "PUBLIC_GALLERY_EXPOSURE",
+    31						ResourceType: e.ResourceType,
+    32						ResourceID:   e.ResourceID,
+    33						Reason:       fmt.Sprintf("Bucket ACL '%s' exposes proof gallery to the public", acl),
+    34					})
+    35				}
+    36	
+    37			case "aws_s3_bucket_public_access_block":
+    38				blockACLs, _ := cfg["block_public_acls"].(bool)
+    39				blockPolicy, _ := cfg["block_public_policy"].(bool)
+    40				ignoreACLs, _ := cfg["ignore_public_acls"].(bool)
+    41				restrictBuckets, _ := cfg["restrict_public_buckets"].(bool)
+    42				// FIX: ALL four must be false to be fully unprotected
+    43				if !blockACLs && !blockPolicy && !ignoreACLs && !restrictBuckets {
+    44					findings = append(findings, Finding{
+    45						Severity:     "CRITICAL",
+    46						PolicyID:     "PUBLIC_GALLERY_EXPOSURE",
+    47						ResourceType: e.ResourceType,
+    48						ResourceID:   e.ResourceID,
+    49						Reason:       "Public access block settings are not fully enabled",
+    50					})
+    51				}
+    52	
+    53			case "aws_s3_object":
+    54				wmEnabled, _ := cfg["watermark_enabled"].(bool)
+    55				wmOpacity, _ := cfg["watermark_opacity"].(float64)
+    56				exportWM, _ := cfg["export_watermark"].(string)
+    57				exportFmt, _ := cfg["export_format"].(string)
+    58				if !wmEnabled || wmOpacity < 0.5 || exportWM == "none" || strings.HasPrefix(exportFmt, "raw") {
+    59					findings = append(findings, Finding{
+    60						Severity:     "HIGH",
+    61						PolicyID:     "UNWATERMARKED_EXPORT",
+    62						ResourceType: e.ResourceType,
+    63						ResourceID:   e.ResourceID,
+    64						Reason:       "Export object is missing watermark or has insecure format",
+    65					})
+    66				}
+    67	
+    68			case "aws_cloudfront_distribution":
+    69				if dcb, ok := cfg["default_cache_behavior"].(map[string]interface{}); ok {
+    70					pathPattern, _ := dcb["path_pattern"].(string)
+    71					defaultTTL, _ := dcb["default_ttl"].(float64)
+    72					fwdValues, _ := dcb["forwarded_values"].(map[string]interface{})
+    73					queryString, _ := fwdValues["query_string"].(bool)
+    74					isPreviewRoute := strings.HasPrefix(pathPattern, "/preview") || strings.HasPrefix(pathPattern, "/proof")
+    75					// FIX: >= 86400 (not strictly greater)
+    76					if isPreviewRoute && defaultTTL >= 86400 && !queryString {
+    77						findings = append(findings, Finding{
+    78							Severity:     "HIGH",
+    79							PolicyID:     "BROAD_CDN_CACHE",
+    80							ResourceType: e.ResourceType,
+    81							ResourceID:   e.ResourceID,
+    82							Reason:       fmt.Sprintf("Dynamic route %s has excessive default_ttl=%.0f with query_string forwarding disabled", pathPattern, defaultTTL),
+    83						})
+    84					}
+    85				}
+    86	
+    87			case "aws_s3_bucket_lifecycle_configuration":
+    88				rules, _ := cfg["rules"].([]interface{})
+    89				for _, r := range rules {
+    90					rule, _ := r.(map[string]interface{})
+    91					status, _ := rule["status"].(string)
+    92					expMap, _ := rule["expiration"].(map[string]interface{})
+    93					expDays, _ := expMap["days"].(float64)
+    94					nonCurMap, _ := rule["noncurrent_version_expiration"].(map[string]interface{})
+    95					nonCurDays, _ := nonCurMap["noncurrent_days"].(float64)
+    96					// FIX: > 90 (too long retention), not < 90
+    97					if status == "Disabled" || expDays == 0 || nonCurDays > 90 {
+    98						findings = append(findings, Finding{
+    99							Severity:     "MEDIUM",
+   100							PolicyID:     "MISSING_RETENTION_LIMIT",
+   101							ResourceType: e.ResourceType,
+   102							ResourceID:   e.ResourceID,
+   103							Reason: fmt.Sprintf(
+   104								"Lifecycle rule '%s' has missing or excessive retention (status=%s, expiration_days=%.0f, noncurrent_days=%.0f)",
+   105								rule["id"], status, expDays, nonCurDays,
+   106							),
+   107						})
+   108						break
+   109					}
+   110				}
+[?2004hroot@0e93b26992ba:/app# nl -ba pkg/classifier/classifier.go | sed -n '111,240p'
+[?2004l   111			}
+   112		}
+   113	
+   114		return findings
+   115	}
+[?2004hroot@0e93b26992ba:/app# nl -ba pkg/reporter/reporter.go
+[?2004l     1	package reporter
+     2	
+     3	import (
+     4		"fmt"
+     5		"sort"
+     6		"strings"
+     7	
+     8		"paletteops-worker/pkg/tokenizer"
+     9	)
+    10	
+    11	var severityRank = map[string]int{
+    12		"CRITICAL": 4,
+    13		"HIGH":     3,
+    14		"MEDIUM":   2,
+    15		"LOW":      1,
+    16	}
+    17	
+    18	func Render(findings []classifier.Finding) string {
+    19		sort.SliceStable(findings, func(i, j int) bool {
+    20			wi, wj := severityRank[findings[i].Severity], severityRank[findings[j].Severity]
+    21			if wi != wj {
+    22				return wi > wj
+    23			}
+    24			if findings[i].PolicyID != findings[j].PolicyID {
+    25				return findings[i].PolicyID < findings[j].PolicyID
+    26			}
+    27			if findings[i].ResourceType != findings[j].ResourceType {
+    28				return findings[i].ResourceType < findings[j].ResourceType
+    29			}
+    30			return findings[i].ResourceID < findings[j].ResourceID
+    31		})
+    32	
+    33		var sb strings.Builder
+    34		sb.WriteString("=== PALETTEOPS TERRAFORM AUDIT REPORT ===\n")
+    35		sb.WriteString(fmt.Sprintf("FINDINGS COUNT: %d\n", len(findings)))
+    36		for _, f := range findings {
+    37			sb.WriteString(fmt.Sprintf("[%s] %s | Resource: %s.%s | Reason: %s\n",
+    38				f.Severity, f.PolicyID, f.ResourceType, f.ResourceID, f.Reason))
+    39		}
+    40		sb.WriteString("=== END REPORT ===\n")
+    41		return sb.String()
+    42	}
+[?2004hroot@0e93b26992ba:/app# nl -ba pkg/tokenizer/tokenizer.go; nl -ba main.go
+[?2004l     1	package tokenizer
+     2	
+     3	import (
+     4		"bufio"
+     5		"encoding/json"
+     6		"os"
+     7	)
+     8	
+     9	type LogEntry struct {
+    10		Timestamp    string                 `json:"timestamp"`
+    11		ResourceType string                 `json:"resource_type"`
+    12		ResourceID   string                 `json:"resource_id"`
+    13		ChangeType   string                 `json:"change_type"`
+    14		Module       string                 `json:"module"`
+    15		Config       map[string]interface{} `json:"config"`
+    16	}
+    17	
+    18	func ParsePlanLogs(path string) ([]LogEntry, error) {
+    19		data, err := os.ReadFile(path)
+    20		if err != nil {
+    21			return nil, err
+    22		}
+    23		var entries []LogEntry
+    24		if err := json.Unmarshal(data, &entries); err != nil {
+    25			return nil, err
+    26		}
+    27		return entries, nil
+    28	}
+    29	
+    30	func ParseApplyLogs(path string) ([]LogEntry, error) {
+    31		f, err := os.Open(path)
+    32		if err != nil {
+    33			return nil, err
+    34		}
+    35		defer f.Close()
+    36	
+    37		var entries []LogEntry
+    38		scanner := bufio.NewScanner(f)
+    39		for scanner.Scan() {
+    40			line := scanner.Text()
+    41			if line == "" {
+    42				continue
+    43			}
+    44			var e LogEntry
+    45			if err := json.Unmarshal([]byte(line), &e); err != nil {
+    46				continue
+    47			}
+    48			entries = append(entries, e)
+    49		}
+    50		return entries, scanner.Err()
+    51	}
+     1	package main
+     2	
+     3	import (
+     4		"flag"
+     5		"fmt"
+     6		"os"
+     7	
+     8		"paletteops-worker/pkg/classifier"
+     9		"paletteops-worker/pkg/reporter"
+    10		"paletteops-worker/pkg/tokenizer"
+    11	)
+    12	
+    13	func main() {
+    14		corpusPath := flag.String("corpus", "/app/corpus/terraform_plan_logs.json", "Path to Terraform log corpus")
+    15		applyPath := flag.String("apply", "/app/corpus/terraform_apply_logs.ndjson", "Path to Terraform apply log corpus (NDJSON)")
+    16		outputPath := flag.String("output", "/tmp/remediation_snapshot.txt", "Path to write remediation snapshot")
+    17		flag.Parse()
+    18	
+    19		planEntries, err := tokenizer.ParsePlanLogs(*corpusPath)
+    20		if err != nil {
+    21			fmt.Fprintf(os.Stderr, "ERROR parsing plan logs: %v\n", err)
+    22			os.Exit(1)
+    23		}
+    24	
+    25		applyEntries, err := tokenizer.ParseApplyLogs(*applyPath)
+    26		if err != nil {
+    27			fmt.Fprintf(os.Stderr, "ERROR parsing apply logs: %v\n", err)
+    28			os.Exit(1)
+    29		}
+    30	
+    31		allEntries := append(planEntries, applyEntries...)
+    32	
+    33		findings := classifier.Classify(allEntries)
+    34	
+    35		report := reporter.Render(findings)
+    36		fmt.Print(report)
+    37	
+    38		if err := os.WriteFile(*outputPath, []byte(report), 0644); err != nil {
+    39			fmt.Fprintf(os.Stderr, "ERROR writing output: %v\n", err)
+    40			os.Exit(1)
+    41		}
+    42	}
+[?2004hroot@0e93b26992ba:/app# which apt-get curl wget gcc || true; cat /etc/os-release | head
+[?2004l/usr/bin/apt-get
+/usr/bin/curl
+/usr/bin/wget
+/usr/bin/gcc
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+[?2004hroot@0e93b26992ba:/app# sed -n '68,180p' pkg/classifier/classifier.go
+[?2004l		case "aws_cloudfront_distribution":
+			if dcb, ok := cfg["default_cache_behavior"].(map[string]interface{}); ok {
+				pathPattern, _ := dcb["path_pattern"].(string)
+				defaultTTL, _ := dcb["default_ttl"].(float64)
+				fwdValues, _ := dcb["forwarded_values"].(map[string]interface{})
+				queryString, _ := fwdValues["query_string"].(bool)
+				isPreviewRoute := strings.HasPrefix(pathPattern, "/preview") || strings.HasPrefix(pathPattern, "/proof")
+				// FIX: >= 86400 (not strictly greater)
+				if isPreviewRoute && defaultTTL >= 86400 && !queryString {
+					findings = append(findings, Finding{
+						Severity:     "HIGH",
+						PolicyID:     "BROAD_CDN_CACHE",
+						ResourceType: e.ResourceType,
+						ResourceID:   e.ResourceID,
+						Reason:       fmt.Sprintf("Dynamic route %s has excessive default_ttl=%.0f with query_string forwarding disabled", pathPattern, defaultTTL),
+					})
+				}
+			}
+
+		case "aws_s3_bucket_lifecycle_configuration":
+			rules, _ := cfg["rules"].([]interface{})
+			for _, r := range rules {
+				rule, _ := r.(map[string]interface{})
+				status, _ := rule["status"].(string)
+				expMap, _ := rule["expiration"].(map[string]interface{})
+				expDays, _ := expMap["days"].(float64)
+				nonCurMap, _ := rule["noncurrent_version_expiration"].(map[string]interface{})
+				nonCurDays, _ := nonCurMap["noncurrent_days"].(float64)
+				// FIX: > 90 (too long retention), not < 90
+				if status == "Disabled" || expDays == 0 || nonCurDays > 90 {
+					findings = append(findings, Finding{
+						Severity:     "MEDIUM",
+						PolicyID:     "MISSING_RETENTION_LIMIT",
+						ResourceType: e.ResourceType,
+						ResourceID:   e.ResourceID,
+						Reason: fmt.Sprintf(
+							"Lifecycle rule '%s' has missing or excessive retention (status=%s, expiration_days=%.0f, noncurrent_days=%.0f)",
+							rule["id"], status, expDays, nonCurDays,
+						),
+					})
+					break
+				}
+			}
+		}
+	}
+
+	return findings
+}
+[?2004hroot@0e93b26992ba:/app# cat pkg/reporter/reporter.go
+[?2004lpackage reporter
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+
+	"paletteops-worker/pkg/tokenizer"
+)
+
+var severityRank = map[string]int{
+	"CRITICAL": 4,
+	"HIGH":     3,
+	"MEDIUM":   2,
+	"LOW":      1,
+}
+
+func Render(findings []classifier.Finding) string {
+	sort.SliceStable(findings, func(i, j int) bool {
+		wi, wj := severityRank[findings[i].Severity], severityRank[findings[j].Severity]
+		if wi != wj {
+			return wi > wj
+		}
+		if findings[i].PolicyID != findings[j].PolicyID {
+			return findings[i].PolicyID < findings[j].PolicyID
+		}
+		if findings[i].ResourceType != findings[j].ResourceType {
+			return findings[i].ResourceType < findings[j].ResourceType
+		}
+		return findings[i].ResourceID < findings[j].ResourceID
+	})
+
+	var sb strings.Builder
+	sb.WriteString("=== PALETTEOPS TERRAFORM AUDIT REPORT ===\n")
+	sb.WriteString(fmt.Sprintf("FINDINGS COUNT: %d\n", len(findings)))
+	for _, f := range findings {
+		sb.WriteString(fmt.Sprintf("[%s] %s | Resource: %s.%s | Reason: %s\n",
+			f.Severity, f.PolicyID, f.ResourceType, f.ResourceID, f.Reason))
+	}
+	sb.WriteString("=== END REPORT ===\n")
+	return sb.String()
+}
+[?2004hroot@0e93b26992ba:/app# /usr/local/go/bin/go test ./...
+[?2004l# paletteops-worker/pkg/reporter
+pkg/reporter/reporter.go:8:2: "paletteops-worker/pkg/tokenizer" imported and not used
+pkg/reporter/reporter.go:18:24: undefined: classifier
+FAIL	paletteops-worker [build failed]
+FAIL
+[?2004hroot@0e93b26992ba:/app# /usr/local/go/bin/go run . --corpus corpus/terraform_plan_logs.json --apply corpus/terraform_apply_logs.ndjson --output /tmp/remediation_snapshot.txt; echo '--- output file ---'; cat /tmp/remediation_snapshot.txt
+[?2004l# paletteops-worker/pkg/reporter
+pkg/reporter/reporter.go:8:2: "paletteops-worker/pkg/tokenizer" imported and not used
+pkg/reporter/reporter.go:18:24: undefined: classifier
+--- output file ---
+cat: /tmp/remediation_snapshot.txt: No such file or directory
+[?2004hroot@0e93b26992ba:/app# cat > pkg/classifier/classifier.go <<'EOF'
+[?2004l[?2004h> package classifier
+[?2004l[?2004h> 
+[?2004l[?2004h> import (
+[?2004l[?2004h> "fmt"
+[?2004l[?2004h> "strings"
+[?2004l[?2004h> 
+[?2004l[?2004h> "paletteops-worker/pkg/tokenizer"
+[?2004l[?2004h> )
+[?2004l[?2004h> 
+[?2004l[?2004h> type Finding struct {
+[?2004l[?2004h> Severity     string
+[?2004l[?2004h> PolicyID     string
+[?2004l[?2004h> ResourceType string
+[?2004l[?2004h> ResourceID   string
+[?2004l[?2004h> Reason       string
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> func Classify(entries []tokenizer.LogEntry) []Finding {
+[?2004l[?2004h> findings := make([]Finding, 0)
+[?2004l[?2004h> for _, e := range entries {
+[?2004lf status != "Enabled" || expDays <= 0 || expDays > 90 || nonCurDays <= 0 || nonCurDays > 90 {
+					findings = append(findings, Finding{
+						Severity: "MEDIUM", PolicyID: "MISSING_RETENTION_LIMIT",
+				[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> cfg := e.Config
+[?2004l		ResourceType: e.[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> switch e.ResourceType {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> case "aws_s3_bucket_acl":
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> acl, _ := cfg["acl"].(string)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> if acl == "public-read" || acl == "public-read-write" {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> findings = append(findings, Finding{
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Severity: "CRITICAL", PolicyID: "PUBLIC_GALLERY_EXPOSURE",
+[?2004l			break
+				}
+			}[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> ResourceType: e.ResourceType, ResourceID: e.ResourceID,
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Reason: fmt.Sprintf("Bucket ACL '%s' exposes proof gallery to the public", acl),
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> })
+[?2004lssi[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> case "aws_s3_bucket_public_access_block":
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> blockACLs, _ := cfg["block_public_acls"].(bool)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> blockPolicy, _ := cfg["block_public_policy"].(bool)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> ignoreACLs, _ := cfg["ignore_public_acls"].(bool)
+[?2004le[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> restrictBuckets, _ := cfg["restrict_public_buckets"].(bool)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> // Every control is required; one disabled control is enough to permit
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> // an unintended public exposure path.
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> if !blockACLs || !blockPolicy || !ignoreACLs || !restrictBuckets {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> findings = append(findings, Finding{
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Severity: "CRITICAL", PolicyID: "PUBLIC_GALLERY_EXPOSURE",
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> ResourceType: e.ResourceType, ResourceID: e.ResourceID,
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Reason: "Public access block settings are not fully enabled",
+[?2004ldings[i].ResourceType < findings[j].ResourceType
+		}
+		return [?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> })
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> case "aws_s3_object":
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> // Only export metadata objects are governed by this policy. Ordinary
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> // S3 objects do not necessarily carry PaletteOps watermark fields.
+[?2004lg(fmt.Sprintf("FINDINGS COU[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> _, hasEnabled := cfg["watermark_enabled"]
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> _, hasOpacity := cfg["watermark_opacity"]
+[?2004l("[%s[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> _, hasWatermark := cfg["export_watermark"]
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> _, hasFormat := cfg["export_format"]
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> if !hasEnabled && !hasOpacity && !hasWatermark && !hasFormat {
+[?2004ln")
+	[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> continue
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> wmEnabled, _ := cfg["watermark_enabled"].(bool)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> wmOpacity, _ := cfg["watermark_opacity"].(float64)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> exportWM, _ := cfg["export_watermark"].(string)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> exportFmt, _ := cfg["export_format"].(string)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> if !wmEnabled || wmOpacity < 0.5 || strings.EqualFold(exportWM, "none") || strings.HasPrefix(strings.ToLower(exportFmt), "raw") {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> findings = append(findings, Finding{
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Severity: "HIGH", PolicyID: "UNWATERMARKED_EXPORT",
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> ResourceType: e.ResourceType, ResourceID: e.ResourceID,
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Reason: "Export object is missing watermark or has insecure format",
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> })
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> case "aws_cloudfront_distribution":
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> dcb, ok := cfg["default_cache_behavior"].(map[string]interface{})
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> if !ok {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> continue
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> pathPattern, _ := dcb["path_pattern"].(string)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> path := strings.ToLower(pathPattern)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> isDynamicRoute := strings.HasPrefix(path, "/preview") || strings.HasPrefix(path, "/proof")
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> if !isDynamicRoute {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> continue
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> defaultTTL, _ := dcb["default_ttl"].(float64)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> fwdValues, _ := dcb["forwarded_values"].(map[string]interface{})
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> queryString, _ := fwdValues["query_string"].(bool)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> // Either a day-or-long TTL or failure to vary on query parameters is
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> // unsafe for user-specific preview and proof responses.
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> if defaultTTL >= 86400 || !queryString {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> findings = append(findings, Finding{
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Severity: "HIGH", PolicyID: "BROAD_CDN_CACHE",
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> ResourceType: e.ResourceType, ResourceID: e.ResourceID,
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Reason: fmt.Sprintf("Dynamic route %s has unsafe caching (default_ttl=%.0f, query_string=%t)", pathPattern, defaultTTL, queryString),
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> })
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> case "aws_s3_bucket_lifecycle_configuration":
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> rules, _ := cfg["rules"].([]interface{})
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> if len(rules) == 0 {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> findings = append(findings, Finding{
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Severity: "MEDIUM", PolicyID: "MISSING_RETENTION_LIMIT",
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> ResourceType: e.ResourceType, ResourceID: e.ResourceID,
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Reason: "Lifecycle configuration has no retention rules",
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> })
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> continue
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> for _, raw := range rules {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> rule, _ := raw.(map[string]interface{})
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> status, _ := rule["status"].(string)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> expMap, _ := rule["expiration"].(map[string]interface{})
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> expDays, _ := expMap["days"].(float64)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> nonCurMap, _ := rule["noncurrent_version_expiration"].(map[string]interface{})
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> nonCurDays, _ := nonCurMap["noncurrent_days"].(float64)
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> if status != "Enabled" || expDays <= 0 || expDays > 90 || nonCurDays <= 0 || nonCurDays > 90 {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> findings = append(findings, Finding{
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Severity: "MEDIUM", PolicyID: "MISSING_RETENTION_LIMIT",
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> ResourceType: e.ResourceType, ResourceID: e.ResourceID,
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> Reason: fmt.Sprintf("Lifecycle rule '%v' has missing or excessive retention (status=%s, expiration_days=%.0f, noncurrent_days=%.0f)", rule["id"], status, expDays, nonCurDays),
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> })
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> break
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> }
+[?2004l[?2004h> return findings
+[?2004l[?2004h> }
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@0e93b26992ba:/app# cat > pkg/reporter/reporter.go <<'EOF'
+[?2004l[?2004h> package reporter
+[?2004l[?2004h> 
+[?2004l[?2004h> import (
+[?2004l[?2004h> "fmt"
+[?2004l[?2004h> "sort"
+[?2004l[?2004h> "strings"
+[?2004l[?2004h> 
+[?2004l[?2004h> "paletteops-worker/pkg/classifier"
+[?2004l[?2004h> )
+[?2004l[?2004h> 
+[?2004l[?2004h> var severityRank = map[string]int{
+[?2004l[?2004h> "CRITICAL": 4,
+[?2004l[?2004h> "HIGH":     3,
+[?2004l[?2004h> "MEDIUM":   2,
+[?2004l[?2004h> "LOW":      1,
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> func Render(input []classifier.Finding) string {
+[?2004l[?2004h> // Do not reorder classifier output owned by the caller.
+[?2004l[?2004h> findings := append([]classifier.Finding(nil), input...)
+[?2004l[?2004h> sort.SliceStable(findings, func(i, j int) bool {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> wi, wj := severityRank[findings[i].Severity], severityRank[findings[j].Severity]
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> if wi != wj {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> return wi > wj
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> if findings[i].PolicyID != findings[j].PolicyID {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> return findings[i].PolicyID < findings[j].PolicyID
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> if findings[i].ResourceType != findings[j].ResourceType {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> return findings[i].ResourceType < findings[j].ResourceType
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> }
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> return findings[i].ResourceID < findings[j].ResourceID
+[?2004l[?2004h> })
+[?2004l[?2004h> 
+[?2004l[?2004h> var sb strings.Builder
+[?2004l[?2004h> sb.WriteString("=== PALETTEOPS TERRAFORM AUDIT REPORT ===\n")
+[?2004l[?2004h> sb.WriteString(fmt.Sprintf("FINDINGS COUNT: %d\n", len(findings)))
+[?2004l[?2004h> for _, f := range findings {
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> sb.WriteString(fmt.Sprintf("[%s] %s | Resource: %s.%s | Reason: %s\n",
+[?2004l[?2004h> 
+corpus/  go.mod   main.go  pkg/     
+> 
+corpus/  go.mod   main.go  pkg/     
+> f.Severity, f.PolicyID, f.ResourceType, f.ResourceID, f.Reason))
+[?2004l[?2004h> }
+[?2004l[?2004h> sb.WriteString("=== END REPORT ===\n")
+[?2004l[?2004h> return sb.String()
+[?2004l[?2004h> }
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@0e93b26992ba:/app# python3 - <<'PY'
+[?2004l[?2004h> p='pkg/tokenizer/tokenizer.go'
+[?2004l[?2004h> s=open(p).read()
+[?2004l[?2004h> s=s.replace('"encoding/json"\n\t"os"', '"encoding/json"\n\t"fmt"\n\t"os"\n\t"strings"')
+[?2004l[?2004h> s=s.replace('\tscanner := bufio.NewScanner(f)\n\tfor scanner.Scan() {\n\t\tline := scanner.Text()\n\t\tif line == "" {', '\tscanner := bufio.NewScanner(f)\n\t// Terraform event payloads may contain large rendered policy documents.\n\tscanner.Buffer(make([]byte, 64*1024), 4*1024*1024)\n\tlineNumber := 0\n\tfor scanner.Scan() {\n\t\tlineNumber++\n\t\tline := strings.TrimSpace(scanner.Text())\n\t\tif line == "" {')
+[?2004l[?2004h> s=s.replace('\t\tif err := json.Unmarshal([]byte(line), &e); err != nil {\n\t\t\tcontinue\n\t\t}', '\t\tif err := json.Unmarshal([]byte(line), &e); err != nil {\n\t\t\treturn nil, fmt.Errorf("parse apply log line %d: %w", lineNumber, err)\n\t\t}')
+[?2004l[?2004h> open(p,'w').write(s)
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@0e93b26992ba:/app# /usr/local/go/bin/gofmt -w main.go pkg/*/*.go
+[?2004l[?2004hroot@0e93b26992ba:/app# /usr/local/go/bin/go test ./...
+[?2004l?   	paletteops-worker	[no test files]
+[?2004hroot@0e93b26992ba:/app# for d in pkg/tokenizer pkg/classifier pkg/reporter; do (cd "$d" && /usr/local/go/bin/go test ./...); done
+[?2004l?   	paletteops-worker/pkg/tokenizer	[no test files]
+?   	paletteops-worker/pkg/classifier	[no test files]
+../classifier/classifier.go:7:2: missing go.sum entry for module providing package paletteops-worker/pkg/tokenizer (imported by paletteops-worker/pkg/classifier); to add:
+	go get paletteops-worker/pkg/classifier@v0.0.0
+[?2004hroot@0e93b26992ba:/app# /usr/local/go/bin/go build -o /tmp/paletteops-worker .
+[?2004l[?2004hroot@0e93b26992ba:/app# /tmp/paletteops-worker --corpus /app/corpus/terraform_plan_logs.json --apply /app/corpus/terraform_apply_logs.ndjson --output /tmp/remediation_snapshot.txt
+[?2004l=== PALETTEOPS TERRAFORM AUDIT REPORT ===
+FINDINGS COUNT: 8
+[CRITICAL] PUBLIC_GALLERY_EXPOSURE | Resource: aws_s3_bucket_acl.paletteops-poster-proofs-pub-v2-acl | Reason: Bucket ACL 'public-read' exposes proof gallery to the public
+[CRITICAL] PUBLIC_GALLERY_EXPOSURE | Resource: aws_s3_bucket_public_access_block.paletteops-pub-gallery-access-block | Reason: Public access block settings are not fully enabled
+[HIGH] BROAD_CDN_CACHE | Resource: aws_cloudfront_distribution.paletteops-preview-cdn-v3 | Reason: Dynamic route /preview/* has unsafe caching (default_ttl=86400, query_string=false)
+[HIGH] BROAD_CDN_CACHE | Resource: aws_cloudfront_distribution.paletteops-proof-cdn-v3 | Reason: Dynamic route /proof/* has unsafe caching (default_ttl=172800, query_string=true)
+[HIGH] UNWATERMARKED_EXPORT | Resource: aws_s3_object.paletteops-export-staging-watermark-config | Reason: Export object is missing watermark or has insecure format
+[HIGH] UNWATERMARKED_EXPORT | Resource: aws_s3_object.paletteops-gallery-export-config | Reason: Export object is missing watermark or has insecure format
+[MEDIUM] MISSING_RETENTION_LIMIT | Resource: aws_s3_bucket_lifecycle_configuration.paletteops-export-staging-lifecycle | Reason: Lifecycle rule 'archive-exports' has missing or excessive retention (status=Enabled, expiration_days=365, noncurrent_days=90)
+[MEDIUM] MISSING_RETENTION_LIMIT | Resource: aws_s3_bucket_lifecycle_configuration.paletteops-pub-gallery-lifecycle | Reason: Lifecycle rule 'expire-proofs' has missing or excessive retention (status=Disabled, expiration_days=0, noncurrent_days=180)
+=== END REPORT ===
+[?2004hroot@0e93b26992ba:/app# printf '%s\n' '--- deterministic snapshot ---'; cat /tmp/remediation_snapshot.txt
+[?2004l--- deterministic snapshot ---
+=== PALETTEOPS TERRAFORM AUDIT REPORT ===
+FINDINGS COUNT: 8
+[CRITICAL] PUBLIC_GALLERY_EXPOSURE | Resource: aws_s3_bucket_acl.paletteops-poster-proofs-pub-v2-acl | Reason: Bucket ACL 'public-read' exposes proof gallery to the public
+[CRITICAL] PUBLIC_GALLERY_EXPOSURE | Resource: aws_s3_bucket_public_access_block.paletteops-pub-gallery-access-block | Reason: Public access block settings are not fully enabled
+[HIGH] BROAD_CDN_CACHE | Resource: aws_cloudfront_distribution.paletteops-preview-cdn-v3 | Reason: Dynamic route /preview/* has unsafe caching (default_ttl=86400, query_string=false)
+[HIGH] BROAD_CDN_CACHE | Resource: aws_cloudfront_distribution.paletteops-proof-cdn-v3 | Reason: Dynamic route /proof/* has unsafe caching (default_ttl=172800, query_string=true)
+[HIGH] UNWATERMARKED_EXPORT | Resource: aws_s3_object.paletteops-export-staging-watermark-config | Reason: Export object is missing watermark or has insecure format
+[HIGH] UNWATERMARKED_EXPORT | Resource: aws_s3_object.paletteops-gallery-export-config | Reason: Export object is missing watermark or has insecure format
+[MEDIUM] MISSING_RETENTION_LIMIT | Resource: aws_s3_bucket_lifecycle_configuration.paletteops-export-staging-lifecycle | Reason: Lifecycle rule 'archive-exports' has missing or excessive retention (status=Enabled, expiration_days=365, noncurrent_days=90)
+[MEDIUM] MISSING_RETENTION_LIMIT | Resource: aws_s3_bucket_lifecycle_configuration.paletteops-pub-gallery-lifecycle | Reason: Lifecycle rule 'expire-proofs' has missing or excessive retention (status=Disabled, expiration_days=0, noncurrent_days=180)
+=== END REPORT ===
+[?2004hroot@0e93b26992ba:/app# printf '%s' 'sha256: '; sha256sum /tmp/remediation_snapshot.txt
+[?2004lsha256: a1e4612f23b5c81c2ac78526dc758e4af839305683e97bef295fc84acf62fa7e  /tmp/remediation_snapshot.txt
+[?2004hroot@0e93b26992ba:/app# cat > pkg/reporter/go.mod <<'EOF'
+[?2004l[?2004h> module paletteops-worker/pkg/reporter
+[?2004l[?2004h> 
+[?2004l[?2004h> go 1.22
+[?2004l[?2004h> 
+[?2004l[?2004h> require (
+[?2004l[?2004h> paletteops-worker/pkg/classifier v0.0.0
+[?2004l[?2004h> paletteops-worker/pkg/tokenizer v0.0.0 // indirect
+[?2004l[?2004h> )
+[?2004l[?2004h> 
+[?2004l[?2004h> replace (
+[?2004l[?2004h> paletteops-worker/pkg/classifier => ../classifier
+[?2004l[?2004h> paletteops-worker/pkg/tokenizer => ../tokenizer
+[?2004l[?2004h> )
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@0e93b26992ba:/app# /usr/local/go/bin/gofmt -w main.go pkg/*/*.go
+[?2004l[?2004hroot@0e93b26992ba:/app# printf '%s\n' '--- source sanity ---'; grep -RInE 'FIX:|paletteops-worker/pkg/tokenizer.*reporter|^[[:space:]]*continue[[:space:]]*$' --include='*.go' . || true
+[?2004l--- source sanity ---
+./pkg/tokenizer/tokenizer.go:48:			continue
+./pkg/classifier/classifier.go:56:				continue
+./pkg/classifier/classifier.go:73:				continue
+./pkg/classifier/classifier.go:79:				continue
+./pkg/classifier/classifier.go:102:				continue
+[?2004hroot@0e93b26992ba:/app# /usr/local/go/bin/go vet ./... && /usr/local/go/bin/go test ./... && for d in pkg/tokenizer pkg/classifier pkg/reporter; do echo "--- test $d ---"; (cd "$d" && /usr/local/go/bin/go test ./...); done
+[?2004l?   	paletteops-worker	[no test files]
+--- test pkg/tokenizer ---
+?   	paletteops-worker/pkg/tokenizer	[no test files]
+--- test pkg/classifier ---
+?   	paletteops-worker/pkg/classifier	[no test files]
+--- test pkg/reporter ---
+?   	paletteops-worker/pkg/reporter	[no test files]
+[?2004hroot@0e93b26992ba:/app# /usr/local/go/bin/go build -o /tmp/paletteops-worker . && /tmp/paletteops-worker --corpus /app/corpus/terraform_plan_logs.json --apply /app/corpus/terraform_apply_logs.ndjson --output /tmp/remediation_snapshot_a.txt >/tmp/stdout_a.txt && /tmp/paletteops-worker --corpus /app/corpus/terraform_plan_logs.json --apply /app/corpus/terraform_apply_logs.ndjson --output /tmp/remediation_snapshot_b.txt >/tmp/stdout_b.txt && cmp /tmp/remediation_snapshot_a.txt /tmp/remediation_snapshot_b.txt && cmp /tmp/remediation_snapshot_a.txt /tmp/stdout_a.txt && echo 'PASS: build, both corpus parsers, CLI output, and deterministic snapshot verified' && wc -l -c /tmp/remediation_snapshot_a.txt && sha256sum /tmp/remediation_snapshot_a.txt
+[?2004lPASS: build, both corpus parsers, CLI output, and deterministic snapshot verified
+  11 1616 /tmp/remediation_snapshot_a.txt
+a1e4612f23b5c81c2ac78526dc758e4af839305683e97bef295fc84acf62fa7e  /tmp/remediation_snapshot_a.txt
+[?2004hroot@0e93b26992ba:/app# 

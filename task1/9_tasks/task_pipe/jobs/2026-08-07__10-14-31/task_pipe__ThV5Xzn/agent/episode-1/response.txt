@@ -1,0 +1,15 @@
+{
+  "analysis": "The project is small: gateway.py, a simulated backend, the HMAC secret, and Java tests under src. The Maven file itself does not document the protocol, so the implementation and all test sources must be inspected to derive exact schemas, headers, routing rules, and concurrency constraints.",
+  "plan": "Read gateway.py and shard_backend.py in full, enumerate and print Java test sources, and inspect the secret format. This should reveal both existing behavior and the precise property-test expectations.",
+  "commands": [
+    {
+      "keystrokes": "printf '%s\\n' '--- gateway.py ---'; nl -ba gateway.py; printf '%s\\n' '--- shard_backend.py ---'; nl -ba shard_backend.py; printf '%s\\n' '--- secret metadata ---'; wc -c config/gateway_secret.key; xxd config/gateway_secret.key\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "find src -type f -print -exec sh -c 'echo \"--- $1 ---\"; nl -ba \"$1\"' _ {} \\;\n",
+      "duration": 0.5
+    }
+  ],
+  "task_complete": false
+}

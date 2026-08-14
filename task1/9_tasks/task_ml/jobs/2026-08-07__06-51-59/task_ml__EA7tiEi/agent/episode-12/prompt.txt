@@ -1,0 +1,31 @@
+New Terminal Output:
+
+]root@c05b4b273b83:/app# kill %1; go build -o /app/eval-harness . && ls -la /app/harness /app/eval-harness
+[1]+  Terminated              python3 /tmp/mock_mlflow.py
+-rwxr-xr-x 1 root root 7503428 Aug  7 06:57 /app/eval-harness
+-rwxr-xr-x 1 root root 7503428 Aug  7 06:56 /app/harness
+root@c05b4b273b83:/app# python3 /tmp/mock_mlflow.py & sleep 1; /app/harness; sleep 0.5; jq '[.[] | {run: .body.run_id, accepted: .accepted, tags: (.body.tags|le
+ngth), metrics: (.body.metrics|length)}]' /tmp/mlflow_requests.json; kill %1
+[1] 1551
+Successfully processed 3 evaluation requests
+[
+  {
+    "run": "run-001",
+    "accepted": true,
+    "tags": 3,
+    "metrics": 2
+  },
+  {
+    "run": "run-002",
+    "accepted": true,
+    "tags": 4,
+    "metrics": 2
+  },
+  {
+    "run": "run-003",
+    "accepted": true,
+    "tags": 2,
+    "metrics": 1
+  }
+]
+root@c05b4b273b83:/app#

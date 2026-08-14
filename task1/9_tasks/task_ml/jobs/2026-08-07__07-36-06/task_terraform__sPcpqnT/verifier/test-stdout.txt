@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.14, pytest-8.4.1, pluggy-1.6.0
+cachedir: /tmp/pytest_cache
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 5 items
+
+../tests/test_outputs.py .....                                           [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_binary_exists_and_executable
+PASSED ../tests/test_outputs.py::test_main_corpus_matches_golden
+PASSED ../tests/test_outputs.py::test_edge_corpus_boundary_conditions
+PASSED ../tests/test_outputs.py::test_apply_corpus_findings_present
+PASSED ../tests/test_outputs.py::test_severity_ordering
+============================== 5 passed in 0.05s ===============================

@@ -1,0 +1,10 @@
+{
+  "analysis": "Existing src/server.c and compiled binary present. Need to review its content and test whether it satisfies the pytest suite.",
+  "plan": "Cat server.c, then check tooling (gcc, sqlite3 dev, pytest, requests).",
+  "commands": [
+    {
+      "keystrokes": "cat -n /app/src/server.c\n",
+      "duration": 0.2
+    }
+  ]
+}

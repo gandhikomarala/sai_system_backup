@@ -1,0 +1,18 @@
+{
+  "analysis": "All four violation types work. One judgment call: an explicitly closed ring (last vertex repeating the first) is currently flagged as duplicate_vertices. Since these are not list-adjacent duplicates, it is safer to still normalize the closing vertex but not report it as a violation.",
+  "plan": "Adjust run_audit so only list-adjacent duplicates raise duplicate_vertices, rebuild, re-run both spec and edge cases, then run pytest.",
+  "commands": [
+    {
+      "keystrokes": "python3 - << 'EOF'\nimport re\np='/app/src/geometry.cpp'\ns=open(p).read()\nold='''        if (interior_dups > 0 || closing_dups > 0) {\n            int total = interior_dups + closing_dups;\n            violations.push_back({poly.id, \"duplicate_vertices\",\n                                  \"Removed \" + std::to_string(total) +\n                                      \" duplicate consecutive vertex/vertices before analysis\"});\n            has_violation = true;\n        }'''\nnew='''        (void)closing_dups; // an explicit closing vertex is normalized, not a violation\n        if (interior_dups > 0) {\n            violations.push_back({poly.id, \"duplicate_vertices\",\n                                  \"Removed \" + std::to_string(interior_dups) +\n                                      \" duplicate consecutive vertex/vertices before analysis\"});\n            has_violation = true;\n        }'''\nassert old in s\ns=s.replace(old,new)\nopen(p,'w').write(s)\nprint('patched')\nEOF\n",
+      "duration": 0.5
+    },
+    {
+      "keystrokes": "cmake --build /app/build 2>&1 | tail -5\n",
+      "duration": 20
+    },
+    {
+      "keystrokes": "/app/build/polynest_auditor /tmp/edge.md /tmp/edge.json && cat /tmp/edge.json\n",
+      "duration": 1
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 8,
+            "passed": 8,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1786088538.6627293,
+            "stop": 1786088539.668184
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_api_valid_container_spec",
+                "status": "passed",
+                "duration": 0.49025532299992847,
+                "start": 1786088538.7947025,
+                "stop": 1786088539.2866724,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_api_unsigned_tag_rejected",
+                "status": "passed",
+                "duration": 0.02177242300058424,
+                "start": 1786088539.2870924,
+                "stop": 1786088539.3097682,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_api_revoked_signer_rejected",
+                "status": "passed",
+                "duration": 0.02478388499957873,
+                "start": 1786088539.3101711,
+                "stop": 1786088539.3356361,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_api_manifest_digest_mismatch_rejected",
+                "status": "passed",
+                "duration": 0.019207681000807497,
+                "start": 1786088539.3359306,
+                "stop": 1786088539.3556635,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_api_layer_digest_mismatch_rejected",
+                "status": "passed",
+                "duration": 0.019183922999673086,
+                "start": 1786088539.3559623,
+                "stop": 1786088539.3756835,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_api_missing_hooks_rejected",
+                "status": "passed",
+                "duration": 0.02502869699992516,
+                "start": 1786088539.375961,
+                "stop": 1786088539.401608,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_api_malformed_request_body",
+                "status": "passed",
+                "duration": 0.002961869999580813,
+                "start": 1786088539.4020002,
+                "stop": 1786088539.40555,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cli_snapshot_generation_and_audit",
+                "status": "passed",
+                "duration": 0.2604432459997952,
+                "start": 1786088539.4057872,
+                "stop": 1786088539.6669078,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

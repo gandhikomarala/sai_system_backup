@@ -1,0 +1,22 @@
+Skipping image OS validation for hb__task_data: docker inspect returned 1
+Both tmux and asciinema are already installed
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent/recording.cast', 'Enter'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Sending keys: ['ls -la /app\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['ls -la /app/fixtures /app/fixtures/log_shards | head -50\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['cat /app/telemetry_linkage.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to jobs/2026-08-07__09-43-55/task_data__65WxeWo/agent/trajectory.json
+Sending keys: ['ls /app/tests; cat /app/tests/*.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['cat /app/fixtures/golden_summary.json; cat /app/create_fixtures.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['for f in /app/fixtures/log_shards/*.gz; do echo "== $f"; zcat $f; done\n'] min_timeout_sec: 0.2 max_timeout_sec: 180.0
+Trajectory dumped to jobs/2026-08-07__09-43-55/task_data__65WxeWo/agent/trajectory.json
+Sending keys: ['cd /app && python -m pytest tests -q 2>&1 | tail -30\n'] min_timeout_sec: 15.0 max_timeout_sec: 180.0
+Trajectory dumped to jobs/2026-08-07__09-43-55/task_data__65WxeWo/agent/trajectory.json
+Sending keys: ['python3 -m pytest tests -q 2>&1 | tail -30\n'] min_timeout_sec: 20.0 max_timeout_sec: 180.0
+Trajectory dumped to jobs/2026-08-07__09-43-55/task_data__65WxeWo/agent/trajectory.json
+Sending keys: ['python3 -c "from telemetry_linkage import link_telemetry_shards as l; l(\'fixtures/log_shards\',\'/tmp/s.json\',\'/tmp/a.json\')" && cat /tmp/s.json && cat /tmp/a.json\n'] min_timeout_sec: 5.0 max_timeout_sec: 180.0
+Trajectory dumped to jobs/2026-08-07__09-43-55/task_data__65WxeWo/agent/trajectory.json
+Trajectory dumped to jobs/2026-08-07__09-43-55/task_data__65WxeWo/agent/trajectory.json
+Trajectory dumped to jobs/2026-08-07__09-43-55/task_data__65WxeWo/agent/trajectory.json
+Trajectory dumped to jobs/2026-08-07__09-43-55/task_data__65WxeWo/agent/trajectory.json

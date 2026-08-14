@@ -1,0 +1,174 @@
+New Terminal Output:
+
+root@79743a1479d5:/app# cat /app/Makefile; echo ----; cat /app/legacy_release_gate.sh; echo ----; cat /app/schema.sql; echo ----; cat /app/seed.sql; echo ----;
+cat /app/schemas/compose-spec.json
+CC ?= gcc
+CFLAGS ?= -Wall -Wextra -O2 -I./src
+LIBS = -lsqlite3
+
+all: release_gate_server init_db
+
+release_gate_server: src/server.c
+        $(CC) $(CFLAGS) src/server.c -o release_gate_server $(LIBS)
+
+init_db: schema.sql seed.sql
+        python3 -c "import sqlite3; db = sqlite3.connect('policy.sqlite'); db.executescript(open('schema.sql').read()); db.executescript(open('seed.sql').read()
+); db.close()"
+
+clean:
+        rm -f release_gate_server policy.sqlite
+
+.PHONY: all clean init_db
+----
+#!/bin/bash
+# Legacy release-gate shell script (Reference implementation)
+set -euo pipefail
+
+BRANCH="${1:-main}"
+TAG="${2:-v1.0.0}"
+MANIFEST="${3:-compose.yml}"
+
+echo "Validating release for branch $BRANCH with tag $TAG..."
+
+if [[ "$BRANCH" == "main" && ! "$TAG" =~ ^v ]]; then
+    echo "ERROR: Tag on main branch must start with 'v'"
+    exit 1
+fi
+
+echo "Legacy check completed successfully."
+----
+CREATE TABLE IF NOT EXISTS branch_policies (
+    branch_name TEXT PRIMARY KEY,
+    allowed_tag_pattern TEXT NOT NULL,
+    require_git_verification INTEGER NOT NULL DEFAULT 1,
+    allowed_registry TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS registry_allowlist (
+    registry_url TEXT PRIMARY KEY,
+    is_active INTEGER NOT NULL DEFAULT 1
+);
+----
+INSERT OR REPLACE INTO branch_policies (branch_name, allowed_tag_pattern, require_git_verification, allowed_registry) VALUES
+('main', 'v*', 1, 'registry.internal'),
+('release/*', 'v*', 1, 'registry.internal'),
+('staging', 'stg-*', 0, 'registry.internal');
+
+INSERT OR REPLACE INTO registry_allowlist (registry_url, is_active) VALUES
+('registry.internal', 1),
+('quay.internal', 1);
+----
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Docker Compose Release Manifest Schema",
+  "type": "object",
+  "required": ["version", "services"],
+  "properties": {
+    "version": { "type": "string" },
+    "services": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["image"],
+        "properties": {
+          "image": { "type": "string" },
+          "ports": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "environment": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}
+root@79743a1479d5:/app# cat /app/tests/test_outputs.py; echo ----; ls -la /app/src
+import os
+import subprocess
+import time
+
+import pytest
+import requests
+
+SERVER_URL = "http://127.0.0.1:5000/v1/validate-release"
+
+@pytest.fixture(scope="module", autouse=True)
+def ensure_server_running():
+    """Fixture ensuring the C release gate server executable is running."""
+    try:
+        requests.get("http://127.0.0.1:5000/", timeout=0.5)
+    except requests.RequestException:
+        server_bin = "/app/release_gate_server"
+        if not os.path.exists(server_bin):
+            server_bin = os.path.abspath("release_gate_server")
+        proc = subprocess.Popen([server_bin])
+        time.sleep(1.0)
+        yield
+        proc.terminate()
+        proc.wait()
+    else:
+        yield
+
+def test_valid_main_release():
+    """Verify that a valid release manifest on main branch returns APPROVED."""
+    payload = {
+        "release_branch": "main",
+        "git_tag": "v1.4.0",
+        "compose_manifest": '{"version":"3.8","services":{"web":{"image":"registry.internal/app:v1.4.0"}}}'
+    }
+    resp = requests.post(SERVER_URL, json=payload, timeout=3.0)
+    assert resp.status_code == 200, f"Expected HTTP 200, got {resp.status_code}: {resp.text}"
+    data = resp.json()
+    assert data.get("status") == "APPROVED", f"Expected APPROVED status, got: {data}"
+    assert "schema_valid" in data.get("policy_checks", {}), "Missing policy_checks in response"
+
+def test_unapproved_registry_rejected():
+    """Verify that an unapproved image registry causes a REJECTED decision."""
+    payload = {
+        "release_branch": "main",
+        "git_tag": "v1.4.0",
+        "compose_manifest": '{"version":"3.8","services":{"web":{"image":"docker.io/malicious/app:v1.0"}}}'
+    }
+    resp = requests.post(SERVER_URL, json=payload, timeout=3.0)
+    assert resp.status_code == 200, f"Expected HTTP 200, got {resp.status_code}: {resp.text}"
+    data = resp.json()
+    assert data.get("status") == "REJECTED", f"Expected REJECTED status, got: {data}"
+    errors = " ".join(data.get("errors", []))
+    assert "registry" in errors.lower(), f"Expected registry error, got: {errors}"
+
+def test_invalid_tag_prefix_rejected():
+    """Verify that a tag failing branch pattern rules causes a REJECTED decision."""
+    payload = {
+        "release_branch": "main",
+        "git_tag": "invalid-tag-123",
+        "compose_manifest": '{"version":"3.8","services":{"web":{"image":"registry.internal/app:v1.4.0"}}}'
+    }
+    resp = requests.post(SERVER_URL, json=payload, timeout=3.0)
+    assert resp.status_code == 200, f"Expected HTTP 200, got {resp.status_code}: {resp.text}"
+    data = resp.json()
+    assert data.get("status") == "REJECTED", f"Expected REJECTED status, got: {data}"
+    errors = " ".join(data.get("errors", []))
+    assert "tag" in errors.lower(), f"Expected tag pattern error, got: {errors}"
+
+def test_invalid_compose_schema_rejected():
+    """Verify that an invalid compose manifest schema causes a REJECTED decision."""
+    payload = {
+        "release_branch": "main",
+        "git_tag": "v1.4.0",
+        "compose_manifest": '{"version":"3.8"}'
+    }
+    resp = requests.post(SERVER_URL, json=payload, timeout=3.0)
+    assert resp.status_code == 200, f"Expected HTTP 200, got {resp.status_code}: {resp.text}"
+    data = resp.json()
+    assert data.get("status") == "REJECTED", f"Expected REJECTED status, got: {data}"
+    errors = " ".join(data.get("errors", []))
+    assert "schema" in errors.lower() or "services" in errors.lower(), f"Expected schema error, got: {errors}"
+----
+total 16
+drwxrwxrwx 2 root root 4096 Aug  4 07:29 .
+drwxr-xr-x 1 root root 4096 Aug  7 10:13 ..
+-rwxrwxrwx 1 root root 5701 Aug  7 10:05 server.c
+root@79743a1479d5:/app#

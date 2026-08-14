@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "."
+    },
+    "trial_name": "task_cmake__AYMs9zN",
+    "trials_dir": "jobs/2026-08-07__09-36-33",
+    "environment": {
+        "type": "docker",
+        "force_build": true
+    },
+    "job_id": "cfa9cb6b-b667-49e7-bbbd-75821b98a163"
+}

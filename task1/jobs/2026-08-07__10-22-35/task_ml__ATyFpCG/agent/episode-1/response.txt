@@ -1,0 +1,10 @@
+{
+  "analysis": "Files: main.go, pkg/harness/harness.go, pkg/mlflow/client.go, fixtures ndjson. Need to read them.",
+  "plan": "Cat all Go files and view fixtures.",
+  "commands": [
+    {"keystrokes": "cat /app/go.mod /app/main.go\n", "duration": 0.2},
+    {"keystrokes": "cat /app/pkg/harness/harness.go\n", "duration": 0.2},
+    {"keystrokes": "cat /app/pkg/mlflow/client.go\n", "duration": 0.2},
+    {"keystrokes": "head -3 /app/api_fixtures/eval_requests.ndjson; wc -l /app/api_fixtures/eval_requests.ndjson\n", "duration": 0.2}
+  ]
+}

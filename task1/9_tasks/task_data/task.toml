@@ -1,0 +1,19 @@
+[package]
+name = "recover-pnpm-ndjson-telemetry-python-linkage"
+version = "0.1.0"
+category = "Software"
+subcategory = "Data engineering"
+difficulty = "frontier"
+languages = ["python", "javascript"]
+tags = ["python", "pnpm", "ndjson", "telemetry", "data-engineering", "record-linkage"]
+expert_time_estimate_hours = 2
+
+[verifier]
+timeout_seconds = 600
+
+[agent]
+timeout_seconds = 600
+
+[environment]
+build_timeout_seconds = 600
+artifacts = ["/app"]

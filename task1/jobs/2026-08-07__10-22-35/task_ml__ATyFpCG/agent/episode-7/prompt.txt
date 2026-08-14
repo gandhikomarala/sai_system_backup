@@ -1,0 +1,15 @@
+New Terminal Output:
+
+root@68a74fd79e2a:/app# ls /go; ls /usr/local | head; find / -maxdepth 4 -name 'go' -type f -perm -u+x 2>/dev/null | head
+bin  pkg  src
+bin
+etc
+games
+go
+include
+lib
+man
+sbin
+share
+src
+root@68a74fd79e2a:/app#

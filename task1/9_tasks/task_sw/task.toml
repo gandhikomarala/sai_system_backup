@@ -1,0 +1,32 @@
+name = "ai-recipe-generator-bug"
+category = "software-engineering"
+tags = ["fastapi", "react", "sqlite", "fullstack", "state-management"]
+languages = ["python", "javascript"]
+difficulty = "hard"
+expert_time_estimate_hours = 2
+difficulty_explanation = "Requires diagnosing multithreaded database session concurrency bugs in FastAPI/SQLAlchemy alongside frontend race conditions and unhandled cancellation in React components."
+solution_explanation = "The oracle solution updates /app/backend/main.py to yield scoped database sessions and modifies /app/frontend/src/App.jsx to use AbortController and disable the generate button during pending requests."
+verification_explanation = "The verifier runs pytest on tests/test_outputs.py to verify scoped session generation in backend/main.py and static AST/JSX property assertions in App.jsx."
+relevant_experience = "Fullstack web development, Python FastAPI, SQLAlchemy session management, React state management, AbortController."
+artifacts = ["/app/backend", "/app/frontend/src/App.jsx"]
+
+[metadata]
+subcategories = ["software-engineering"]
+codebase_size = "small"
+number_of_milestones = 2
+expert_time_estimate_min = 40
+junior_time_estimate_min = 100
+
+[verifier]
+timeout_sec = 600
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800
+
+[environment]
+allow_internet = false
+build_timeout_sec = 1200
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

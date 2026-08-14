@@ -1,0 +1,9 @@
+{
+  "name": "wget",
+  "version": "1.21.4",
+  "dependencies": [
+    "curl",
+    "openssl"
+  ],
+  "expected_sha": "0000000000000000000000000000000000000000"
+}

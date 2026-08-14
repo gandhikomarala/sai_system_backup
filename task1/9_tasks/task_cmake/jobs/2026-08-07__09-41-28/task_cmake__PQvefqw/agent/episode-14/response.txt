@@ -1,0 +1,14 @@
+{
+  "analysis": "Behavior refined. Now regenerate the main report and run the pytest suite. Also verify a clean-from-scratch build (tests may delete build dir? No, they only build if binary missing). But safer to verify configure-from-scratch works too — already did.",
+  "plan": "Run the auditor on the real spec, then run pytest.",
+  "commands": [
+    {
+      "keystrokes": "/app/build/polynest_auditor /app/docs/floorplan_spec.md /app/audit_report.json && cat /app/audit_report.json\n",
+      "duration": 1
+    },
+    {
+      "keystrokes": "cd /app && python3 -m pytest tests/ -q 2>&1 | tail -20\n",
+      "duration": 60
+    }
+  ]
+}

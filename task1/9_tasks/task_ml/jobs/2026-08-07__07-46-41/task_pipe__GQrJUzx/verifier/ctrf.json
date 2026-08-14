@@ -1,0 +1,29 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1786088918.9557154,
+            "stop": 1786088937.8345997
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_maven_property_tests_pass",
+                "status": "passed",
+                "duration": 18.868634896999993,
+                "start": 1786088918.9632633,
+                "stop": 1786088937.8333192,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

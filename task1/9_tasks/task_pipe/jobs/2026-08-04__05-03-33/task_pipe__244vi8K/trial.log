@@ -1,0 +1,6 @@
+Skipping image OS validation for hb__task_pipe: docker inspect returned 1
+Unknown Error in LLM interaction: litellm.NotFoundError: AnthropicException - {"error":{"message":"The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+Unknown Error in LLM interaction: litellm.NotFoundError: AnthropicException - {"error":{"message":"The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+Unknown Error in LLM interaction: litellm.NotFoundError: AnthropicException - {"error":{"message":"The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+Trajectory dumped to jobs/2026-08-04__05-03-33/task_pipe__244vi8K/agent/trajectory.json
+Trial task_pipe__244vi8K failed: litellm.NotFoundError: AnthropicException - {"error":{"message":"The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}

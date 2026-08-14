@@ -1,0 +1,19 @@
+[package]
+name = "recover-polars-backed-log-storage-engine"
+version = "0.1.0"
+category = "Software"
+subcategory = "Databases"
+difficulty = "frontier"
+languages = ["python"]
+tags = ["python", "polars", "wal", "storage-engine", "databases", "recovery"]
+expert_time_estimate_hours = 2
+
+[verifier]
+timeout_seconds = 600
+
+[agent]
+timeout_seconds = 600
+
+[environment]
+build_timeout_seconds = 600
+artifacts = ["/app"]

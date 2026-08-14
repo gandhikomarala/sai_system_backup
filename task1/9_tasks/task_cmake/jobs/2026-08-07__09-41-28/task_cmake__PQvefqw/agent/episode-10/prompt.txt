@@ -1,0 +1,110 @@
+New Terminal Output:
+
+root@d9893cb81821:/app# cat >> /app/src/geometry.cpp << 'EOF'
+>
+> AuditReport run_audit(const std::vector<Polygon>& polygons) {
+>     AuditReport report;
+>     report.polygons_analyzed = static_cast<int>(polygons.size());
+>
+>     const Polygon* boundary = nullptr;
+>     for (const auto& p : polygons) {
+>         if (p.role == "boundary") {
+>             boundary = &p;
+>             report.boundary_id = p.id;
+>             break;
+>         }
+>     }
+>
+>     std::vector<Point> boundary_clean;
+>     if (boundary) {
+>         int d1 = 0, d2 = 0;
+>         boundary_clean = clean_vertices(boundary->vertices, d1, d2);
+>     }
+>
+>     std::vector<Violation> violations;
+>     int valid_zones = 0;
+>
+>     for (const auto& poly : polygons) {
+>         int interior_dups = 0, closing_dups = 0;
+>         std::vector<Point> cleaned = clean_vertices(poly.vertices, interior_dups, closing_dups);
+>         bool has_violation = false;
+>
+>         if (interior_dups > 0 || closing_dups > 0) {
+>             int total = interior_dups + closing_dups;
+>             violations.push_back({poly.id, "duplicate_vertices",
+>                                   "Removed " + std::to_string(total) +
+>                                       " duplicate consecutive vertex/vertices before analysis"});
+>             has_violation = true;
+>         }
+>
+>         if (has_self_intersection(cleaned)) {
+>             violations.push_back({poly.id, "self_intersection",
+>                                   "Polygon edges intersect each other, producing a non-simple ring"});
+>             has_violation = true;
+>         }
+>
+>         if (poly.role == "boundary") continue;
+>
+>         if (boundary && boundary_clean.size() >= 3) {
+>             if (outside_boundary(cleaned, boundary_clean)) {
+>                 violations.push_back({poly.id, "outside_boundary",
+>                                       "Zone geometry extends outside boundary '" + report.boundary_id + "'"});
+>                 has_violation = true;
+>             }
+>             if (has_collinear_edge_spill(cleaned, boundary_clean)) {
+>                 violations.push_back({poly.id, "collinear_edge_spill",
+>                                       "Zone edge lies collinear with and overlaps a boundary edge"});
+>                 has_violation = true;
+>             }
+>         }
+>
+>         if (!has_violation) ++valid_zones;
+>     }
+>
+>     std::sort(violations.begin(), violations.end(), [](const Violation& a, const Violation& b) {
+>         if (a.polygon_id != b.polygon_id) return a.polygon_id < b.polygon_id;
+>         if (a.violation_type != b.violation_type) return a.violation_type < b.violation_type;
+>         return a.details < b.details;
+>     });
+>
+>     report.violations = violations;
+>     report.total_violations = static_cast<int>(violations.size());
+>     report.valid_zones = valid_zones;
+>     return report;
+> }
+> EOF
+root@d9893cb81821:/app# cat >> /app/src/geometry.cpp << 'EOF'
+>
+> void save_report(const AuditReport& report, const std::string& output_path) {
+>     nlohmann::ordered_json j;
+>     j["polygons_analyzed"] = report.polygons_analyzed;
+>
+>     nlohmann::ordered_json summary;
+>     summary["boundary_id"] = report.boundary_id;
+>     summary["total_violations"] = report.total_violations;
+>     summary["valid_zones"] = report.valid_zones;
+>     j["summary"] = summary;
+>
+>     j["violations"] = nlohmann::ordered_json::array();
+>     for (const auto& v : report.violations) {
+>         nlohmann::ordered_json entry;
+>         entry["polygon_id"] = v.polygon_id;
+>         entry["violation_type"] = v.violation_type;
+>         entry["details"] = v.details;
+>         j["violations"].push_back(entry);
+>     }
+>
+>     std::ofstream out(output_path);
+>     out << j.dump(2) << std::endl;
+> }
+> EOF
+root@d9893cb81821:/app# sed -i '1a #include <cctype>' /app/src/geometry.cpp && head -8 /app/src/geometry.cpp
+#include "geometry.hpp"
+#include <cctype>
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <vector>
+root@d9893cb81821:/app#

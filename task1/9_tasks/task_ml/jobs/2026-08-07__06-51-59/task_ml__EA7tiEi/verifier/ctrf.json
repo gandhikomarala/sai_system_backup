@@ -1,0 +1,56 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 3,
+            "passed": 0,
+            "failed": 3,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1786086006.8984287,
+            "stop": 1786086006.9404724
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_run_001_metrics_and_tags",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0007441689999723167,
+                "start": 1786086006.9207277,
+                "stop": 1786086006.9310768,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_run_001_metrics_and_tags():\n        \"\"\"Verify run-001 has exactly 2 metrics (with timestamps) and 2 tags, and drops _worker_id.\"\"\"\n        reqs = read_requests()\n        run_reqs = [r for r in reqs if r.get(\"run_id\") == \"run-001\"]\n    \n>       assert len(run_reqs) == 1, \"Expected exactly 1 successful log-batch request for run-001\"\nE       AssertionError: Expected exactly 1 successful log-batch request for run-001\nE       assert 0 == 1\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:21: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_run_002_metrics_and_tags",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006254620000163413,
+                "start": 1786086006.9313552,
+                "stop": 1786086006.934671,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_run_002_metrics_and_tags():\n        \"\"\"Verify run-002 correctly converts the seconds timestamp to milliseconds, and drops _internal_retry.\"\"\"\n        reqs = read_requests()\n        run_reqs = [r for r in reqs if r.get(\"run_id\") == \"run-002\"]\n    \n>       assert len(run_reqs) == 1, \"Expected exactly 1 successful log-batch request for run-002\"\nE       AssertionError: Expected exactly 1 successful log-batch request for run-002\nE       assert 0 == 1\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:40: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_run_003_metrics_and_tags",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005093449999549193,
+                "start": 1786086006.9349067,
+                "stop": 1786086006.9387975,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_run_003_metrics_and_tags():\n        \"\"\"Verify run-003 correctly converts the float timestamp to int milliseconds, and drops _stage.\"\"\"\n        reqs = read_requests()\n        run_reqs = [r for r in reqs if r.get(\"run_id\") == \"run-003\"]\n    \n>       assert len(run_reqs) == 1, \"Expected exactly 1 successful log-batch request for run-003\"\nE       AssertionError: Expected exactly 1 successful log-batch request for run-003\nE       assert 0 == 1\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:58: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            }
+        ]
+    }
+}

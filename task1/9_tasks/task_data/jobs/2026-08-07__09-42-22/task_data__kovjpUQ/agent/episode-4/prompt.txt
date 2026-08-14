@@ -1,0 +1,44 @@
+New Terminal Output:
+
+root@8938004b2e86:/app# python3 -m py_compile telemetry_linkage.py && python3 - <<'PY'
+> import json
+> from telemetry_linkage import link_telemetry_shards
+> link_telemetry_shards('fixtures/log_shards', '/tmp/summary.json', '/tmp/anomalies.json')
+> print('SUMMARY')
+> print(json.dumps(json.load(open('/tmp/summary.json')), indent=2))
+> print('ANOMALIES')
+> print(json.dumps(json.load(open('/tmp/anomalies.json')), indent=2))
+> PY
+SUMMARY
+[
+  {
+    "session_id": "session_001",
+    "package_count": 2,
+    "cache_hit_rate": 0.5,
+    "total_duration_ms": 400,
+    "has_failed_lifecycle": false,
+    "status": "SUCCESS"
+  },
+  {
+    "session_id": "session_002",
+    "package_count": 1,
+    "cache_hit_rate": 1.0,
+    "total_duration_ms": 100,
+    "has_failed_lifecycle": true,
+    "status": "FAILED"
+  }
+]
+ANOMALIES
+[
+  {
+    "shard": "shard_02.ndjson.gz",
+    "line": 8,
+    "error": "malformed_ndjson",
+    "raw": "{\"session_id\": \"session_003\", \"stage\": \"resolv"
+  }
+]
+root@8938004b2e86:/app# pytest -q && git diff -- telemetry_linkage.py
+...                                                                                                                                                      [100%]
+3 passed in 0.01s
+bash: git: command not found
+root@8938004b2e86:/app#

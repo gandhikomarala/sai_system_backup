@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.14, pytest-8.4.1, pluggy-1.6.0
+cachedir: /tmp/pytest_cache
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 8 items
+
+../tests/test_outputs.py ........                                        [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_api_valid_container_spec
+PASSED ../tests/test_outputs.py::test_api_unsigned_tag_rejected
+PASSED ../tests/test_outputs.py::test_api_revoked_signer_rejected
+PASSED ../tests/test_outputs.py::test_api_manifest_digest_mismatch_rejected
+PASSED ../tests/test_outputs.py::test_api_layer_digest_mismatch_rejected
+PASSED ../tests/test_outputs.py::test_api_missing_hooks_rejected
+PASSED ../tests/test_outputs.py::test_api_malformed_request_body
+PASSED ../tests/test_outputs.py::test_cli_snapshot_generation_and_audit
+============================== 8 passed in 1.01s ===============================

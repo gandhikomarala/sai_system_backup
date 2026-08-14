@@ -1,0 +1,6 @@
+Skipping image OS validation for hb__task_terraform: docker inspect returned 1
+Unknown Error in LLM interaction: litellm.NotFoundError: OpenAIException - The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.
+Unknown Error in LLM interaction: litellm.NotFoundError: OpenAIException - The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.
+Unknown Error in LLM interaction: litellm.NotFoundError: OpenAIException - The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.
+Trajectory dumped to jobs/2026-08-04__06-55-15/task_terraform__UT3Dbtf/agent/trajectory.json
+Trial task_terraform__UT3Dbtf failed: litellm.NotFoundError: OpenAIException - The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.

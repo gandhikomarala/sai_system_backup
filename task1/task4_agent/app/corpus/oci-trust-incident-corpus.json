@@ -1,0 +1,45 @@
+[
+  {
+    "request_id": "incident-001-valid",
+    "container_spec": {
+      "image": "registry.internal/app:v1.2.0",
+      "tag": "v1.2.0",
+      "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "layer_digests": ["sha256:layer100", "sha256:layer101"]
+    },
+    "expected_status": "ACCEPTED"
+  },
+  {
+    "request_id": "incident-002-unsigned",
+    "container_spec": {
+      "image": "registry.internal/app:v1.2.1-forged",
+      "tag": "v1.2.1-forged",
+      "digest": "sha256:bad1111111111111111111111111111111111111111111111111111111111111",
+      "layer_digests": ["sha256:badlayer"]
+    },
+    "expected_status": "REJECTED",
+    "expected_reason": "UNSIGNED_TAG"
+  },
+  {
+    "request_id": "incident-003-revoked",
+    "container_spec": {
+      "image": "registry.internal/app:v1.1.9-revoked",
+      "tag": "v1.1.9-revoked",
+      "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "layer_digests": ["sha256:layer001"]
+    },
+    "expected_status": "REJECTED",
+    "expected_reason": "KEY_REVOKED"
+  },
+  {
+    "request_id": "incident-004-layer-mismatch",
+    "container_spec": {
+      "image": "registry.internal/app:v1.2.0",
+      "tag": "v1.2.0",
+      "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "layer_digests": ["sha256:layer100", "sha256:forgedlayer"]
+    },
+    "expected_status": "REJECTED",
+    "expected_reason": "LAYER_DIGEST_MISMATCH"
+  }
+]

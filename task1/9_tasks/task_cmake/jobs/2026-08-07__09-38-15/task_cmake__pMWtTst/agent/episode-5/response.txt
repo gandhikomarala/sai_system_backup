@@ -1,0 +1,10 @@
+{
+  "analysis": "Build already exists with prebuilt binary. Toolchain and deps are fine. Let me run the current binary to see its output, then rewrite geometry.cpp to be robust (general point-in-polygon containment, self-intersection, collinear edge spill, duplicate vertices with wrap-around).",
+  "plan": "Run current binary and inspect report. Then rewrite geometry.cpp.",
+  "commands": [
+    {
+      "keystrokes": "cd /app && ./build/polynest_auditor docs/floorplan_spec.md /tmp/r.json; cat /tmp/r.json\n",
+      "duration": 1
+    }
+  ]
+}

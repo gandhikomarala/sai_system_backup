@@ -1,0 +1,37 @@
+New Terminal Output:
+
+root@c05b4b273b83:/app# cat -A pkg/harness/harness.go | head -20
+package harness$
+$
+import ($
+^I"fmt"$
+)$
+$
+// EvalRequest represents the legacy submission format$
+type EvalRequest struct {$
+^IRunID     string             `json:"run_id"`$
+^ITimestamp interface{}        `json:"timestamp"`$
+^IMetrics   map[string]float64 `json:"metrics"`$
+^IMetadata  map[string]string  `json:"metadata"`$
+}$
+$
+// Logger defines the interface for experiment tracking$
+type Logger interface {$
+^ILogRun(req EvalRequest) error$
+}$
+$
+type Harness struct {$
+root@c05b4b273b83:/app# gofmt -d pkg/harness/harness.go | head -40
+diff pkg/harness/harness.go.orig pkg/harness/harness.go
+--- pkg/harness/harness.go.orig
++++ pkg/harness/harness.go
+@@ -31,7 +31,7 @@
+        if req.RunID == "" {
+                return fmt.Errorf("missing run_id")
+        }
+-
++
+        // Delegate to the tracking logger
+        return h.logger.LogRun(req)
+ }
+root@c05b4b273b83:/app#

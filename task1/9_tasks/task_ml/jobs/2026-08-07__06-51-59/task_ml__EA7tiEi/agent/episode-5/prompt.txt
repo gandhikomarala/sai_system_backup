@@ -1,0 +1,13 @@
+Previous response had warnings:
+WARNINGS: - Extra text detected after JSON object
+
+New Terminal Output:
+
+root@c05b4b273b83:/app# grep -rho "log-batch\|mlflow_mock\|mock_server\|/api/2.0/mlflow/[a-z/-]*" /logs | sort | uniq -c | sort -rn | head -20
+     13 /api/2.0/mlflow/runs/log-metrics
+      7 log-batch
+      6 /api/2.0/mlflow/runs/log-batch
+      5 mock_server
+      5 mlflow_mock
+      5 /api/2.0/mlflow/
+root@c05b4b273b83:/app#

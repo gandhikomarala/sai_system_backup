@@ -1,0 +1,32 @@
+version = "2.0"
+name = "migrate-compose-release-val-c-service"
+category = "Software"
+subcategory = "Systems"
+difficulty = "frontier"
+languages = [ "c", "sql", "bash"]
+tags = [ "c", "sqlite", "docker-compose", "git", "release-gate", "systems"]
+expert_time_estimate_hours = 2
+artifacts = [ "/app"]
+author_name = "anonymous"
+author_email = "anonymous@example.com"
+difficulty_explanation = "Requires migrating legacy shell release gate to a C HTTP socket service with SQLite parameterized policy queries and JSON schema verification."
+solution_explanation = "Compiles native C HTTP microservice with SQLite policy lookups, Docker Compose schema validation, and branch tag pattern matching."
+verification_explanation = "Pytest verifier launches C executable and probes /v1/validate-release endpoint with valid, invalid, and unauthorized release payloads."
+relevant_experience = "C network programming, SQLite C API, systems engineering, release automation."
+
+[package]
+name = "security-bench/task_soft"
+
+[verifier]
+timeout_sec = 450.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+network_mode = "public"
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

@@ -1,0 +1,156 @@
+New Terminal Output:
+
+PY
+?       eval-harness    [no test files]
+?       eval-harness/pkg/harness        [no test files]
+?       eval-harness/pkg/mlflow [no test files]
+root@9c641060cc64:/app# ls -l /app/harness
+-rwxr-xr-x 1 root root 7514385 Aug  7 09:39 /app/harness
+root@9c641060cc64:/app# cat > /tmp/mlflow_mock.py <<'PY'
+> import json
+> from http.server import BaseHTTPRequestHandler, HTTPServer
+>
+> OUT = '/tmp/mlflow_requests.json'
+> requests = []
+>
+> class Handler(BaseHTTPRequestHandler):
+>     def do_POST(self):
+>         try:
+>             assert self.path == '/api/2.0/mlflow/runs/log-batch'
+>             assert self.headers.get_content_type() == 'application/json'
+>             body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+>             assert isinstance(body.get('metrics'), list)
+>             assert isinstance(body.get('params'), list)
+>             assert isinstance(body.get('tags'), list)
+>             for metric in body['metrics']:
+>                 assert all(k in metric for k in ('key', 'value', 'timestamp', 'step'))
+>             requests.append(body)
+>             with open(OUT, 'w') as f:
+>                 json.dump(requests, f, indent=2)
+>             self.send_response(200)
+>             self.end_headers()
+>             self.wfile.write(b'{}')
+>         except Exception as exc:
+>             self.send_response(400)
+>             self.end_headers()
+>             self.wfile.write(str(exc).encode())
+>     def log_message(self, *_):
+>         pass
+>
+> HTTPServer(('127.0.0.1', 5000), Handler).serve_forever()
+> PY
+root@9c641060cc64:/app# rm -f /tmp/mlflow_requests.json
+root@9c641060cc64:/app# python3 /tmp/mlflow_mock.py >/tmp/mlflow_mock.log 2>&1 & echo $! >/tmp/mlflow_mock.pid
+[1] 1255
+root@9c641060cc64:/app# sleep 0.2
+root@9c641060cc64:/app# MLFLOW_TRACKING_URI=http://127.0.0.1:5000 /app/harness
+Successfully processed 3 evaluation requests
+root@9c641060cc64:/app# kill "$(cat /tmp/mlflow_mock.pid)"
+root@9c641060cc64:/app# python3 - <<'PY'
+> import json
+> p='/tmp/mlflow_requests.json'
+> r=json.load(open(p))
+> assert len(r) == 3, len(r)
+> expected_internal = {'run-001': '_worker_id', 'run-002': '_internal_retry', 'run-003': '_stage'}
+> expected_ts = {'run-001': 1690000000000, 'run-002': 1690000010000, 'run-003': 1690000020123}
+> for request in r:
+>     rid=request['run_id']
+>     assert set(request) == {'run_id','metrics','params','tags'}
+>     assert expected_internal[rid] in {t['key'] for t in request['tags']}
+>     assert all(m['timestamp'] == expected_ts[rid] and m['step'] == 0 for m in request['metrics'])
+> print(json.dumps(r, indent=2))
+> PY
+[
+  {
+    "run_id": "run-001",
+    "metrics": [
+      {
+        "key": "accuracy",
+        "value": 0.95,
+        "timestamp": 1690000000000,
+        "step": 0
+      },
+      {
+        "key": "loss",
+        "value": 0.05,
+        "timestamp": 1690000000000,
+        "step": 0
+      }
+    ],
+    "params": [],
+    "tags": [
+      {
+        "key": "_worker_id",
+        "value": "w-1234"
+      },
+      {
+        "key": "dataset",
+        "value": "test-2023"
+      },
+      {
+        "key": "model_version",
+        "value": "v1.2"
+      }
+    ]
+  },
+  {
+    "run_id": "run-002",
+    "metrics": [
+      {
+        "key": "accuracy",
+        "value": 0.92,
+        "timestamp": 1690000010000,
+        "step": 0
+      },
+      {
+        "key": "loss",
+        "value": 0.08,
+        "timestamp": 1690000010000,
+        "step": 0
+      }
+    ],
+    "params": [],
+    "tags": [
+      {
+        "key": "_internal_retry",
+        "value": "1"
+      },
+      {
+        "key": "dataset",
+        "value": "test-2023"
+      },
+      {
+        "key": "experiment",
+        "value": "tuning"
+      },
+      {
+        "key": "model_version",
+        "value": "v1.3"
+      }
+    ]
+  },
+  {
+    "run_id": "run-003",
+    "metrics": [
+      {
+        "key": "accuracy",
+        "value": 0.96,
+        "timestamp": 1690000020123,
+        "step": 0
+      }
+    ],
+    "params": [],
+    "tags": [
+      {
+        "key": "_stage",
+        "value": "pre-prod"
+      },
+      {
+        "key": "model_version",
+        "value": "v1.4"
+      }
+    ]
+  }
+]
+[1]+  Terminated              python3 /tmp/mlflow_mock.py > /tmp/mlflow_mock.log 2>&1
+root@9c641060cc64:/app#

@@ -1,0 +1,196 @@
+New Terminal Output:
+
+root@8938004b2e86:/app# cat > telemetry_linkage.py <<'PY'
+> """Streaming recovery and linkage of compressed pnpm telemetry shards."""
+>
+> import glob
+> import gzip
+> import json
+> import math
+> import os
+> from typing import Any, Dict, Optional
+>
+>
+> _PACKAGE_STAGES = frozenset(("resolve", "cache_hit", "fetch"))
+> _LIFECYCLE_STAGES = frozenset(("lifecycle_start", "lifecycle_end"))
+> _KNOWN_STAGES = _PACKAGE_STAGES | _LIFECYCLE_STAGES
+>
+>
+> def _schema_error(event: Any) -> Optional[str]:
+>     """Return an anomaly category when *event* is not a supported record."""
+>     if not isinstance(event, dict):
+>         return "invalid_schema"
+>
+>     if "session_id" not in event or "stage" not in event or "timestamp" not in event:
+>         return "missing_required_fields"
+>
+>     session_id = event["session_id"]
+>     stage = event["stage"]
+>     timestamp = event["timestamp"]
+>     if not isinstance(session_id, str) or not session_id:
+>         return "invalid_schema"
+>     if not isinstance(stage, str) or stage not in _KNOWN_STAGES:
+>         return "invalid_schema"
+>     # bool is an int subclass, but is not a meaningful millisecond timestamp.
+>     if isinstance(timestamp, bool) or not isinstance(timestamp, (int, float)):
+>         return "invalid_schema"
+>     if not math.isfinite(timestamp):
+>         return "invalid_schema"
+>
+>     if stage in _PACKAGE_STAGES:
+>         package = event.get("package")
+>         if not isinstance(package, str) or not package:
+>             return "missing_required_fields" if "package" not in event else "invalid_schema"
+>
+>     if stage in _LIFECYCLE_STAGES:
+>         script = event.get("script")
+>         if not isinstance(script, str) or not script:
+>             return "missing_required_fields" if "script" not in event else "invalid_schema"
+
+
+    summaries>
+>     if stage == "lifecycle_end":
+>         if "exit_code" not in event:
+>             return "missing_required_fields"
+s>         exit_code = event["exit_code"]
+>         if isinstance(exit_code, bool) or not isinstance(exit_code, int):
+>             return "invalid_schema"
+>
+>     return None
+>
+ >
+> def _new_session() -> Dict[str, Any]:
+>     return {
+>         "packages": set(),
+>         "cache_hits": 0,
+"has_faile>         "min_timestamp": None,
+        summaries>         "max_timestamp": None,
+>         "has_failed_lifecycle": False,
+>     }
+>
+>
+> def link_telemetry_shards(
+>     shards_dir: str, output_path: str, anomaly_report_path: str
+> ) -> None:
+>     """Link gzip NDJSON shards and write session summaries and anomalies.
+total_duration_ms": duration,
+                "has_failed_lifecycle": fail>
+>     Input is consumed one line at a time.  Complete event objects are never
+>     retained: only compact per-session aggregates and identities needed for
+>     exact cross-shard deduplication are kept in memory.
+>     """
+>     shard_files = sorted(glob.glob(os.path.join(shards_dir, "*.ndjson.gz")))
+>     sessions: Dict[str, Dict[str, Any]] = {}
+>     anomalies = []
+>     seen_events = set()
+>
+>     for shard in shard_files:
+>         basename = os.path.basename(shard)
+>         try:
+>             with gzip.open(shard, "rt", encoding="utf-8") as stream:
+>                 for line_no, line in enumerate(stream, 1):
+>                     text = line.strip()
+>                     if not text:
+>                         continue
+>                     try:
+>                         # JSON constants such as NaN are not valid JSON.
+>                         event = json.loads(
+>                             text,
+>                             parse_constant=lambda value: (_ for _ in ()).throw(
+>                                 ValueError("invalid JSON constant: " + value)
+>                             ),
+>                         )
+>                     except (json.JSONDecodeError, ValueError):
+>                         anomalies.append(
+>                             {
+>                                 "shard": basename,
+>                                 "line": line_no,
+>                                 "error": "malformed_ndjson",
+>                                 "raw": text[:100],
+>                             }
+>                         )
+>                         continue
+>
+>                     error = _schema_error(event)
+>                     if error is not None:
+>                         anomalies.append(
+>                             {"shard": basename, "line": line_no, "error": error}
+>                         )
+>                         continue
+>
+>                     # Sorting object keys makes records independent of JSON key
+>                     # order while retaining every field in the identity.
+>                     identity = json.dumps(
+>                         event, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+>                     )
+>                     if identity in seen_events:
+>                         continue
+>                     seen_events.add(identity)
+>
+>                     session = sessions.setdefault(event["session_id"], _new_session())
+>                     timestamp = event["timestamp"]
+>                     if (
+>                         session["min_timestamp"] is None
+>                         or timestamp < session["min_timestamp"]
+>                     ):
+>                         session["min_timestamp"] = timestamp
+>                     if (
+>                         session["max_timestamp"] is None
+>                         or timestamp > session["max_timestamp"]
+>                     ):
+>                         session["max_timestamp"] = timestamp
+>
+>                     stage = event["stage"]
+>                     if stage == "resolve":
+>                         session["packages"].add(event["package"])
+>                     elif stage == "cache_hit":
+>                         session["cache_hits"] += 1
+>                     elif stage == "lifecycle_end" and event["exit_code"] != 0:
+>                         session["has_failed_lifecycle"] = True
+>         except (OSError, EOFError, UnicodeError) as exc:
+>             anomalies.append(
+>                 {"shard": basename, "error": "file_read_error: " + str(exc)}
+>             )
+>
+>     summaries = []
+>     for session_id in sorted(sessions):
+>         session = sessions[session_id]
+>         package_count = len(session["packages"])
+>         cache_hit_rate = (
+>             round(session["cache_hits"] / package_count, 4)
+>             if package_count
+>             else 0.0
+>         )
+>         duration = session["max_timestamp"] - session["min_timestamp"]
+>         failed = session["has_failed_lifecycle"]
+>         summaries.append(
+>             {
+>                 "session_id": session_id,
+>                 "package_count": package_count,
+>                 "cache_hit_rate": cache_hit_rate,
+>                 "total_duration_ms": duration,
+>                 "has_failed_lifecycle": failed,
+>                 "status": "FAILED" if failed else "SUCCESS",
+>             }
+>         )
+>
+>     for path, value in (
+>         (output_path, summaries),
+>         (anomaly_report_path, anomalies),
+>     ):
+>         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+>         with open(path, "w", encoding="utf-8") as stream:
+>             json.dump(value, stream, indent=2, ensure_ascii=False)
+> PY
+root@8938004b2e86:/app# pytest -q
+...                                                                                                                                                      [100%]
+3 passed in 0.03s
+root@8938004b2e86:/app# python - <<'PY'
+> import json
+> from telemetry_linkage import link_telemetry_shards
+> link_telemetry_shards('fixtures/log_shards', '/tmp/summary.json', '/tmp/anomalies.json')
+> print(json.dumps(json.load(open('/tmp/summary.json')), indent=2))
+> print(json.dumps(json.load(open('/tmp/anomalies.json')), indent=2))
+> PY
+bash: python: command not found
+root@8938004b2e86:/app#

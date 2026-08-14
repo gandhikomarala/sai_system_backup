@@ -1,0 +1,15 @@
+{
+  "analysis": "There is one visible Java test. The backend confirms exact HMAC and route-token formulas and enforces a burst policy. Gateway pacing at 60 ms should avoid backend 429s, but its current locking/scheduling and circuit-break behavior are unsafe. We need the complete test setup and plan construction to determine process launch details and baseline expectations.",
+  "plan": "Print the sole Java test in two bounded chunks. Then implement a robust fanout scheduler based on the complete contract, preserving insertion order and safely handling malformed or adversarial deep plans.",
+  "commands": [
+    {
+      "keystrokes": "sed -n '1,110p' src/test/java/com/shardgateway/FanoutPropertyTest.java\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "sed -n '111,240p' src/test/java/com/shardgateway/FanoutPropertyTest.java\n",
+      "duration": 0.1
+    }
+  ],
+  "task_complete": false
+}

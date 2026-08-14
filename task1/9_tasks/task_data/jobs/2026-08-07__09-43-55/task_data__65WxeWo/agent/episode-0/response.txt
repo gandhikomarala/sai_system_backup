@@ -1,0 +1,18 @@
+{
+  "analysis": "Fresh terminal at /app. Need to explore the task files: telemetry_linkage.py, fixtures, tests.",
+  "plan": "List files, inspect the module skeleton, tests, and fixtures to understand the required behavior.",
+  "commands": [
+    {
+      "keystrokes": "ls -la /app\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "ls -la /app/fixtures /app/fixtures/log_shards | head -50\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "cat /app/telemetry_linkage.py\n",
+      "duration": 0.1
+    }
+  ]
+}

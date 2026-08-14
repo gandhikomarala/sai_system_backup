@@ -1,0 +1,17 @@
+#!/bin/bash
+
+mkdir -p /logs/verifier
+
+TEST_DIR="${TEST_DIR:-/tests}"
+
+python3 -m pytest -o cache_dir=/tmp/pytest_cache \
+  --ctrf /logs/verifier/ctrf.json "${TEST_DIR}/test_outputs.py" -rA
+RC=$?
+
+if [ "$RC" -eq 0 ]; then
+  echo 1 > /logs/verifier/reward.txt
+else
+  echo 0 > /logs/verifier/reward.txt
+fi
+
+exit "$RC"

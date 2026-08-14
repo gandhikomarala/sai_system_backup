@@ -1,0 +1,9 @@
+{
+  "name": "curl",
+  "version": "8.2.1",
+  "dependencies": [
+    "openssl",
+    "zstd"
+  ],
+  "expected_sha": "0fa6b0aa3e5be0083435c44fabcd4e7244f599c6"
+}

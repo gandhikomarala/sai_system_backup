@@ -1,0 +1,56 @@
+[
+  {
+    "task": "task_ml",
+    "oracle": 1.0,
+    "gpt56": 0.0,
+    "opus5": 0.0
+  },
+  {
+    "task": "task_terraform",
+    "oracle": 1.0,
+    "gpt56": 0.0,
+    "opus5": 0.0
+  },
+  {
+    "task": "task4_agent",
+    "oracle": 1.0,
+    "gpt56": 0.0,
+    "opus5": 0.0
+  },
+  {
+    "task": "task_soft",
+    "oracle": 1.0,
+    "gpt56": 0.0,
+    "opus5": 0.0
+  },
+  {
+    "task": "task_pipe",
+    "oracle": 1.0,
+    "gpt56": 0.0,
+    "opus5": 0.0
+  },
+  {
+    "task": "task_sys",
+    "oracle": 1.0,
+    "gpt56": 0.0,
+    "opus5": 0.0
+  },
+  {
+    "task": "task_data",
+    "oracle": 1.0,
+    "gpt56": 0.0,
+    "opus5": 0.0
+  },
+  {
+    "task": "task_doc",
+    "oracle": 1.0,
+    "gpt56": 0.0,
+    "opus5": 0.0
+  },
+  {
+    "task": "task_cmake",
+    "oracle": 1.0,
+    "gpt56": 0.0,
+    "opus5": 0.0
+  }
+]

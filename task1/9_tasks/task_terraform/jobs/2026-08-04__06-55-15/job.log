@@ -1,0 +1,12 @@
+Skipping image OS validation for hb__task_terraform: docker inspect returned 1
+Both tmux and asciinema are already installed
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent/recording.cast', 'Enter'] min_timeout_sec: 1.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Failed to retrieve model info for 'openai/@openai/gpt-5.6': This model isn't mapped yet. model=openai/@openai/gpt-5.6, custom_llm_provider=openai. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.. Using fallback context limit: 1000000
+Unknown Error in LLM interaction: litellm.NotFoundError: OpenAIException - The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.
+Unknown Error in LLM interaction: litellm.NotFoundError: OpenAIException - The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.
+Unknown Error in LLM interaction: litellm.NotFoundError: OpenAIException - The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.
+Trajectory dumped to jobs/2026-08-04__06-55-15/task_terraform__UT3Dbtf/agent/trajectory.json
+Trial task_terraform__UT3Dbtf failed: litellm.NotFoundError: OpenAIException - The model `INVALID_MODEL_NOT_ALLOWED` does not exist or you do not have access to it.
+Not retrying trial because the maximum number of retries has been reached

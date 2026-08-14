@@ -1,0 +1,6 @@
+{
+  "name": "zstd",
+  "version": "1.5.5",
+  "dependencies": [],
+  "expected_sha": "96418728214c332f337966c2232ecc6ee5599d0d"
+}

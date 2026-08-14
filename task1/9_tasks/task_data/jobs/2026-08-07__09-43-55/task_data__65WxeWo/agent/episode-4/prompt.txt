@@ -1,0 +1,6 @@
+New Terminal Output:
+
+root@106f9411df93:/app# python3 -m pytest tests -q 2>&1 | tail -30
+...                                                                      [100%]
+3 passed in 0.02s
+root@106f9411df93:/app#

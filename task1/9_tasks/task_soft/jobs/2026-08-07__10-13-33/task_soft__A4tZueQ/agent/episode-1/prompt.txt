@@ -1,0 +1,42 @@
+New Terminal Output:
+
+root@79743a1479d5:/app# ls -la /app
+total 76
+drwxr-xr-x 1 root root  4096 Aug  7 10:13 .
+drwxr-xr-x 1 root root  4096 Aug  7 10:13 ..
+-rwxrwxrwx 1 root root   467 Aug  4 09:00 Makefile
+-rwxrwxrwx 1 root root   394 Aug  4 07:28 legacy_release_gate.sh
+-rwxrwxrwx 1 root root 20480 Aug  7 10:13 policy.sqlite
+-rwxrwxrwx 1 root root 17432 Aug  7 10:05 release_gate_server
+-rwxrwxrwx 1 root root   341 Aug  4 07:28 schema.sql
+drwxrwxrwx 2 root root  4096 Aug  4 07:28 schemas
+-rwxrwxrwx 1 root root   380 Aug  4 07:28 seed.sql
+drwxrwxrwx 2 root root  4096 Aug  4 07:29 src
+drwxrwxrwx 2 root root  4096 Aug  7 06:11 tests
+root@79743a1479d5:/app# ls -la /app/schemas; ls -la /app/tests 2>/dev/null
+total 12
+drwxrwxrwx 2 root root 4096 Aug  4 07:28 .
+drwxr-xr-x 1 root root 4096 Aug  7 10:13 ..
+-rwxrwxrwx 1 root root  650 Aug  4 07:28 compose-spec.json
+total 12
+drwxrwxrwx 2 root root 4096 Aug  7 06:11 .
+drwxr-xr-x 1 root root 4096 Aug  7 10:13 ..
+-rwxrwxrwx 1 root root 3483 Aug  4 09:01 test_outputs.py
+root@79743a1479d5:/app#
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

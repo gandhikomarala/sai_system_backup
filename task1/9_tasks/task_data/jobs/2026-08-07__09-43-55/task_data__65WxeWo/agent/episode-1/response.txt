@@ -1,0 +1,18 @@
+{
+  "analysis": "The module exists with an implementation. Need to check tests, fixtures content, golden summary, and create_fixtures.py.",
+  "plan": "Cat tests, golden summary, create_fixtures.py, and decompress shards to see raw data.",
+  "commands": [
+    {
+      "keystrokes": "ls /app/tests; cat /app/tests/*.py\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "cat /app/fixtures/golden_summary.json; cat /app/create_fixtures.py\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "for f in /app/fixtures/log_shards/*.gz; do echo \"== $f\"; zcat $f; done\n",
+      "duration": 0.2
+    }
+  ]
+}

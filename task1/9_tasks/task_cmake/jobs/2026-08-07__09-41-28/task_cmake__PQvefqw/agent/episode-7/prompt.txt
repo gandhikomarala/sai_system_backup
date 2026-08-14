@@ -1,0 +1,78 @@
+New Terminal Output:
+
+root@d9893cb81821:/app# cat >> /app/src/geometry.cpp << 'EOF'
+>
+> bool on_seg(const Point& a, const Point& b, const Point& p) {
+>     if (sgn(cross3(a, b, p)) != 0) return false;
+>     return p.x <= std::max(a.x, b.x) + kDupEps && p.x >= std::min(a.x, b.x) - kDupEps &&
+>            p.y <= std::max(a.y, b.y) + kDupEps && p.y >= std::min(a.y, b.y) - kDupEps;
+> }
+>
+> bool segs_intersect(const Point& a, const Point& b, const Point& c, const Point& d) {
+>     int d1 = sgn(cross3(c, d, a));
+>     int d2 = sgn(cross3(c, d, b));
+>     int d3 = sgn(cross3(a, b, c));
+>     int d4 = sgn(cross3(a, b, d));
+>     if (d1 * d2 < 0 && d3 * d4 < 0) return true;
+>     if (d1 == 0 && on_seg(c, d, a)) return true;
+>     if (d2 == 0 && on_seg(c, d, b)) return true;
+>     if (d3 == 0 && on_seg(a, b, c)) return true;
+>     if (d4 == 0 && on_seg(a, b, d)) return true;
+>     return false;
+> }
+> EOF
+root@d9893cb81821:/app# cat >> /app/src/geometry.cpp << 'EOF'
+>
+> // True when segment (c,d) is collinear with (a,b) and their overlap has length.
+> bool collinear_overlap(const Point& a, const Point& b, const Point& c, const Point& d) {
+>     if (sgn(cross3(a, b, c)) != 0 || sgn(cross3(a, b, d)) != 0) return false;
+>     double dx = b.x - a.x, dy = b.y - a.y;
+>     double len2 = dx * dx + dy * dy;
+>     if (len2 <= kEps) return false;
+>     double tc = ((c.x - a.x) * dx + (c.y - a.y) * dy) / len2;
+>     double td = ((d.x - a.x) * dx + (d.y - a.y) * dy) / len2;
+>     double lo = std::min(tc, td), hi = std::max(tc, td);
+>     double olo = std::max(0.0, lo), ohi = std::min(1.0, hi);
+>     return (ohi - olo) > 1e-9;
+> }
+>
+> bool point_on_polygon_edge(const std::vector<Point>& poly, const Point& p) {
+>     size_t n = poly.size();
+>     for (size_t i = 0; i < n; ++i) {
+>         if (on_seg(poly[i], poly[(i + 1) % n], p)) return true;
+>     }
+>     return false;
+> }
+> EOF
+root@d9893cb81821:/app# cat >> /app/src/geometry.cpp << 'EOF'
+>
+> // Ray casting; returns true for strictly interior points.
+> bool point_strictly_inside(const std::vector<Point>& poly, const Point& p) {
+>     size_t n = poly.size();
+>     if (n < 3) return false;
+>     bool inside = false;
+>     for (size_t i = 0, j = n - 1; i < n; j = i++) {
+>         double xi = poly[i].x, yi = poly[i].y;
+>         double xj = poly[j].x, yj = poly[j].y;
+>         bool straddle = ((yi > p.y) != (yj > p.y));
+>         if (straddle) {
+>             double xcross = xi + (p.y - yi) / (yj - yi) * (xj - xi);
+>             if (p.x < xcross) inside = !inside;
+>         }
+>     }
+>     return inside;
+> }
+>
+> // Point is inside polygon or on its border.
+> bool point_in_or_on(const std::vector<Point>& poly, const Point& p) {
+>     if (point_on_polygon_edge(poly, p)) return true;
+>     return point_strictly_inside(poly, p);
+> }
+> EOF
+root@d9893cb81821:/app# tail -5 /app/src/geometry.cpp
+// Point is inside polygon or on its border.
+bool point_in_or_on(const std::vector<Point>& poly, const Point& p) {
+    if (point_on_polygon_edge(poly, p)) return true;
+    return point_strictly_inside(poly, p);
+}
+root@d9893cb81821:/app#

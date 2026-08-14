@@ -1,0 +1,47 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 3,
+            "passed": 3,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1786209769.651191,
+            "stop": 1786209769.676352
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_run_001_metrics_and_tags",
+                "status": "passed",
+                "duration": 0.0008302639998873929,
+                "start": 1786209769.67042,
+                "stop": 1786209769.672069,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_run_002_metrics_and_tags",
+                "status": "passed",
+                "duration": 0.0008865819991115131,
+                "start": 1786209769.672843,
+                "stop": 1786209769.674589,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_run_003_metrics_and_tags",
+                "status": "passed",
+                "duration": 0.0004750380003315513,
+                "start": 1786209769.6749158,
+                "stop": 1786209769.6758902,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

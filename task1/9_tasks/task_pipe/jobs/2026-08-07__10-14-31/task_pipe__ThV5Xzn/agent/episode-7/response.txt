@@ -1,0 +1,11 @@
+{
+  "analysis": "All validation passed. Maven reports 1 test run with 0 failures/errors. Manual probes confirmed deterministic response key order, nested lineage and depth, circuit-break cancellation, graceful handling of weights exceeding capacity, and successful execution/serialization of a 1,200-level plan. Backend logs show no 429 rate-limit violations and confirm that cancelled circuit-break siblings were never sent.",
+  "plan": "Stop the temporary backend and gateway processes used for local validation so the external harness can launch clean instances. No further code changes are needed.",
+  "commands": [
+    {
+      "keystrokes": "kill \"$(cat /tmp/gateway.pid)\" \"$(cat /tmp/shard.pid)\" 2>/dev/null || true; wait \"$(cat /tmp/gateway.pid)\" \"$(cat /tmp/shard.pid)\" 2>/dev/null || true; rm -f /tmp/gateway.pid /tmp/shard.pid\n",
+      "duration": 0.5
+    }
+  ],
+  "task_complete": true
+}

@@ -1,0 +1,5 @@
+Skipping image OS validation for hb__task_soft: docker inspect returned 1
+Skipping image OS validation for hb__task_soft: docker inspect returned 1
+Trial task_soft__ohT38zc failed: No reward file found at jobs/2026-08-07__07-44-46/task_soft__ohT38zc/verifier/reward.txt or jobs/2026-08-07__07-44-46/task_soft__ohT38zc/verifier/reward.json
+Exception RewardFileNotFoundError is in exclude_exceptions, not retrying
+Not retrying trial because the exception is not in include_exceptions or the maximum number of retries has been reached

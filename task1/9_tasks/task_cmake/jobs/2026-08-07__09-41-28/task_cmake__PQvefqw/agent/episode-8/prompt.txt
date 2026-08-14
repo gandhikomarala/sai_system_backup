@@ -1,0 +1,100 @@
+New Terminal Output:
+
+root@d9893cb81821:/app# cat >> /app/src/geometry.cpp << 'EOF'
+>
+> // Removes consecutive duplicate vertices (including a repeated closing vertex).
+> // interior_dups counts duplicates found within the listed sequence.
+> std::vector<Point> clean_vertices(const std::vector<Point>& in, int& interior_dups, int& closing_dups) {
+>     interior_dups = 0;
+>     closing_dups = 0;
+>     std::vector<Point> out;
+>     for (size_t i = 0; i < in.size(); ++i) {
+>         if (!out.empty() && same_pt(out.back(), in[i])) {
+>             ++interior_dups;
+>             continue;
+>         }
+>         out.push_back(in[i]);
+>     }
+>     while (out.size() > 1 && same_pt(out.front(), out.back())) {
+>         out.pop_back();
+>         ++closing_dups;
+>     }
+>     return out;
+> }
+> EOF
+root@d9893cb81821:/app# cat >> /app/src/geometry.cpp << 'EOF'
+>
+> // Detects self intersection of a closed ring made of the given vertices.
+> bool has_self_intersection(const std::vector<Point>& v) {
+>     size_t n = v.size();
+>     if (n < 4) return false;
+>     for (size_t i = 0; i < n; ++i) {
+>         const Point& a1 = v[i];
+>         const Point& a2 = v[(i + 1) % n];
+>         for (size_t j = i + 1; j < n; ++j) {
+>             const Point& b1 = v[j];
+>             const Point& b2 = v[(j + 1) % n];
+>             bool adjacent = (j == i + 1) || (i == 0 && j == n - 1);
+>             if (adjacent) {
+>                 // Adjacent edges legitimately share one endpoint; only an
+>                 // overlapping (collinear) pair means a degenerate crossing.
+>                 if (collinear_overlap(a1, a2, b1, b2)) return true;
+>                 continue;
+>             }
+>             if (segs_intersect(a1, a2, b1, b2)) return true;
+>         }
+>     }
+>     return false;
+> }
+> EOF
+root@d9893cb81821:/app# cat >> /app/src/geometry.cpp << 'EOF'
+>
+> // A zone edge that lies flush along (and overlaps) a boundary edge.
+> bool has_collinear_edge_spill(const std::vector<Point>& zone, const std::vector<Point>& boundary) {
+>     size_t nz = zone.size();
+>     size_t nb = boundary.size();
+>     if (nz < 2 || nb < 2) return false;
+>     for (size_t i = 0; i < nz; ++i) {
+>         const Point& z1 = zone[i];
+>         const Point& z2 = zone[(i + 1) % nz];
+>         for (size_t j = 0; j < nb; ++j) {
+>             const Point& b1 = boundary[j];
+>             const Point& b2 = boundary[(j + 1) % nb];
+>             if (collinear_overlap(b1, b2, z1, z2)) return true;
+>         }
+>     }
+>     return false;
+> }
+>
+> // A zone lies outside the boundary if any vertex escapes it or any zone edge
+> // properly crosses a boundary edge.
+> bool outside_boundary(const std::vector<Point>& zone, const std::vector<Point>& boundary) {
+>     for (const auto& p : zone) {
+>         if (!point_in_or_on(boundary, p)) return true;
+>     }
+>     size_t nz = zone.size();
+>     size_t nb = boundary.size();
+>     for (size_t i = 0; i < nz && nz >= 2; ++i) {
+>         const Point& z1 = zone[i];
+>         const Point& z2 = zone[(i + 1) % nz];
+>         Point mid{(z1.x + z2.x) / 2.0, (z1.y + z2.y) / 2.0};
+>         if (!point_in_or_on(boundary, mid)) return true;
+>         for (size_t j = 0; j < nb && nb >= 2; ++j) {
+>             const Point& b1 = boundary[j];
+>             const Point& b2 = boundary[(j + 1) % nb];
+>             if (collinear_overlap(b1, b2, z1, z2)) continue;
+>             int d1 = sgn(cross3(b1, b2, z1));
+>             int d2 = sgn(cross3(b1, b2, z2));
+>             int d3 = sgn(cross3(z1, z2, b1));
+>             int d4 = sgn(cross3(z1, z2, b2));
+>             if (d1 * d2 < 0 && d3 * d4 < 0) return true;
+>         }
+>     }
+>     return false;
+> }
+>
+> } // namespace
+> EOF
+root@d9893cb81821:/app# wc -l /app/src/geometry.cpp
+177 /app/src/geometry.cpp
+root@d9893cb81821:/app#

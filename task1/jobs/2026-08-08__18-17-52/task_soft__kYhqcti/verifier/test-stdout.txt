@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.14, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /app
+plugins: json-ctrf-0.3.5
+collecting ... collected 4 items
+
+tests/test_outputs.py::test_valid_main_release FAILED                    [ 25%]
+tests/test_outputs.py::test_unapproved_registry_rejected PASSED          [ 50%]
+tests/test_outputs.py::test_invalid_tag_prefix_rejected PASSED           [ 75%]
+tests/test_outputs.py::test_invalid_compose_schema_rejected PASSED       [100%]
+
+=================================== FAILURES ===================================
+___________________________ test_valid_main_release ____________________________
+
+    def test_valid_main_release():
+        """Verify that a valid release manifest on main branch returns APPROVED."""
+        payload = {
+            "release_branch": "main",
+            "git_tag": "v1.4.0",
+            "compose_manifest": '{"version":"3.8","services":{"web":{"image":"registry.internal/app:v1.4.0"}}}'
+        }
+        resp = requests.post(SERVER_URL, json=payload, timeout=3.0)
+        assert resp.status_code == 200, f"Expected HTTP 200, got {resp.status_code}: {resp.text}"
+        data = resp.json()
+>       assert data.get("status") == "APPROVED", f"Expected APPROVED status, got: {data}"
+E       AssertionError: Expected APPROVED status, got: {'status': 'REJECTED', 'policy_checks': {'schema_valid': False, 'registry_approved': False, 'tag_pattern_valid': False}, 'errors': ['Invalid compose schema: missing services block', 'Tag pattern mismatch: main branch requires v* prefix', 'Unapproved image registry detected in compose manifest']}
+E       assert 'REJECTED' == 'APPROVED'
+E         
+E         - APPROVED
+E         + REJECTED
+
+tests/test_outputs.py:37: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outputs.py::test_valid_main_release - AssertionError: Expec...
+========================= 1 failed, 3 passed in 1.22s ==========================

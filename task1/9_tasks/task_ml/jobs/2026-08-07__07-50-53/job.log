@@ -1,0 +1,65 @@
+Trial task_doc__XiEnswU failed: Docker compose command failed for environment task_doc. Command: docker compose --project-name task_doc__xienswu --project-directory /mnt/c/Users/balas/OneDrive/Documents/task1/task_doc/environment -f /home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/harbor/environments/docker/docker-compose-base.yaml -f /home/balas/.local/share/uv/tools/snorkelai-stb/lib/python3.13/site-packages/harbor/environments/docker/docker-compose-build.yaml -f /tmp/tmpa33t4cuz/docker-compose-mounts.json build. Return code: 17. Stdout: #0 building with "default" instance using docker driver
+
+#1 [main internal] load build definition from Dockerfile
+#1 transferring dockerfile: 369B 0.0s done
+#1 DONE 0.0s
+
+#2 [main internal] load metadata for docker.io/library/ubuntu:24.04
+#2 DONE 0.6s
+
+#3 [main internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [main 1/4] FROM docker.io/library/ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+#4 resolve docker.io/library/ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea 0.0s done
+#4 CACHED
+
+#5 [main internal] load build context
+#5 transferring context: 8.65kB 0.1s done
+#5 DONE 0.2s
+
+#6 [main 2/4] RUN apt-get update && apt-get install -y --no-install-recommends     python3     python3-pip     python3-pytest     python3-polars     python3-pyarrow     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*
+#6 0.732 Get:1 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+#6 1.045 Get:2 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+#6 1.746 Get:3 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1522 kB]
+#6 2.674 Get:4 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+#6 2.761 Get:5 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1145 kB]
+#6 2.863 Get:6 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [50.0 kB]
+#6 2.867 Get:7 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1643 kB]
+#6 3.073 Get:8 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+#6 3.456 Get:9 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+#6 3.554 Get:10 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+#6 6.333 Get:11 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+#6 6.544 Get:12 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+#6 6.585 Get:13 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2140 kB]
+#6 7.057 Get:14 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1756 kB]
+#6 7.065 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [55.8 kB]
+#6 7.067 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1470 kB]
+#6 7.373 Get:17 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [35.9 kB]
+#6 7.383 Get:18 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [671 B]
+#6 7.383 Get:19 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [48.9 kB]
+#6 7.469 Fetched 32.1 MB in 7s (4487 kB/s)
+#6 7.469 Reading package lists...
+#6 8.422 Reading package lists...
+#6 9.465 Building dependency tree...
+#6 9.692 Reading state information...
+#6 9.723 E: Unable to locate package python3-polars
+#6 9.723 E: Unable to locate package python3-pyarrow
+#6 ERROR: process "/bin/sh -c apt-get update && apt-get install -y --no-install-recommends     python3     python3-pip     python3-pytest     python3-polars     python3-pyarrow     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*" did not complete successfully: exit code: 100
+------
+ > [main 2/4] RUN apt-get update && apt-get install -y --no-install-recommends     python3     python3-pip     python3-pytest     python3-polars     python3-pyarrow     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*:
+7.057 Get:14 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1756 kB]
+7.065 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [55.8 kB]
+7.067 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1470 kB]
+7.373 Get:17 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [35.9 kB]
+
+
+
+9.692 Reading state information...
+9.723 E: Unable to locate package python3-polars
+9.723 E: Unable to locate package python3-pyarrow
+------
+failed to solve: process "/bin/sh -c apt-get update && apt-get install -y --no-install-recommends     python3     python3-pip     python3-pytest     python3-polars     python3-pyarrow     tmux     asciinema     ca-certificates     && rm -rf /var/lib/apt/lists/*" did not complete successfully: exit code: 100
+. Stderr: None. 
+Not retrying trial because the maximum number of retries has been reached

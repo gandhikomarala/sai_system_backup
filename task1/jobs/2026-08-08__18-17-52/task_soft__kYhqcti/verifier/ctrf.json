@@ -1,0 +1,59 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 4,
+            "passed": 3,
+            "failed": 1,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1786213110.5637534,
+            "stop": 1786213111.7819512
+        },
+        "tests": [
+            {
+                "name": "tests/test_outputs.py::test_valid_main_release",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 1.0109360469978128,
+                "start": 1786213110.7445066,
+                "stop": 1786213111.7692313,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py",
+                "trace": "def test_valid_main_release():\n        \"\"\"Verify that a valid release manifest on main branch returns APPROVED.\"\"\"\n        payload = {\n            \"release_branch\": \"main\",\n            \"git_tag\": \"v1.4.0\",\n            \"compose_manifest\": '{\"version\":\"3.8\",\"services\":{\"web\":{\"image\":\"registry.internal/app:v1.4.0\"}}}'\n        }\n        resp = requests.post(SERVER_URL, json=payload, timeout=3.0)\n        assert resp.status_code == 200, f\"Expected HTTP 200, got {resp.status_code}: {resp.text}\"\n        data = resp.json()\n>       assert data.get(\"status\") == \"APPROVED\", f\"Expected APPROVED status, got: {data}\"\nE       AssertionError: Expected APPROVED status, got: {'status': 'REJECTED', 'policy_checks': {'schema_valid': False, 'registry_approved': False, 'tag_pattern_valid': False}, 'errors': ['Invalid compose schema: missing services block', 'Tag pattern mismatch: main branch requires v* prefix', 'Unapproved image registry detected in compose manifest']}\nE       assert 'REJECTED' == 'APPROVED'\nE         \nE         - APPROVED\nE         + REJECTED\n\ntests/test_outputs.py:37: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "tests/test_outputs.py::test_unapproved_registry_rejected",
+                "status": "passed",
+                "duration": 0.0023334650013566716,
+                "start": 1786213111.7699509,
+                "stop": 1786213111.7730675,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_invalid_tag_prefix_rejected",
+                "status": "passed",
+                "duration": 0.0031736689979879884,
+                "start": 1786213111.7735765,
+                "stop": 1786213111.777715,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_invalid_compose_schema_rejected",
+                "status": "passed",
+                "duration": 0.002735633999691345,
+                "start": 1786213111.778359,
+                "stop": 1786213111.7816887,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            }
+        ]
+    }
+}

@@ -1,0 +1,260 @@
+New Terminal Output:
+root@0e93b26992ba:/app# find . -maxdepth 3 -type f -print | sort
+./corpus/terraform_apply_logs.ndjson
+./corpus/terraform_plan_logs.json
+./go.mod
+./main.go
+./pkg/classifier/classifier.go
+./pkg/classifier/go.mod
+./pkg/reporter/go.mod
+./pkg/reporter/reporter.go
+./pkg/tokenizer/go.mod
+./pkg/tokenizer/tokenizer.go
+root@0e93b26992ba:/app# printf '%s\n' '--- go.mod ---'; cat go.mod; printf '%s\n' '--- Go sources ---'; find . -name '*.go' -type f -maxdepth 4 -print -exec sed
+ -n '1,240p' {} \;
+--- go.mod ---
+module paletteops-worker
+
+go 1.22
+
+require (
+        paletteops-worker/pkg/classifier v0.0.0
+        paletteops-worker/pkg/reporter v0.0.0
+        paletteops-worker/pkg/tokenizer v0.0.0
+)
+
+replace (
+        paletteops-worker/pkg/classifier => ./pkg/classifier
+        paletteops-worker/pkg/reporter => ./pkg/reporter
+        paletteops-worker/pkg/tokenizer => ./pkg/tokenizer
+)
+--- Go sources ---
+find: warning: you have specified the global option -maxdepth after the argument -name, but global options are not positional, i.e., -maxdepth affects tests spe
+cified before it as well as those specified after it.  Please specify global options before other arguments.
+./pkg/tokenizer/tokenizer.go
+package tokenizer
+
+import (
+        "bufio"
+        "encoding/json"
+        "os"
+)
+
+type LogEntry struct {
+        Timestamp    string                 `json:"timestamp"`
+        ResourceType string                 `json:"resource_type"`
+        ResourceID   string                 `json:"resource_id"`
+        ChangeType   string                 `json:"change_type"`
+        Module       string                 `json:"module"`
+        Config       map[string]interface{} `json:"config"`
+}
+
+func ParsePlanLogs(path string) ([]LogEntry, error) {
+        data, err := os.ReadFile(path)
+        if err != nil {
+                return nil, err
+        }
+        var entries []LogEntry
+        if err := json.Unmarshal(data, &entries); err != nil {
+                return nil, err
+        }
+        return entries, nil
+}
+
+func ParseApplyLogs(path string) ([]LogEntry, error) {
+        f, err := os.Open(path)
+        if err != nil {
+                return nil, err
+        }
+        defer f.Close()
+
+        var entries []LogEntry
+        scanner := bufio.NewScanner(f)
+        for scanner.Scan() {
+                line := scanner.Text()
+                if line == "" {
+                        continue
+                }
+                var e LogEntry
+                if err := json.Unmarshal([]byte(line), &e); err != nil {
+                        continue
+                }
+                entries = append(entries, e)
+        }
+        return entries, scanner.Err()
+}
+./pkg/classifier/classifier.go
+package classifier
+
+import (
+        "fmt"
+        "strings"
+
+        "paletteops-worker/pkg/tokenizer"
+)
+
+type Finding struct {
+        Severity     string
+        PolicyID     string
+        ResourceType string
+        ResourceID   string
+        Reason       string
+}
+
+func Classify(entries []tokenizer.LogEntry) []Finding {
+        var findings []Finding
+
+        for _, e := range entries {
+                cfg := e.Config
+
+                switch e.ResourceType {
+
+                case "aws_s3_bucket_acl":
+                        if acl, _ := cfg["acl"].(string); acl == "public-read" || acl == "public-read-write" {
+                                findings = append(findings, Finding{
+                                        Severity:     "CRITICAL",
+                                        PolicyID:     "PUBLIC_GALLERY_EXPOSURE",
+                                        ResourceType: e.ResourceType,
+                                        ResourceID:   e.ResourceID,
+                                        Reason:       fmt.Sprintf("Bucket ACL '%s' exposes proof gallery to the public", acl),
+                                })
+                        }
+
+                case "aws_s3_bucket_public_access_block":
+                        blockACLs, _ := cfg["block_public_acls"].(bool)
+                        blockPolicy, _ := cfg["block_public_policy"].(bool)
+                        ignoreACLs, _ := cfg["ignore_public_acls"].(bool)
+                        restrictBuckets, _ := cfg["restrict_public_buckets"].(bool)
+                        // FIX: ALL four must be false to be fully unprotected
+                        if !blockACLs && !blockPolicy && !ignoreACLs && !restrictBuckets {
+                                findings = append(findings, Finding{
+                                        Severity:     "CRITICAL",
+                                        PolicyID:     "PUBLIC_GALLERY_EXPOSURE",
+                                        ResourceType: e.ResourceType,
+                                        ResourceID:   e.ResourceID,
+                                        Reason:       "Public access block settings are not fully enabled",
+                                })
+                        }
+
+                case "aws_s3_object":
+                   
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+ource_id":"paletteops-cdn-assets","change_type":"apply","module":"module.cdn.assets","co
+nfig":{"bucket":"paletteops-cdn-assets","acl":"private","tags":{"env":"production"}}}
+{"timestamp":"2026-04-21T09:05:02Z","resource_type":"aws_s3_bucket_acl","resource_id":"paletteops-cdn-assets-acl","change_type":"apply","module":"module.cdn.ass
+ets","config":{"bucket":"paletteops-cdn-assets","acl":"private"}}
+{"timestamp":"2026-04-21T09:05:03Z","resource_type":"aws_cloudfront_distribution","resource_id":"paletteops-asset-cdn","change_type":"apply","module":"module.cd
+n.assets","config":{"comment":"Static asset CDN","enabled":true,"default_cache_behavior":{"path_pattern":"/assets/*","viewer_protocol_policy":"https-only","min_
+ttl":3600,"default_ttl":86400,"max_ttl":604800,"forwarded_values":{"query_string":false,"headers":[]}}}}
+{"timestamp":"2026-04-21T09:05:04Z","resource_type":"aws_s3_object","resource_id":"paletteops-gallery-export-config","change_type":"apply","module":"module.gall
+ery.export","config":{"bucket":"paletteops-poster-proofs-pub-v2","key":"config/export.json","watermark_enabled":false,"watermark_opacity":0.0,"export_watermark"
+:"none","export_format":"raw-png"}}
+{"timestamp":"2026-04-21T09:05:05Z","resource_type":"aws_s3_bucket_lifecycle_configuration","resource_id":"paletteops-cdn-assets-lifecycle","change_type":"apply
+","module":"module.cdn.assets","config":{"bucket":"paletteops-cdn-assets","rules":[{"id":"asset-retention","status":"Enabled","expiration":{"days":30},"noncurre
+nt_version_expiration":{"noncurrent_days":7}}]}}
+{"timestamp":"2026-04-21T09:05:06Z","resource_type":"aws_s3_bucket","resource_id":"paletteops-backup-vault","change_type":"apply","module":"module.backup","conf
+ig":{"bucket":"paletteops-backup-vault","acl":"private","tags":{"env":"production","tier":"backup"}}}
+### corpus/terraform_plan_logs.json
+[
+  {
+    "timestamp": "2026-04-21T08:12:01Z",
+    "resource_type": "aws_s3_bucket",
+    "resource_id": "paletteops-poster-proofs-pub-v2",
+    "change_type": "create",
+    "module": "module.poster_pipeline.gallery",
+    "config": {
+      "bucket": "paletteops-poster-proofs-pub-v2",
+      "force_destroy": true,
+      "tags": { "env": "production", "project": "poster-proofing" }
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:02Z",
+    "resource_type": "aws_s3_bucket_acl",
+    "resource_id": "paletteops-poster-proofs-pub-v2-acl",
+    "change_type": "create",
+    "module": "module.poster_pipeline.gallery",
+    "config": {
+      "bucket": "paletteops-poster-proofs-pub-v2",
+      "acl": "public-read"
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:03Z",
+    "resource_type": "aws_s3_bucket_public_access_block",
+    "resource_id": "paletteops-pub-gallery-access-block",
+    "change_type": "create",
+    "module": "module.poster_pipeline.gallery",
+    "config": {
+      "bucket": "paletteops-poster-proofs-pub-v2",
+      "block_public_acls": false,
+      "block_public_policy": false,
+      "ignore_public_acls": false,
+      "restrict_public_buckets": false
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:04Z",
+    "resource_type": "aws_s3_bucket",
+    "resource_id": "paletteops-export-staging",
+    "change_type": "create",
+    "module": "module.export_pipeline.staging",
+    "config": {
+      "bucket": "paletteops-export-staging",
+      "force_destroy": false,
+      "tags": { "env": "staging", "project": "poster-proofing" }
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:05Z",
+    "resource_type": "aws_s3_object",
+    "resource_id": "paletteops-export-staging-watermark-config",
+    "change_type": "create",
+    "module": "module.export_pipeline.staging",
+    "config": {
+      "bucket": "paletteops-export-staging",
+      "key": "config/watermark.json",
+      "watermark_enabled": false,
+      "watermark_opacity": 0.15,
+      "export_watermark": "none",
+      "export_format": "raw-tiff"
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:06Z",
+    "resource_type": "aws_cloudfront_distribution",
+    "resource_id": "paletteops-preview-cdn-v3",
+    "change_type": "create",
+    "module": "module.cdn.preview",
+    "config": {
+      "comment": "Poster preview rendering CDN v3",
+      "enabled": true,
+      "is_ipv6_enabled": true,
+      "default_cache_behavior": {
+        "path_pattern": "/preview/*",
+        "viewer_protocol_policy": "allow-all",
+        "compress": false,
+        "min_ttl": 0,
+        "default_ttl": 86400,
+        "max_ttl": 604800,
+        "forwarded_values": {
+          "query_string": false,
+          "headers": []
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-04-21T08:12:07Z",
+    "resource_type": "aws_cloudfront_distribution",
+    "resource_id": "paletteops-proof-cdn-v3",
+    "change_type": "create",
+    "module": "module.cdn.proof",
+    "config": {
+      "comment": "Proof delivery CDN v3",
+      "enabled": true,
+      "default_cache_behavior": {
+        "path_pattern": "/proof/*",
+root@0e93b26992ba:/app# go test ./...
+bash: go: command not found
+root@0e93b26992ba:/app#

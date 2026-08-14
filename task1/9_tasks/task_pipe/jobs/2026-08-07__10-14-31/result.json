@@ -1,0 +1,37 @@
+{
+    "id": "bed2c44f-9418-408a-98ab-68e9fe82c49e",
+    "started_at": "2026-08-07T10:14:33.526315",
+    "updated_at": "2026-08-07T10:17:02.615454",
+    "finished_at": "2026-08-07T10:17:02.615454",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__@openai/gpt-5.6__adhoc": {
+                "n_trials": 0,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {
+                    "FileNotFoundError": [
+                        "task_pipe__ThV5Xzn"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 82345,
+        "n_cache_tokens": 64780,
+        "n_output_tokens": 6552,
+        "cost_usd": 0.6335500000000001
+    }
+}

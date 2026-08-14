@@ -1,0 +1,7 @@
+{
+  "analysis": "Go is not on PATH but there's a /go directory. Need to locate the Go toolchain.",
+  "plan": "Find the go binary in /usr/local/go or elsewhere.",
+  "commands": [
+    {"keystrokes": "ls /go; ls /usr/local | head; find / -maxdepth 4 -name 'go' -type f -perm -u+x 2>/dev/null | head\n", "duration": 5}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FormulaReconciliationRecord",
+  "type": "object",
+  "properties": {
+    "formula": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tag_matched": {
+      "type": "boolean"
+    },
+    "resolved_sha": {
+      "type": "string"
+    },
+    "expected_sha": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ALIGNED", "MISMATCH", "TAG_MISSING"]
+    },
+    "drift_reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "formula",
+    "version",
+    "dependencies",
+    "tag_matched",
+    "resolved_sha",
+    "expected_sha",
+    "status",
+    "drift_reason"
+  ],
+  "additionalProperties": false
+}

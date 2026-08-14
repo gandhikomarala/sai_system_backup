@@ -1,0 +1,801 @@
+[?2004hroot@9c641060cc64:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@9c641060cc64:/app# clear
+[?2004l[H[J[3J[?2004hroot@9c641060cc64:/app# ls -la
+[?2004ltotal 7352
+drwxr-xr-x 1 root root    4096 Aug  7 09:22 .
+drwxr-xr-x 1 root root    4096 Aug  7 09:38 ..
+drwxrwxrwx 2 root root    4096 Aug  3 09:50 api_fixtures
+-rwxr-xr-x 1 root root 7502738 Aug  7 09:22 eval-harness
+-rwxrwxrwx 1 root root      29 Aug  3 09:50 go.mod
+-rwxrwxrwx 1 root root    1063 Aug  3 09:50 main.go
+drwxrwxrwx 4 root root    4096 Aug  3 09:50 pkg
+[?2004hroot@9c641060cc64:/app# find . -maxdepth 3 -type f | sort
+[?2004l./api_fixtures/eval_requests.ndjson
+./eval-harness
+./go.mod
+./main.go
+./pkg/harness/harness.go
+./pkg/mlflow/client.go
+[?2004hroot@9c641060cc64:/app# grep -RIn "mlflow\|batch\|telemetry\|metric\|param\|tag" --include='*.go' . | head -300
+[?2004l./pkg/harness/harness.go:11:	Metrics   map[string]float64 `json:"metrics"`
+./pkg/mlflow/client.go:1:package mlflow
+./pkg/mlflow/client.go:34:	Metrics []Metric `json:"metrics,omitempty"`
+./pkg/mlflow/client.go:35:	Tags    []Tag    `json:"tags,omitempty"`
+./pkg/mlflow/client.go:44:	var tags []Tag
+./pkg/mlflow/client.go:50:		tags = append(tags, Tag{
+./pkg/mlflow/client.go:68:	var metrics []Metric
+./pkg/mlflow/client.go:70:		metrics = append(metrics, Metric{
+./pkg/mlflow/client.go:79:		Metrics: metrics,
+./pkg/mlflow/client.go:80:		Tags:    tags,
+./pkg/mlflow/client.go:88:	url := fmt.Sprintf("%s/api/2.0/mlflow/runs/log-batch", c.baseURL)
+./pkg/mlflow/client.go:103:		return fmt.Errorf("mlflow api rejected request with status: %d", resp.StatusCode)
+./main.go:11:	"eval-harness/pkg/mlflow"
+./main.go:15:	mlflowURL := os.Getenv("MLFLOW_TRACKING_URI")
+./main.go:16:	if mlflowURL == "" {
+./main.go:17:		mlflowURL = "http://localhost:5000"
+./main.go:20:	client := mlflow.NewClient(mlflowURL)
+[?2004hroot@9c641060cc64:/app# cat go.mod && printf '\n--- tests ---\n' && go test ./...
+[?2004lmodule eval-harness
+
+go 1.22
+
+--- tests ---
+bash: go: command not found
+[?2004hroot@9c641060cc64:/app# sed -n '1,240p' pkg/mlflow/client.go && printf '\n--- harness ---\n' && sed -n '1,240p' pkg/harness/harness.go && printf '\n--- main ---\n' && sed -n '1,240p' main.go
+[?2004lpackage mlflow
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"math"
+	"net/http"
+	"strings"
+
+	"eval-harness/pkg/harness"
+)
+
+type Client struct {
+	baseURL    string
+	httpClient *http.Client
+}
+
+func NewClient(url string) *Client {
+	return &Client{
+		baseURL:    url,
+		httpClient: &http.Client{},
+	}
+}
+
+type Metric struct {
+	Key       string  `json:"key"`
+	Value     float64 `json:"value"`
+	Timestamp int64   `json:"timestamp"`
+}
+
+type logRequest struct {
+	RunID   string   `json:"run_id"`
+	Metrics []Metric `json:"metrics,omitempty"`
+	Tags    []Tag    `json:"tags,omitempty"`
+}
+
+type Tag struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+}
+
+func (c *Client) LogRun(req harness.EvalRequest) error {
+	var tags []Tag
+	for k, v := range req.Metadata {
+		// Filter out internal metadata
+		if strings.HasPrefix(k, "_") {
+			continue
+		}
+		tags = append(tags, Tag{
+			Key:   k,
+			Value: v,
+		})
+	}
+
+	// Parse mixed radix timestamp safely
+	var tsMs int64
+	switch v := req.Timestamp.(type) {
+	case float64:
+		// json.Unmarshal parses all numbers to float64 for interface{}
+		if v < 1000000000000 {
+			tsMs = int64(math.Round(v * 1000))
+		} else {
+			tsMs = int64(v)
+		}
+	}
+
+	var metrics []Metric
+	for k, v := range req.Metrics {
+		metrics = append(metrics, Metric{
+			Key:       k,
+			Value:     v,
+			Timestamp: tsMs,
+		})
+	}
+
+	payload := logRequest{
+		RunID:   req.RunID,
+		Metrics: metrics,
+		Tags:    tags,
+	}
+
+	data, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("failed to marshal payload: %w", err)
+	}
+
+	url := fmt.Sprintf("%s/api/2.0/mlflow/runs/log-batch", c.baseURL)
+	
+	httpReq, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(data))
+	if err != nil {
+		return fmt.Errorf("failed to create request: %w", err)
+	}
+	httpReq.Header.Set("Content-Type", "application/json")
+
+	resp, err := c.httpClient.Do(httpReq)
+	if err != nil {
+		return fmt.Errorf("http error: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode >= 400 {
+		return fmt.Errorf("mlflow api rejected request with status: %d", resp.StatusCode)
+	}
+
+	return nil
+}
+
+--- harness ---
+package harness
+
+import (
+	"fmt"
+)
+
+// EvalRequest represents the legacy submission format
+type EvalRequest struct {
+	RunID     string             `json:"run_id"`
+	Timestamp interface{}        `json:"timestamp"`
+	Metrics   map[string]float64 `json:"metrics"`
+	Metadata  map[string]string  `json:"metadata"`
+}
+
+// Logger defines the interface for experiment tracking
+type Logger interface {
+	LogRun(req EvalRequest) error
+}
+
+type Harness struct {
+	logger Logger
+}
+
+func New(logger Logger) *Harness {
+	return &Harness{
+		logger: logger,
+	}
+}
+
+func (h *Harness) Process(req EvalRequest) error {
+	if req.RunID == "" {
+		return fmt.Errorf("missing run_id")
+	}
+	
+	// Delegate to the tracking logger
+	return h.logger.LogRun(req)
+}
+
+--- main ---
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"log"
+	"os"
+
+	"eval-harness/pkg/harness"
+	"eval-harness/pkg/mlflow"
+)
+
+func main() {
+	mlflowURL := os.Getenv("MLFLOW_TRACKING_URI")
+	if mlflowURL == "" {
+		mlflowURL = "http://localhost:5000"
+	}
+
+	client := mlflow.NewClient(mlflowURL)
+	evalHarness := harness.New(client)
+
+	f, err := os.Open("api_fixtures/eval_requests.ndjson")
+	if err != nil {
+		log.Fatalf("Failed to open fixtures: %v", err)
+	}
+	defer f.Close()
+
+	scanner := bufio.NewScanner(f)
+	count := 0
+	for scanner.Scan() {
+		line := scanner.Text()
+		if line == "" {
+			continue
+		}
+
+		var req harness.EvalRequest
+		if err := json.Unmarshal([]byte(line), &req); err != nil {
+			log.Printf("Failed to parse line: %v", err)
+			continue
+		}
+
+		if err := evalHarness.Process(req); err != nil {
+			log.Printf("Failed to process request %s: %v", req.RunID, err)
+		} else {
+			count++
+		}
+	}
+
+	if err := scanner.Err(); err != nil {
+		log.Fatalf("Error reading fixtures: %v", err)
+	}
+
+	fmt.Printf("Successfully processed %d evaluation requests\n", count)
+}
+[?2004hroot@9c641060cc64:/app# printf '%s\n' '--- fixture stats/content ---'; wc -l api_fixtures/eval_requests.ndjson; sed -n '1,20p' api_fixtures/eval_requests.ndjson M[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Kn
+[?2004l--- fixture stats/content ---
+3 api_fixtures/eval_requests.ndjson
+{"run_id": "run-001", "timestamp": 1690000000000, "metrics": {"accuracy": 0.95, "loss": 0.05}, "metadata": {"model_version": "v1.2", "dataset": "test-2023", "_worker_id": "w-1234"}}
+{"run_id": "run-002", "timestamp": 1690000010, "metrics": {"accuracy": 0.92, "loss": 0.08}, "metadata": {"model_version": "v1.3", "dataset": "test-2023", "experiment": "tuning", "_internal_retry": "1"}}
+{"run_id": "run-003", "timestamp": 1690000020.123, "metrics": {"accuracy": 0.96}, "metadata": {"model_version": "v1.4", "_stage": "pre-prod"}}
+[?2004hroot@9c641060cc64:/app# printf '%s\n' '--- toolchain ---'; command -v go || true; find /usr/local /usr /opt -type f -name go -perm -111 2>/dev/null | head -20; printf '%s\n' '--- binary ---'; file eval-harness; ./eval-harness -h 2>&1 || true
+[?2004l--- toolchain ---
+printf '%s\n' '--- processes and captured requests ---'; ps auxww | grep -E '[m]lflow|[m]ock' || true; ls -l /tmp/mlflow_requests.json 2>/dev/null || true; cat /tmp/mlflow_requests.json 2>/dev/null | head -c 4000; echo
+/usr/local/go/bin/go
+/usr/local/go/bin/go
+--- binary ---
+bash: file: command not found
+2026/08/07 09:38:23 Failed to process request run-001: http error: Post "http://localhost:5000/api/2.0/mlflow/runs/log-batch": dial tcp [::1]:5000: connect: connection refused
+2026/08/07 09:38:23 Failed to process request run-002: http error: Post "http://localhost:5000/api/2.0/mlflow/runs/log-batch": dial tcp [::1]:5000: connect: connection refused
+2026/08/07 09:38:23 Failed to process request run-003: http error: Post "http://localhost:5000/api/2.0/mlflow/runs/log-batch": dial tcp [::1]:5000: connect: connection refused
+Successfully processed 0 evaluation requests
+[?2004hroot@9c641060cc64:/app# printf '%s\n' '--- processes and captured requests ---'; ps auxww | grep -E '[m]lflow|[m]ock' || true; ls -l /tmp/mlflow_requests.json 2>/dev/null || true; cat /tmp/mlflow_requests.json 2>/dev/null | head -c 4000; echo
+[?2004l--- processes and captured requests ---
+
+[?2004hroot@9c641060cc64:/app# cat > pkg/harness/harness.go <<'EOF'
+[?2004l[?2004h> package harness
+[?2004l[?2004h> 
+[?2004l[?2004h> import "fmt"
+[?2004l[?2004h> 
+[?2004l[?2004h> // EvalRequest represents the legacy submission format.
+[?2004l[?2004h> type EvalRequest struct {
+[?2004l[key], Timestamp: tsMs, Step: 0,
+		})
+	}
+
+	params := make([]Param, 0, len(req.Parameters)+len(req.Params))
+	for _, key := range sortedKeys(req.Parame[?2004h> RunID string `json:"run_id"`
+[?2004l[?2004h> 
+[?2004l[?2004h> // Timestamp is intentionally flexible because legacy producers emitted both
+[?2004l[?2004h> // Unix seconds (including fractional seconds) and Unix milliseconds.
+[?2004l[?2004h> Timestamp interface{} `json:"timestamp"`
+[?2004l[?2004h> Metrics   map[string]float64 `json:"metrics"`
+[?2004l[?2004h> 
+[?2004l[?2004h> // Parameters is the legacy long-form name. Params is also accepted for
+[?2004l[?2004h> // producers which used the MLflow-style short name.
+[?2004l[?2004h> Parameters map[string]interface{} `json:"parameters"`
+[?2004l[?2004h> Params      map[string]interface{} `json:"params"`
+[?2004l[?2004h> Metadata    map[string]string      `json:"metadata"`
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> // Logger defines the interface for experiment tracking.
+[?2004l[?2004h> type Logger interface {
+[?2004l[?2004h> LogRun(req EvalRequest) error
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> type Harness struct {
+[?2004l[?2004h> logger Logger
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> func New(logger Logger) *Harness {
+[?2004l[?2004h> return &Harness{logger: logger}
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> func (h *Harness) Process(req EvalRequest) error {
+[?2004l[?2004h> if req.RunID == "" {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return fmt.Errorf("missing run_id")
+[?2004l[?2004h> }
+[?2004l[?2004h> return h.logger.LogRun(req)
+[?2004l[?2004h> }
+[?2004l[?2004h> EOF
+[?2004ldKeys(req.Metadata) {
+		tags = append(tags, Tag{Key: key, Value: req.Metadata[key]})
+	}
+
+	data, err := json.Marshal(logRequest{
+		RunID: req.RunID, Metrics: metrics, Params: params, Tags: tags,
+	})
+	if err != nil {
+		return fmt.Errorf("failed to marshal payload: %w", err)
+	}
+
+	httpReq, err := http.NewRequest(http.MethodPost,
+		c.baseURL+"/api/2.0/mlflow/runs/log-batch", bytes.NewReader(data))
+	if err != nil {
+		return fmt.Errorf("failed to create request: %w", err)
+	}
+	httpReq.H[?2004hroot@9c641060cc64:/app# cat > pkg/mlflow/client.go <<'EOF'
+[?2004l[?2004h> package mlflow
+[?2004l[?2004h> 
+[?2004l[?2004h> import (
+[?2004l[?2004h> "bytes"
+[?2004l[?2004h> "encoding/json"
+[?2004l[?2004h> "fmt"
+[?2004l[?2004h> "math"
+[?2004l[?2004h> "net/http"
+[?2004l[?2004h> "sort"
+[?2004lt.Error[?2004h> "strconv"
+[?2004l[?2004h> "strings"
+[?2004l[?2004h> "time"
+[?2004l[?2004h> 
+[?2004l[?2004h> "eval-harness/pkg/harness"
+[?2004l[?2004h> )
+[?2004l[?2004h> 
+[?2004l[?2004h> type Client struct {
+[?2004l[?2004h> baseURL    string
+[?2004l[?2004h> httpClient *http.Client
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> func NewClient(url string) *Client {
+[?2004l[?2004h> return &Client{
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> baseURL:    strings.TrimRight(url, "/"),
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> httpClient: &http.Client{Timeout: 30 * time.Second},
+[?2004l[?2004h> }
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> // Metric follows the MLflow 2.0 Metric schema. Timestamp and step are
+[?2004l[?2004h> // required by the batch logging API.
+[?2004l[?2004h> type Metric struct {
+[?2004l[?2004h> Key       string  `json:"key"`
+[?2004l[?2004h> Value     float64 `json:"value"`
+[?2004l[?2004h> Timestamp int64   `json:"timestamp"`
+[?2004l[?2004h> Step      int64   `json:"step"`
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> type Param struct {
+[?2004l[?2004h> Key   string `json:"key"`
+[?2004l[?2004h> Value string `json:"value"`
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> type Tag struct {
+[?2004l[?2004h> Key   string `json:"key"`
+[?2004l[?2004h> Value string `json:"value"`
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> type logRequest struct {
+[?2004l[?2004h> RunID   string   `json:"run_id"`
+[?2004l[?2004h> Metrics []Metric `json:"metrics"`
+[?2004l[?2004h> Params  []Param  `json:"params"`
+[?2004l[?2004h> Tags    []Tag    `json:"tags"`
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> func timestampMillis(raw interface{}) (int64, error) {
+[?2004l[?2004h> var value float64
+[?2004l[?2004h> var err error
+[?2004l[?2004h> 
+[?2004l[?2004h> switch v := raw.(type) {
+[?2004l[?2004h> case float64:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> value = v
+[?2004l[?2004h> case float32:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> value = float64(v)
+[?2004l[?2004h> case int:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> value = float64(v)
+[?2004l[?2004h> case int64:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> value = float64(v)
+[?2004l[?2004h> case json.Number:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> value, err = strconv.ParseFloat(string(v), 64)
+[?2004l[?2004h> case string:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> value, err = strconv.ParseFloat(v, 64)
+[?2004l[?2004h> case nil:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return 0, fmt.Errorf("missing timestamp")
+[?2004l[?2004h> default:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return 0, fmt.Errorf("unsupported timestamp type %T", raw)
+[?2004l[?2004h> }
+[?2004l[?2004h> if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return 0, fmt.Errorf("invalid timestamp %v", raw)
+[?2004l[?2004h> }
+[?2004l[?2004h> // Values before 10^12 are legacy Unix seconds. This also handles
+[?2004l[?2004h> // fractional seconds while leaving Unix millisecond values unchanged.
+[?2004l[?2004h> if math.Abs(value) < 1e12 {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> value *= 1000
+[?2004l[?2004h> }
+[?2004l[?2004h> return int64(math.Round(value)), nil
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> func parameterString(value interface{}) string {
+[?2004l[?2004h> switch v := value.(type) {
+[?2004l[?2004h> case string:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return v
+[?2004l[?2004h> case nil:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return ""
+[?2004l[?2004h> case json.Number:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return string(v)
+[?2004l[?2004h> case bool:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return strconv.FormatBool(v)
+[?2004l[?2004h> case float64:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return strconv.FormatFloat(v, 'g', -1, 64)
+[?2004l[?2004h> case float32:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return strconv.FormatFloat(float64(v), 'g', -1, 32)
+[?2004l[?2004h> case int:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return strconv.Itoa(v)
+[?2004l[?2004h> case int64:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return strconv.FormatInt(v, 10)
+[?2004l[?2004h> default:
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> encoded, err := json.Marshal(v)
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> if err == nil {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return string(encoded)
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> }
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return fmt.Sprint(v)
+[?2004l[?2004h> }
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> func sortedKeys[V any](values map[string]V) []string {
+[?2004l[?2004h> keys := make([]string, 0, len(values))
+[?2004l[?2004h> for key := range values {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> keys = append(keys, key)
+[?2004l[?2004h> }
+[?2004l[?2004h> sort.Strings(keys)
+[?2004l[?2004h> return keys
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> func (c *Client) LogRun(req harness.EvalRequest) error {
+[?2004l[?2004h> tsMs, err := timestampMillis(req.Timestamp)
+[?2004l[?2004h> if err != nil {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return err
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> // Allocate all slices even when empty so the batch API always receives its
+[?2004l[?2004h> // required array-based schema rather than null or omitted fields.
+[?2004l[?2004h> metrics := make([]Metric, 0, len(req.Metrics))
+[?2004l[?2004h> for _, key := range sortedKeys(req.Metrics) {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> metrics = append(metrics, Metric{
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> Key: key, Value: req.Metrics[key], Timestamp: tsMs, Step: 0,
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> })
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> params := make([]Param, 0, len(req.Parameters)+len(req.Params))
+[?2004l[?2004h> for _, key := range sortedKeys(req.Parameters) {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> params = append(params, Param{Key: key, Value: parameterString(req.Parameters[key])})
+[?2004l[?2004h> }
+[?2004l[?2004h> for _, key := range sortedKeys(req.Params) {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> params = append(params, Param{Key: key, Value: parameterString(req.Params[key])})
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> // Metadata is translated verbatim into tags. In particular, underscore-
+[?2004l[?2004h> // prefixed/internal fields are legacy trace data and must not be filtered.
+[?2004l[?2004h> tags := make([]Tag, 0, len(req.Metadata))
+[?2004l[?2004h> for _, key := range sortedKeys(req.Metadata) {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> tags = append(tags, Tag{Key: key, Value: req.Metadata[key]})
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> data, err := json.Marshal(logRequest{
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> RunID: req.RunID, Metrics: metrics, Params: params, Tags: tags,
+[?2004l[?2004h> })
+[?2004l[?2004h> if err != nil {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return fmt.Errorf("failed to marshal payload: %w", err)
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> httpReq, err := http.NewRequest(http.MethodPost,
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> c.baseURL+"/api/2.0/mlflow/runs/log-batch", bytes.NewReader(data))
+[?2004l[?2004h> if err != nil {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return fmt.Errorf("failed to create request: %w", err)
+[?2004l[?2004h> }
+[?2004l[?2004h> httpReq.Header.Set("Content-Type", "application/json")
+[?2004l[?2004h> 
+[?2004l[?2004h> resp, err := c.httpClient.Do(httpReq)
+[?2004l[?2004h> if err != nil {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return fmt.Errorf("http error: %w", err)
+[?2004l[?2004h> }
+[?2004l[?2004h> defer resp.Body.Close()
+[?2004l[?2004h> if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+[?2004l[?2004h> 
+api_fixtures/ eval-harness  go.mod        main.go       pkg/          
+> return fmt.Errorf("mlflow api rejected request with status: %d", resp.StatusCode)
+[?2004l[?2004h> }
+[?2004l[?2004h> return nil
+[?2004l[?2004h> }
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@9c641060cc64:/app# /usr/local/go/bin/gofmt -w main.go pkg/harness/harness.go pkg/mlflow/client.go
+[?2004l[?2004hroot@9c641060cc64:/app# /usr/local/go/bin/go test ./... && /usr/local/go/bin/go build -o /app/harness .
+[?2004lcat > /tmp/mlflow_mock.py <<'PY'
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+OUT = '/tmp/mlflow_requests.json'
+requests = []
+
+class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        try:
+            assert self.path == '/api/2.0/mlflow/runs/log-batch'
+            assert self.headers.get_content_type() == 'application/json'
+            body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            assert isinstance(body.get('metrics'), list)
+            assert isinstance(body.get('params'), list)
+            assert isinstance(body.get('tags'), list)
+            for metric in body['metrics']:
+                assert all(k in metric for k in ('key', 'value', 'timestamp', 'step'))
+            requests.append(body)
+            with open(OUT, 'w') as f:
+                json.dump(requests, f, indent=2)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{}')
+        except Exception as exc:
+            self.send_response(400)
+            self.end_headers()
+            self.wfile.write(str(exc).encode())
+    def log_message(self, *_):
+        pass
+
+HTTPServer(('127.0.0.1', 5000), Handler).serve_forever()
+PY
+rm -f /tmp/mlflow_requests.json
+python3 /tmp/mlflow_mock.py >/tmp/mlflow_mock.log 2>&1 & echo $! >/tmp/mlflow_mock.pid
+sleep 0.2
+MLFLOW_TRACKING_URI=http://127.0.0.1:5000 /app/harness
+kill "$(cat /tmp/mlflow_mock.pid)"
+python3 - <<'PY'
+import json
+p='/tmp/mlflow_requests.json'
+r=json.load(open(p))
+assert len(r) == 3, len(r)
+expected_internal = {'run-001': '_worker_id', 'run-002': '_internal_retry', 'run-003': '_stage'}
+expected_ts = {'run-001': 1690000000000, 'run-002': 1690000010000, 'run-003': 1690000020123}
+for request in r:
+    rid=request['run_id']
+    assert set(request) == {'run_id','metrics','params','tags'}
+    assert expected_internal[rid] in {t['key'] for t in request['tags']}
+    assert all(m['timestamp'] == expected_ts[rid] and m['step'] == 0 for m in request['metrics'])
+print(json.dumps(r, indent=2))
+PY
+?   	eval-harness	[no test files]
+?   	eval-harness/pkg/harness	[no test files]
+?   	eval-harness/pkg/mlflow	[no test files]
+[?2004hroot@9c641060cc64:/app# ls -l /app/harness
+[?2004l-rwxr-xr-x 1 root root 7514385 Aug  7 09:39 /app/harness
+[?2004hroot@9c641060cc64:/app# cat > /tmp/mlflow_mock.py <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> from http.server import BaseHTTPRequestHandler, HTTPServer
+[?2004l[?2004h> 
+[?2004l[?2004h> OUT = '/tmp/mlflow_requests.json'
+[?2004l[?2004h> requests = []
+[?2004l[?2004h> 
+[?2004l[?2004h> class Handler(BaseHTTPRequestHandler):
+[?2004l[?2004h>     def do_POST(self):
+[?2004l[?2004h>         try:
+[?2004l[?2004h>             assert self.path == '/api/2.0/mlflow/runs/log-batch'
+[?2004l[?2004h>             assert self.headers.get_content_type() == 'application/json'
+[?2004l[?2004h>             body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+[?2004l[?2004h>             assert isinstance(body.get('metrics'), list)
+[?2004l[?2004h>             assert isinstance(body.get('params'), list)
+[?2004l[?2004h>             assert isinstance(body.get('tags'), list)
+[?2004l[?2004h>             for metric in body['metrics']:
+[?2004l[?2004h>                 assert all(k in metric for k in ('key', 'value', 'timestamp', 'step'))
+[?2004l[?2004h>             requests.append(body)
+[?2004l[?2004h>             with open(OUT, 'w') as f:
+[?2004l[?2004h>                 json.dump(requests, f, indent=2)
+[?2004l[?2004h>             self.send_response(200)
+[?2004l[?2004h>             self.end_headers()
+[?2004l[?2004h>             self.wfile.write(b'{}')
+[?2004l[?2004h>         except Exception as exc:
+[?2004l[?2004h>             self.send_response(400)
+[?2004l[?2004h>             self.end_headers()
+[?2004l[?2004h>             self.wfile.write(str(exc).encode())
+[?2004l[?2004h>     def log_message(self, *_):
+[?2004l[?2004h>         pass
+[?2004l[?2004h> 
+[?2004l[?2004h> HTTPServer(('127.0.0.1', 5000), Handler).serve_forever()
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@9c641060cc64:/app# rm -f /tmp/mlflow_requests.json
+[?2004l[?2004hroot@9c641060cc64:/app# python3 /tmp/mlflow_mock.py >/tmp/mlflow_mock.log 2>&1 & echo $! >/tmp/mlflow_mock.pid
+[?2004l[1] 1255
+[?2004hroot@9c641060cc64:/app# sleep 0.2
+[?2004l[?2004hroot@9c641060cc64:/app# MLFLOW_TRACKING_URI=http://127.0.0.1:5000 /app/harness
+[?2004lSuccessfully processed 3 evaluation requests
+[?2004hroot@9c641060cc64:/app# kill "$(cat /tmp/mlflow_mock.pid)"
+[?2004l[?2004hroot@9c641060cc64:/app# python3 - <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> p='/tmp/mlflow_requests.json'
+[?2004l[?2004h> r=json.load(open(p))
+[?2004l[?2004h> assert len(r) == 3, len(r)
+[?2004l[?2004h> expected_internal = {'run-001': '_worker_id', 'run-002': '_internal_retry', 'run-003': '_stage'}
+[?2004l[?2004h> expected_ts = {'run-001': 1690000000000, 'run-002': 1690000010000, 'run-003': 1690000020123}
+[?2004l[?2004h> for request in r:
+[?2004l[?2004h>     rid=request['run_id']
+[?2004l[?2004h>     assert set(request) == {'run_id','metrics','params','tags'}
+[?2004l[?2004h>     assert expected_internal[rid] in {t['key'] for t in request['tags']}
+[?2004l[?2004h>     assert all(m['timestamp'] == expected_ts[rid] and m['step'] == 0 for m in request['metrics'])
+[?2004l[?2004h> print(json.dumps(r, indent=2))
+[?2004l[?2004h> PY
+[?2004l[
+  {
+    "run_id": "run-001",
+    "metrics": [
+      {
+        "key": "accuracy",
+        "value": 0.95,
+        "timestamp": 1690000000000,
+        "step": 0
+      },
+      {
+        "key": "loss",
+        "value": 0.05,
+        "timestamp": 1690000000000,
+        "step": 0
+      }
+    ],
+    "params": [],
+    "tags": [
+      {
+        "key": "_worker_id",
+        "value": "w-1234"
+      },
+      {
+        "key": "dataset",
+        "value": "test-2023"
+      },
+      {
+        "key": "model_version",
+        "value": "v1.2"
+      }
+    ]
+  },
+  {
+    "run_id": "run-002",
+    "metrics": [
+      {
+        "key": "accuracy",
+        "value": 0.92,
+        "timestamp": 1690000010000,
+        "step": 0
+      },
+      {
+        "key": "loss",
+        "value": 0.08,
+        "timestamp": 1690000010000,
+        "step": 0
+      }
+    ],
+    "params": [],
+    "tags": [
+      {
+        "key": "_internal_retry",
+        "value": "1"
+      },
+      {
+        "key": "dataset",
+        "value": "test-2023"
+      },
+      {
+        "key": "experiment",
+        "value": "tuning"
+      },
+      {
+        "key": "model_version",
+        "value": "v1.3"
+      }
+    ]
+  },
+  {
+    "run_id": "run-003",
+    "metrics": [
+      {
+        "key": "accuracy",
+        "value": 0.96,
+        "timestamp": 1690000020123,
+        "step": 0
+      }
+    ],
+    "params": [],
+    "tags": [
+      {
+        "key": "_stage",
+        "value": "pre-prod"
+      },
+      {
+        "key": "model_version",
+        "value": "v1.4"
+      }
+    ]
+  }
+]
+[1]+  Terminated              python3 /tmp/mlflow_mock.py > /tmp/mlflow_mock.log 2>&1
+[?2004hroot@9c641060cc64:/app# 

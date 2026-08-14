@@ -1,0 +1,18 @@
+{
+  "analysis": "All 3 tests pass. Final verification: do a clean from-scratch build exactly as the test fixture would (delete build dir, cmake -B/-S, cmake --build), then re-run everything.",
+  "plan": "Remove build dir, run the exact commands the fixture uses, regenerate the report, and rerun pytest.",
+  "commands": [
+    {
+      "keystrokes": "rm -rf /app/build && cmake -B /app/build -S /app > /tmp/c.log 2>&1 && cmake --build /app/build > /tmp/b.log 2>&1; echo rc=$?; tail -3 /tmp/b.log\n",
+      "duration": 30
+    },
+    {
+      "keystrokes": "/app/build/polynest_auditor /app/docs/floorplan_spec.md /app/audit_report.json; echo rc=$?\n",
+      "duration": 1
+    },
+    {
+      "keystrokes": "cd /app && python3 -m pytest tests/ -q 2>&1 | tail -5\n",
+      "duration": 60
+    }
+  ]
+}

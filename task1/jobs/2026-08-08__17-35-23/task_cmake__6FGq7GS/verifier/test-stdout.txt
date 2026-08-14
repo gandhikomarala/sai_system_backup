@@ -1,0 +1,218 @@
+Running PolyNest C++ Polygon Auditor Verifier Tests...
+============================= test session starts ==============================
+platform linux -- Python 3.13.14, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /app
+plugins: json-ctrf-0.3.5
+collecting ... collected 3 items
+
+tests/test_outputs.py::test_binary_build_and_execution FAILED            [ 33%]
+tests/test_outputs.py::test_json_schema_compliance FAILED                [ 66%]
+tests/test_outputs.py::test_violation_detection_accuracy FAILED          [100%]
+
+=================================== FAILURES ===================================
+_______________________ test_binary_build_and_execution ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_binary_build_and_executio0')
+
+    def test_binary_build_and_execution(tmp_path):
+        """Verify that polynest_auditor binary exists and runs cleanly on floorplan_spec.md."""
+        assert os.path.exists(BINARY_PATH), f"Binary not found at {BINARY_PATH}"
+        out_json = str(tmp_path / "report.json")
+        res = subprocess.run([BINARY_PATH, SPEC_PATH, out_json], capture_output=True, text=True, check=False)
+>       assert res.returncode == 0, f"Execution failed with stderr: {res.stderr}"
+E       AssertionError: Execution failed with stderr: /app/build/polynest_auditor: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.32' not found (required by /app/build/polynest_auditor)
+E         /app/build/polynest_auditor: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /app/build/polynest_auditor)
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/app/build/polynest_auditor', '/app/docs/floorplan_spec.md', '/tmp/pytest-of-root/pytest-0/test_binary_build_and_executio0/report.json'], returncode=1, stdout='', stderr="/app/build/polynest_auditor: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.32' not found (required by /app/build/polynest_auditor)\n/app/build/polynest_auditor: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /app/build/polynest_auditor)\n").returncode
+
+tests/test_outputs.py:38: AssertionError
+_________________________ test_json_schema_compliance __________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_json_schema_compliance0')
+
+    def test_json_schema_compliance(tmp_path):
+        """Verify that generated audit report strictly conforms to audit_report.schema.json."""
+        out_json = str(tmp_path / "report.json")
+>       subprocess.run([BINARY_PATH, SPEC_PATH, out_json], check=True)
+
+tests/test_outputs.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['/app/build/polynest_auditor', '/app/docs/floorplan_spec.md', '/tmp/pytest-of-root/pytest-0/test_json_schema_compliance0/report.json'],)
+kwargs = {}
+process = <Popen: returncode: 1 args: ['/app/build/polynest_auditor', '/app/docs/floor...>
+stdout = None, stderr = None, retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/app/build/polynest_auditor', '/app/docs/floorplan_spec.md', '/tmp/pytest-of-root/pytest-0/test_json_schema_compliance0/report.json']' returned non-zero exit status 1.
+
+/usr/local/lib/python3.13/subprocess.py:577: CalledProcessError
+----------------------------- Captured stderr call -----------------------------
+/app/build/polynest_auditor: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.32' not found (required by /app/build/polynest_auditor)
+/app/build/polynest_auditor: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /app/build/polynest_auditor)
+______________________ test_violation_detection_accuracy _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_violation_detection_accur0')
+
+    def test_violation_detection_accuracy(tmp_path):
+        """Verify accurate detection of outside_boundary and duplicate_vertices violations."""
+        out_json = str(tmp_path / "report.json")
+>       subprocess.run([BINARY_PATH, SPEC_PATH, out_json], check=True)
+
+tests/test_outputs.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['/app/build/polynest_auditor', '/app/docs/floorplan_spec.md', '/tmp/pytest-of-root/pytest-0/test_violation_detection_accur0/report.json'],)
+kwargs = {}
+process = <Popen: returncode: 1 args: ['/app/build/polynest_auditor', '/app/docs/floor...>
+stdout = None, stderr = None, retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/app/build/polynest_auditor', '/app/docs/floorplan_spec.md', '/tmp/pytest-of-root/pytest-0/test_violation_detection_accur0/report.json']' returned non-zero exit status 1.
+
+/usr/local/lib/python3.13/subprocess.py:577: CalledProcessError
+----------------------------- Captured stderr call -----------------------------
+/app/build/polynest_auditor: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.32' not found (required by /app/build/polynest_auditor)
+/app/build/polynest_auditor: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /app/build/polynest_auditor)
+=========================== short test summary info ============================
+FAILED tests/test_outputs.py::test_binary_build_and_execution - AssertionErro...
+FAILED tests/test_outputs.py::test_json_schema_compliance - subprocess.Called...
+FAILED tests/test_outputs.py::test_violation_detection_accuracy - subprocess....
+============================== 3 failed in 0.20s ===============================
+VERIFIER FAILURE

@@ -1,0 +1,8 @@
+.git
+node_modules
+*.log
+.pytest_cache
+jobs
+solution/
+tests/
+__pycache__

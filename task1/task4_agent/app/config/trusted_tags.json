@@ -1,0 +1,24 @@
+{
+  "tags": {
+    "v1.2.0": {
+      "signed_by": "KEY-FINGERPRINT-SEC-01",
+      "signature_status": "VALID",
+      "expected_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "v1.1.9-revoked": {
+      "signed_by": "KEY-FINGERPRINT-OLD-99",
+      "signature_status": "VALID",
+      "expected_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+    },
+    "v1.2.1-forged": {
+      "signed_by": "UNKNOWN",
+      "signature_status": "UNSIGNED",
+      "expected_digest": "sha256:bad1111111111111111111111111111111111111111111111111111111111111"
+    },
+    "v1.2.2-tampered": {
+      "signed_by": "KEY-FINGERPRINT-SEC-01",
+      "signature_status": "VALID",
+      "expected_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+    }
+  }
+}

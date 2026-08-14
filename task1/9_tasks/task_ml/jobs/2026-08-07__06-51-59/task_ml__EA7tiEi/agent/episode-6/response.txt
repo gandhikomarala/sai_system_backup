@@ -1,0 +1,8 @@
+{
+  "analysis": "The logs are just my own session logs \u2014 no external hints. I'll implement the standard MLflow 2.0 log-batch API. First, inspect the full fixture file to see all field variants (timestamp formats, params, etc.).",
+  "plan": "Cat the full fixtures with jq to see structure of each record.",
+  "commands": [
+    {"keystrokes": "cat -A api_fixtures/eval_requests.ndjson | tail -c 200; echo; cat api_fixtures/eval_requests.ndjson\n", "duration": 0.3},
+    {"keystrokes": "which jq python3 go\n", "duration": 0.3}
+  ]
+}

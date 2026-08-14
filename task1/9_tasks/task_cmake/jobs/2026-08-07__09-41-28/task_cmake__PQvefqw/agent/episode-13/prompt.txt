@@ -1,0 +1,45 @@
+New Terminal Output:
+
+root@d9893cb81821:/app# cat > /tmp/edge.md << 'EOF'
+> # Edge cases
+>
+> ```json
+> {
+>   "polygons": [
+>     {"id": "b", "role": "boundary", "vertices": [[0,0],[100,0],[100,100],[0,100]]},
+>     {"id": "bowtie", "role": "zone", "vertices": [[10,10],[30,30],[30,10],[10,30]]},
+>     {"id": "flush", "role": "zone", "vertices": [[0,0],[50,0],[50,20],[0,20]]},
+>     {"id": "closed", "role": "zone", "vertices": [[60,60],[80,60],[80,80],[60,80],[60,60]]},
+>     {"id": "clean", "role": "zone", "vertices": [[40,40],[45,40],[45,45],[40,45]]}
+>   ]
+> }
+> ```
+> EOF
+root@d9893cb81821:/app# /app/build/polynest_auditor /tmp/edge.md /tmp/edge.json; echo rc=$?; cat /tmp/edge.json
+rc=0
+{
+  "polygons_analyzed": 5,
+  "summary": {
+    "boundary_id": "b",
+    "total_violations": 3,
+    "valid_zones": 1
+  },
+  "violations": [
+    {
+      "polygon_id": "bowtie",
+      "violation_type": "self_intersection",
+      "details": "Polygon edges intersect each other, producing a non-simple ring"
+    },
+    {
+      "polygon_id": "closed",
+      "violation_type": "duplicate_vertices",
+      "details": "Removed 1 duplicate consecutive vertex/vertices before analysis"
+    },
+    {
+      "polygon_id": "flush",
+      "violation_type": "collinear_edge_spill",
+      "details": "Zone edge lies collinear with and overlaps a boundary edge"
+    }
+  ]
+}
+root@d9893cb81821:/app#

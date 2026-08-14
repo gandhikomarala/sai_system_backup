@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.14, pytest-8.4.1, pluggy-1.6.0
+cachedir: /tmp/pytest_cache
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 3 items
+
+../tests/test_outputs.py ...                                             [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_run_001_metrics_and_tags
+PASSED ../tests/test_outputs.py::test_run_002_metrics_and_tags
+PASSED ../tests/test_outputs.py::test_run_003_metrics_and_tags
+============================== 3 passed in 0.03s ===============================

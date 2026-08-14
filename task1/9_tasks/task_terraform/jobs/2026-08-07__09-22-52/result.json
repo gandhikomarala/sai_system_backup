@@ -1,0 +1,37 @@
+{
+    "id": "2ff92e71-0919-43e4-aee3-ada47640cba7",
+    "started_at": "2026-08-07T09:22:53.137954",
+    "updated_at": "2026-08-07T09:23:09.687015",
+    "finished_at": "2026-08-07T09:23:09.687015",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 0,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {
+                    "FileNotFoundError": [
+                        "task_terraform__Pa3T8vf"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

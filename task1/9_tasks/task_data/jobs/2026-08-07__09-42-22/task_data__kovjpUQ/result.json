@@ -1,0 +1,114 @@
+{
+    "id": "9cb2def8-5226-4926-a033-64f40a9ec17d",
+    "task_name": "task_data",
+    "trial_name": "task_data__kovjpUQ",
+    "trial_uri": "file:///mnt/c/Users/balas/OneDrive/Documents/task1/task_data/jobs/2026-08-07__09-42-22/task_data__kovjpUQ",
+    "task_id": {
+        "path": "."
+    },
+    "source": null,
+    "task_checksum": "5fa978b0494d33d49cc1a2224dbf3ec96fc5728266e879d5ca7f9e223ff0105f",
+    "config": {
+        "task": {
+            "path": ".",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "task_data__kovjpUQ",
+        "trials_dir": "jobs/2026-08-07__09-42-22",
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "openai/@openai/gpt-5.6",
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {},
+            "env": {}
+        },
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "suppress_override_warnings": false,
+            "mounts": null,
+            "env": {},
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "env": {},
+            "disable": false
+        },
+        "artifacts": [],
+        "job_id": "5f4d64f9-58fe-4fe2-93f9-3d25d044d454"
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "@openai/gpt-5.6",
+            "provider": "openai"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 36612,
+        "n_cache_tokens": 26075,
+        "n_output_tokens": 4833,
+        "cost_usd": 0.421425,
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 6,
+            "api_request_times_msec": [
+                4029.484510421753,
+                4809.725761413574,
+                27114.92681503296,
+                10835.19458770752,
+                5974.501371383667,
+                6698.816776275635
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-08-07T09:42:24.069588Z",
+    "finished_at": "2026-08-07T09:43:50.635325Z",
+    "environment_setup": {
+        "started_at": "2026-08-07T09:42:24.271088Z",
+        "finished_at": "2026-08-07T09:42:33.412531Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-08-07T09:42:33.412578Z",
+        "finished_at": "2026-08-07T09:42:36.478904Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-08-07T09:42:36.479446Z",
+        "finished_at": "2026-08-07T09:43:45.976301Z"
+    },
+    "verifier": {
+        "started_at": "2026-08-07T09:43:46.787273Z",
+        "finished_at": "2026-08-07T09:43:47.628238Z"
+    },
+    "step_results": null
+}

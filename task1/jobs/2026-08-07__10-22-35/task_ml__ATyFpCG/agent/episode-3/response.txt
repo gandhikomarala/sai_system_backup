@@ -1,0 +1,8 @@
+{
+  "analysis": "No mock server found on disk yet; tests probably supply it. Let me check /logs and search for scripts referencing mlflow_requests.json.",
+  "plan": "Inspect /logs, /go, and grep filesystem for 'mlflow_requests'.",
+  "commands": [
+    {"keystrokes": "ls -laR /logs | head -50\n", "duration": 0.3},
+    {"keystrokes": "grep -rl 'mlflow_requests' / --exclude-dir=proc --exclude-dir=sys 2>/dev/null | head\n", "duration": 10}
+  ]
+}

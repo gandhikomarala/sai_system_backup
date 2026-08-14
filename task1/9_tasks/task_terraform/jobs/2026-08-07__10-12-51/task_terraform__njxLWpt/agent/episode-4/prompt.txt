@@ -1,0 +1,110 @@
+New Terminal Output:
+
+root@0e93b26992ba:/app# sed -n '68,180p' pkg/classifier/classifier.go
+                case "aws_cloudfront_distribution":
+                        if dcb, ok := cfg["default_cache_behavior"].(map[string]interface{}); ok {
+                                pathPattern, _ := dcb["path_pattern"].(string)
+                                defaultTTL, _ := dcb["default_ttl"].(float64)
+                                fwdValues, _ := dcb["forwarded_values"].(map[string]interface{})
+                                queryString, _ := fwdValues["query_string"].(bool)
+                                isPreviewRoute := strings.HasPrefix(pathPattern, "/preview") || strings.HasPrefix(pathPattern, "/proof")
+                                // FIX: >= 86400 (not strictly greater)
+                                if isPreviewRoute && defaultTTL >= 86400 && !queryString {
+                                        findings = append(findings, Finding{
+                                                Severity:     "HIGH",
+                                                PolicyID:     "BROAD_CDN_CACHE",
+                                                ResourceType: e.ResourceType,
+                                                ResourceID:   e.ResourceID,
+                                                Reason:       fmt.Sprintf("Dynamic route %s has excessive default_ttl=%.0f with query_string forwarding disabled
+", pathPattern, defaultTTL),
+                                        })
+                                }
+                        }
+
+                case "aws_s3_bucket_lifecycle_configuration":
+                        rules, _ := cfg["rules"].([]interface{})
+                        for _, r := range rules {
+                                rule, _ := r.(map[string]interface{})
+                                status, _ := rule["status"].(string)
+                                expMap, _ := rule["expiration"].(map[string]interface{})
+                                expDays, _ := expMap["days"].(float64)
+                                nonCurMap, _ := rule["noncurrent_version_expiration"].(map[string]interface{})
+                                nonCurDays, _ := nonCurMap["noncurrent_days"].(float64)
+                                // FIX: > 90 (too long retention), not < 90
+                                if status == "Disabled" || expDays == 0 || nonCurDays > 90 {
+                                        findings = append(findings, Finding{
+                                                Severity:     "MEDIUM",
+                                                PolicyID:     "MISSING_RETENTION_LIMIT",
+                                                ResourceType: e.ResourceType,
+                                                ResourceID:   e.ResourceID,
+                                                Reason: fmt.Sprintf(
+                                                        "Lifecycle rule '%s' has missing or excessive retention (status=%s, expiration_days=%.0f, noncurrent_day
+s=%.0f)",
+                                                        rule["id"], status, expDays, nonCurDays,
+                                                ),
+                                        })
+                                        break
+                                }
+                        }
+                }
+        }
+
+        return findings
+}
+root@0e93b26992ba:/app# cat pkg/reporter/reporter.go
+package reporter
+
+import (
+        "fmt"
+        "sort"
+        "strings"
+
+        "paletteops-worker/pkg/tokenizer"
+)
+
+var severityRank = map[string]int{
+        "CRITICAL": 4,
+        "HIGH":     3,
+        "MEDIUM":   2,
+        "LOW":      1,
+}
+
+func Render(findings []classifier.Finding) string {
+        sort.SliceStable(findings, func(i, j int) bool {
+                wi, wj := severityRank[findings[i].Severity], severityRank[findings[j].Severity]
+                if wi != wj {
+                        return wi > wj
+                }
+                if findings[i].PolicyID != findings[j].PolicyID {
+                        return findings[i].PolicyID < findings[j].PolicyID
+                }
+                if findings[i].ResourceType != findings[j].ResourceType {
+                        return findings[i].ResourceType < findings[j].ResourceType
+                }
+                return findings[i].ResourceID < findings[j].ResourceID
+        })
+
+        var sb strings.Builder
+        sb.WriteString("=== PALETTEOPS TERRAFORM AUDIT REPORT ===\n")
+        sb.WriteString(fmt.Sprintf("FINDINGS COUNT: %d\n", len(findings)))
+        for _, f := range findings {
+                sb.WriteString(fmt.Sprintf("[%s] %s | Resource: %s.%s | Reason: %s\n",
+                        f.Severity, f.PolicyID, f.ResourceType, f.ResourceID, f.Reason))
+        }
+        sb.WriteString("=== END REPORT ===\n")
+        return sb.String()
+}
+root@0e93b26992ba:/app# /usr/local/go/bin/go test ./...
+# paletteops-worker/pkg/reporter
+pkg/reporter/reporter.go:8:2: "paletteops-worker/pkg/tokenizer" imported and not used
+pkg/reporter/reporter.go:18:24: undefined: classifier
+FAIL    paletteops-worker [build failed]
+FAIL
+root@0e93b26992ba:/app# /usr/local/go/bin/go run . --corpus corpus/terraform_plan_logs.json --apply corpus/terraform_apply_logs.ndjson --output /tmp/remediation
+_snapshot.txt; echo '--- output file ---'; cat /tmp/remediation_snapshot.txt
+# paletteops-worker/pkg/reporter
+pkg/reporter/reporter.go:8:2: "paletteops-worker/pkg/tokenizer" imported and not used
+pkg/reporter/reporter.go:18:24: undefined: classifier
+--- output file ---
+cat: /tmp/remediation_snapshot.txt: No such file or directory
+root@0e93b26992ba:/app#

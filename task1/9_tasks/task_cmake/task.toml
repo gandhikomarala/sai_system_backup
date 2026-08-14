@@ -1,0 +1,19 @@
+[package]
+name = "repair-cmake-cpp-polygon-nesting-audit-pipeline"
+version = "0.1.0"
+category = "Software"
+subcategory = "Algorithms"
+difficulty = "frontier"
+languages = ["cpp", "cmake", "bash", "python"]
+tags = ["cpp", "cmake", "geometry", "algorithms", "cad", "json"]
+expert_time_estimate_hours = 2
+
+[verifier]
+timeout_seconds = 3000
+
+[agent]
+timeout_seconds = 3000
+
+[environment]
+build_timeout_seconds = 3000
+artifacts = ["/app"]

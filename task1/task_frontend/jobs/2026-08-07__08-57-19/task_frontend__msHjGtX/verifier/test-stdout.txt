@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.12, pytest-8.3.2, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 2 items
+
+../tests/test_outputs.py FF                                              [100%]
+
+=================================== FAILURES ===================================
+___________________ test_responsive_navigation_view_checksum ___________________
+
+    def test_responsive_navigation_view_checksum():
+        """Verify that responsive_navigation.tsv matches the expected checksum."""
+        expected_hash = "5babbe495db0cf5d940f5c03bdcd7981e95957a89076dd819e147a6fc3b4a5b7"
+        file_path = Path("/app/output/responsive_navigation.tsv")
+>       assert file_path.exists(), "responsive_navigation.tsv was not generated"
+E       AssertionError: responsive_navigation.tsv was not generated
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/responsive_navigation.tsv').exists
+
+/tests/test_outputs.py:10: AssertionError
+_______________________ test_theme_tokens_view_checksum ________________________
+
+    def test_theme_tokens_view_checksum():
+        """Verify that theme_tokens.tsv matches the expected checksum."""
+        expected_hash = "166c343e0cf0189c834213678291695761723c28b2085efe2de351b2ee4b515c"
+        file_path = Path("/app/output/theme_tokens.tsv")
+>       assert file_path.exists(), "theme_tokens.tsv was not generated"
+E       AssertionError: theme_tokens.tsv was not generated
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/theme_tokens.tsv').exists
+
+/tests/test_outputs.py:21: AssertionError
+=========================== short test summary info ============================
+FAILED ../tests/test_outputs.py::test_responsive_navigation_view_checksum - A...
+FAILED ../tests/test_outputs.py::test_theme_tokens_view_checksum - AssertionE...
+============================== 2 failed in 0.04s ===============================

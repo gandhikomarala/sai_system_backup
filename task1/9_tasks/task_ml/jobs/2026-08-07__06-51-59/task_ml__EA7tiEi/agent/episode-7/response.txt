@@ -1,0 +1,7 @@
+{
+  "analysis": "Fixtures have 3 records with timestamps in ms, seconds, and fractional seconds; metadata includes underscore-prefixed keys. Need to check Go toolchain location.",
+  "plan": "Locate the go binary, then rewrite pkg/mlflow/client.go to use /api/2.0/mlflow/runs/log-batch with array-based metrics/params/tags including timestamps, normalize timestamps to epoch ms, append all tags.",
+  "commands": [
+    {"keystrokes": "ls /usr/local/go/bin 2>/dev/null; ls /go/bin; find / -maxdepth 4 -name 'go' -type f -perm -u+x 2>/dev/null | head\n", "duration": 5}
+  ]
+}

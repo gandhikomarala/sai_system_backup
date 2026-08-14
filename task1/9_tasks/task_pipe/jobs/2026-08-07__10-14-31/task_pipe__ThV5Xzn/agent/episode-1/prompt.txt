@@ -1,0 +1,67 @@
+New Terminal Output:
+root@d4c66d849f10:/app# find . -maxdepth 3 -type f -printf '%p\n' | sort
+./config/gateway_secret.key
+./gateway.py
+./pom.xml
+./shard_backend.py
+root@d4c66d849f10:/app# printf '\n--- top-level ---\n'; ls -la; printf '\n--- pom.xml ---\n'; sed -n '1,240p' pom.xml 2>/dev/null
+
+--- top-level ---
+total 32
+drwxr-xr-x 1 root root 4096 Aug  7 09:33 .
+drwxr-xr-x 1 root root 4096 Aug  7 10:14 ..
+drwxrwxrwx 2 root root 4096 Aug  4 07:09 config
+-rwxrwxrwx 1 root root 4612 Aug  7 09:20 gateway.py
+-rwxrwxrwx 1 root root 1638 Aug  4 04:57 pom.xml
+-rwxrwxrwx 1 root root 3767 Aug  4 10:24 shard_backend.py
+drwxrwxrwx 3 root root 4096 Aug  7 09:33 src
+
+--- pom.xml ---
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.shardgateway</groupId>
+    <artifactId>fanout-property-tests</artifactId>
+    <version>1.0.0</version>
+
+    <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <junit.version>5.10.2</junit.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20240303</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+root@d4c66d849f10:/app#

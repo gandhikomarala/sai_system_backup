@@ -1,0 +1,85 @@
+Running pnpm Telemetry Linkage Verifier Tests...
+============================= test session starts ==============================
+platform linux -- Python 3.13.14, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /app
+plugins: json-ctrf-0.3.5
+collecting ... collected 3 items
+
+tests/test_outputs.py::test_telemetry_linkage_execution FAILED           [ 33%]
+tests/test_outputs.py::test_anomaly_report_generation FAILED             [ 66%]
+tests/test_outputs.py::test_failed_lifecycle_session FAILED              [100%]
+
+=================================== FAILURES ===================================
+_______________________ test_telemetry_linkage_execution _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_telemetry_linkage_executi0')
+
+    def test_telemetry_linkage_execution(tmp_path):
+        """Verify that link_telemetry_shards reconstructs sessions matching the golden summary."""
+        out_json = str(tmp_path / "summary.json")
+        anomaly_json = str(tmp_path / "anomalies.json")
+    
+        link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)
+    
+        assert os.path.exists(out_json), f"Output file missing at {out_json}"
+        assert os.path.exists(anomaly_json), f"Anomaly file missing at {anomaly_json}"
+    
+        with open(out_json) as f:
+            actual_summary = json.load(f)
+    
+        with open(GOLDEN_PATH) as f:
+            golden_summary = json.load(f)
+    
+>       assert len(actual_summary) == len(golden_summary), f"Expected {len(golden_summary)} sessions, got {len(actual_summary)}"
+E       AssertionError: Expected 2 sessions, got 0
+E       assert 0 == 2
+E        +  where 0 = len([])
+E        +  and   2 = len([{'cache_hit_rate': 0.5, 'has_failed_lifecycle': False, 'package_count': 2, 'session_id': 'session_001', ...}, {'cache_hit_rate': 1.0, 'has_failed_lifecycle': True, 'package_count': 1, 'session_id': 'session_002', ...}])
+
+tests/test_outputs.py:39: AssertionError
+________________________ test_anomaly_report_generation ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_anomaly_report_generation0')
+
+    def test_anomaly_report_generation(tmp_path):
+        """Verify that malformed/truncated NDJSON lines are correctly reported in anomaly_report.json."""
+        out_json = str(tmp_path / "summary.json")
+        anomaly_json = str(tmp_path / "anomalies.json")
+    
+        link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)
+    
+        with open(anomaly_json) as f:
+            anomalies = json.load(f)
+    
+>       assert len(anomalies) > 0, "Expected at least one malformed line anomaly"
+E       AssertionError: Expected at least one malformed line anomaly
+E       assert 0 > 0
+E        +  where 0 = len([])
+
+tests/test_outputs.py:58: AssertionError
+________________________ test_failed_lifecycle_session _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_failed_lifecycle_session0')
+
+    def test_failed_lifecycle_session(tmp_path):
+        """Verify that a session with an exit code != 0 marks has_failed_lifecycle=True and status=FAILED."""
+        out_json = str(tmp_path / "summary.json")
+        anomaly_json = str(tmp_path / "anomalies.json")
+    
+        link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)
+    
+        with open(out_json) as f:
+            actual_summary = json.load(f)
+    
+>       s2 = next(s for s in actual_summary if s["session_id"] == "session_002")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/test_outputs.py:73: StopIteration
+=========================== short test summary info ============================
+FAILED tests/test_outputs.py::test_telemetry_linkage_execution - AssertionErr...
+FAILED tests/test_outputs.py::test_anomaly_report_generation - AssertionError...
+FAILED tests/test_outputs.py::test_failed_lifecycle_session - StopIteration
+============================== 3 failed in 0.25s ===============================
+VERIFIER FAILURE

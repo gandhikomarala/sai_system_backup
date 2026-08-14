@@ -1,0 +1,10 @@
+{
+  "analysis": "Project has main.go, pkg/harness/harness.go, pkg/mlflow/client.go, and fixtures.",
+  "plan": "Read all source files and fixture sample.",
+  "commands": [
+    {"keystrokes": "cat /app/main.go /app/go.mod\n", "duration": 0.2},
+    {"keystrokes": "cat /app/pkg/harness/harness.go\n", "duration": 0.2},
+    {"keystrokes": "cat /app/pkg/mlflow/client.go\n", "duration": 0.2},
+    {"keystrokes": "head -3 /app/api_fixtures/eval_requests.ndjson; wc -l /app/api_fixtures/eval_requests.ndjson\n", "duration": 0.2}
+  ]
+}

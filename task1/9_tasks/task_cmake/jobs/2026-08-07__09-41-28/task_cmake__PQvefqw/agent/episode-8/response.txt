@@ -1,0 +1,18 @@
+{
+  "analysis": "Helpers complete (177 lines). Now append the public API: extract_json_block, parse_polygons, run_audit, save_report.",
+  "plan": "Append extract_json_block (scans all fenced json blocks, picks the first with a 'polygons' key) and parse_polygons (tolerant of object or array vertex forms).",
+  "commands": [
+    {
+      "keystrokes": "cat >> /app/src/geometry.cpp << 'EOF'\n\nstd::string extract_json_block(const std::string& markdown_content) {\n    const std::string fence = \"```\";\n    size_t pos = 0;\n    std::string fallback;\n    while (true) {\n        size_t start = markdown_content.find(fence, pos);\n        if (start == std::string::npos) break;\n        size_t info_end = markdown_content.find('\\n', start);\n        if (info_end == std::string::npos) break;\n        std::string info = markdown_content.substr(start + fence.size(), info_end - start - fence.size());\n        // trim + lowercase the info string\n        std::string lang;\n        for (char c : info) {\n            if (!isspace(static_cast<unsigned char>(c)) && c != '\\r')\n                lang += static_cast<char>(tolower(static_cast<unsigned char>(c)));\n        }\n        size_t body_start = info_end + 1;\n        size_t end = markdown_content.find(fence, body_start);\n        if (end == std::string::npos) break;\n        std::string body = markdown_content.substr(body_start, end - body_start);\n        pos = end + fence.size();\n        if (lang != \"json\" && !lang.empty()) continue;\n        if (body.find(\"\\\"polygons\\\"\") != std::string::npos) return body;\n        if (fallback.empty() && body.find_first_not_of(\" \\t\\r\\n\") != std::string::npos)\n            fallback = body;\n    }\n    return fallback;\n}\nEOF\n",
+      "duration": 0.2
+    },
+    {
+      "keystrokes": "cat >> /app/src/geometry.cpp << 'EOF'\n\nstd::vector<Polygon> parse_polygons(const std::string& json_str) {\n    std::vector<Polygon> result;\n    nlohmann::json j = nlohmann::json::parse(json_str, nullptr, false);\n    if (j.is_discarded()) return result;\n\n    const nlohmann::json* arr = nullptr;\n    if (j.is_object() && j.contains(\"polygons\") && j[\"polygons\"].is_array()) {\n        arr = &j[\"polygons\"];\n    } else if (j.is_array()) {\n        arr = &j;\n    }\n    if (!arr) return result;\n\n    int auto_id = 0;\n    for (const auto& item : *arr) {\n        if (!item.is_object()) continue;\n        Polygon p;\n        if (item.contains(\"id\") && item[\"id\"].is_string()) {\n            p.id = item[\"id\"].get<std::string>();\n        } else {\n            p.id = \"polygon_\" + std::to_string(auto_id);\n        }\n        ++auto_id;\n        p.role = item.contains(\"role\") && item[\"role\"].is_string() ? item[\"role\"].get<std::string>() : \"zone\";\n        if (item.contains(\"vertices\") && item[\"vertices\"].is_array()) {\n            for (const auto& v : item[\"vertices\"]) {\n                if (v.is_array() && v.size() >= 2 && v[0].is_number() && v[1].is_number()) {\n                    p.vertices.push_back({v[0].get<double>(), v[1].get<double>()});\n                } else if (v.is_object() && v.contains(\"x\") && v.contains(\"y\") &&\n                           v[\"x\"].is_number() && v[\"y\"].is_number()) {\n                    p.vertices.push_back({v[\"x\"].get<double>(), v[\"y\"].get<double>()});\n                }\n            }\n        }\n        result.push_back(p);\n    }\n    return result;\n}\nEOF\n",
+      "duration": 0.2
+    },
+    {
+      "keystrokes": "wc -l /app/src/geometry.cpp\n",
+      "duration": 0.2
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "analysis": "Report generated correctly with expected violations. Now I should validate edge cases: self-intersection (bowtie) and collinear edge spill with a test spec.",
+  "plan": "Create /tmp/edge.md with a bowtie zone, a zone flush with boundary edge, and a closed-ring duplicate zone; run the auditor and inspect.",
+  "commands": [
+    {
+      "keystrokes": "cat > /tmp/edge.md << 'EOF'\n# Edge cases\n\n```json\n{\n  \"polygons\": [\n    {\"id\": \"b\", \"role\": \"boundary\", \"vertices\": [[0,0],[100,0],[100,100],[0,100]]},\n    {\"id\": \"bowtie\", \"role\": \"zone\", \"vertices\": [[10,10],[30,30],[30,10],[10,30]]},\n    {\"id\": \"flush\", \"role\": \"zone\", \"vertices\": [[0,0],[50,0],[50,20],[0,20]]},\n    {\"id\": \"closed\", \"role\": \"zone\", \"vertices\": [[60,60],[80,60],[80,80],[60,80],[60,60]]},\n    {\"id\": \"clean\", \"role\": \"zone\", \"vertices\": [[40,40],[45,40],[45,45],[40,45]]}\n  ]\n}\n```\nEOF\n",
+      "duration": 0.2
+    },
+    {
+      "keystrokes": "/app/build/polynest_auditor /tmp/edge.md /tmp/edge.json; echo rc=$?; cat /tmp/edge.json\n",
+      "duration": 1
+    }
+  ]
+}

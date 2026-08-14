@@ -1,0 +1,10 @@
+{
+  "analysis": "Build succeeded. Now run the auditor and inspect the report.",
+  "plan": "Run binary on the spec and cat the report.",
+  "commands": [
+    {
+      "keystrokes": "/app/build/polynest_auditor /app/docs/floorplan_spec.md /app/audit_report.json; echo rc=$?; cat /app/audit_report.json\n",
+      "duration": 1
+    }
+  ]
+}

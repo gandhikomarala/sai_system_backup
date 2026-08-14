@@ -1,0 +1,8 @@
+{
+  "analysis": "Fresh terminal in /app. Need to explore the Go project, fixtures, MLflow mock server, and the adapter code.",
+  "plan": "List files, read the Go sources, fixtures, and any test scripts to understand requirements.",
+  "commands": [
+    {"keystrokes": "ls -la /app\n", "duration": 0.2},
+    {"keystrokes": "find /app -type f | head -100\n", "duration": 0.3}
+  ]
+}

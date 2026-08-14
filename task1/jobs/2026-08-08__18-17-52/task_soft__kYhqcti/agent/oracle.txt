@@ -1,0 +1,5 @@
+make: Entering directory '/app'
+cc -Wall -Wextra -O2 -I./src src/server.c -o release_gate_server -lsqlite3
+Database is pre-generated
+make: Leaving directory '/app'
+Solution applied successfully to /app/src/server.c

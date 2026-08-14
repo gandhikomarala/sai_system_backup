@@ -1,0 +1,78 @@
+New Terminal Output:
+
+root@d9893cb81821:/app# cat -n /app/tests/test_outputs.py
+     1  import json
+     2  import os
+     3  import subprocess
+     4
+     5  import jsonschema
+     6  import pytest
+     7
+     8
+     9  def get_app_dir():
+    10      if os.path.exists("/app"):
+    11          return "/app"
+    12      if os.path.exists("CMakeLists.txt"):
+    13          return os.path.abspath(".")
+    14      return os.path.abspath("environment/app")
+    15
+    16
+    17  APP_DIR = get_app_dir()
+    18  BUILD_DIR = os.path.join(APP_DIR, "build")
+    19  BINARY_PATH = os.path.join(BUILD_DIR, "polynest_auditor")
+    20  SPEC_PATH = os.path.join(APP_DIR, "docs/floorplan_spec.md")
+    21  SCHEMA_PATH = os.path.join(APP_DIR, "schemas/audit_report.schema.json")
+    22
+    23
+    24  @pytest.fixture(scope="module", autouse=True)
+    25  def ensure_binary_built():
+    26      """Ensure that the C++ auditor executable is built using CMake before running tests."""
+    27      os.makedirs(BUILD_DIR, exist_ok=True)
+    28      if not os.path.exists(BINARY_PATH):
+    29          subprocess.run(["cmake", "-B", BUILD_DIR, "-S", APP_DIR], check=True)
+    30          subprocess.run(["cmake", "--build", BUILD_DIR], check=True)
+    31
+    32
+    33  def test_binary_build_and_execution(tmp_path):
+    34      """Verify that polynest_auditor binary exists and runs cleanly on floorplan_spec.md."""
+    35      assert os.path.exists(BINARY_PATH), f"Binary not found at {BINARY_PATH}"
+    36      out_json = str(tmp_path / "report.json")
+    37      res = subprocess.run([BINARY_PATH, SPEC_PATH, out_json], capture_output=True, text=True, check=False)
+    38      assert res.returncode == 0, f"Execution failed with stderr: {res.stderr}"
+    39      assert os.path.exists(out_json), "Output report.json was not created"
+    40
+    41
+    42  def test_json_schema_compliance(tmp_path):
+    43      """Verify that generated audit report strictly conforms to audit_report.schema.json."""
+    44      out_json = str(tmp_path / "report.json")
+    45      subprocess.run([BINARY_PATH, SPEC_PATH, out_json], check=True)
+    46
+    47      with open(out_json) as f:
+    48          data = json.load(f)
+    49
+    50      with open(SCHEMA_PATH) as f:
+    51          schema = json.load(f)
+    52
+    53      jsonschema.validate(instance=data, schema=schema)
+    54
+    55
+    56  def test_violation_detection_accuracy(tmp_path):
+    57      """Verify accurate detection of outside_boundary and duplicate_vertices violations."""
+    58      out_json = str(tmp_path / "report.json")
+    59      subprocess.run([BINARY_PATH, SPEC_PATH, out_json], check=True)
+    60
+    61      with open(out_json) as f:
+    62          report = json.load(f)
+    63
+    64      violations = report.get("violations", [])
+    65      poly_ids = [v["polygon_id"] for v in violations]
+    66      v_types = [v["violation_type"] for v in violations]
+    67
+    68      assert "zone_spillover" in poly_ids, "Expected outside_boundary violation for zone_spillover"
+    69      assert "zone_dup_vertex" in poly_ids, "Expected duplicate_vertices violation for zone_dup_vertex"
+    70      assert "outside_boundary" in v_types
+    71      assert "duplicate_vertices" in v_types
+    72
+    73      # Ensure clean zone has no violations
+    74      assert "zone_clean" not in poly_ids, "zone_clean should not have violations"
+root@d9893cb81821:/app#

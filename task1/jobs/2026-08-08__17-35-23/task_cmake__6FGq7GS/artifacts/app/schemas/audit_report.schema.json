@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["polygons_analyzed", "summary", "violations"],
+  "properties": {
+    "polygons_analyzed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary": {
+      "type": "object",
+      "required": ["boundary_id", "total_violations", "valid_zones"],
+      "properties": {
+        "boundary_id": { "type": "string" },
+        "total_violations": { "type": "integer", "minimum": 0 },
+        "valid_zones": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["polygon_id", "violation_type", "details"],
+        "properties": {
+          "polygon_id": { "type": "string" },
+          "violation_type": {
+            "type": "string",
+            "enum": ["outside_boundary", "self_intersection", "collinear_edge_spill", "duplicate_vertices"]
+          },
+          "details": { "type": "string" }
+        }
+      }
+    }
+  }
+}

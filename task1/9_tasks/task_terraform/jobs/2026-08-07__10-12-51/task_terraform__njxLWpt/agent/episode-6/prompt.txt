@@ -1,0 +1,44 @@
+New Terminal Output:
+
+root@0e93b26992ba:/app# cat > pkg/reporter/go.mod <<'EOF'
+> module paletteops-worker/pkg/reporter
+>
+> go 1.22
+>
+> require (
+> paletteops-worker/pkg/classifier v0.0.0
+> paletteops-worker/pkg/tokenizer v0.0.0 // indirect
+> )
+>
+> replace (
+> paletteops-worker/pkg/classifier => ../classifier
+> paletteops-worker/pkg/tokenizer => ../tokenizer
+> )
+> EOF
+root@0e93b26992ba:/app# /usr/local/go/bin/gofmt -w main.go pkg/*/*.go
+root@0e93b26992ba:/app# printf '%s\n' '--- source sanity ---'; grep -RInE 'FIX:|paletteops-worker/pkg/tokenizer.*reporter|^[[:space:]]*continue[[:space:]]*$' --
+include='*.go' . || true
+--- source sanity ---
+./pkg/tokenizer/tokenizer.go:48:                        continue
+./pkg/classifier/classifier.go:56:                              continue
+./pkg/classifier/classifier.go:73:                              continue
+./pkg/classifier/classifier.go:79:                              continue
+./pkg/classifier/classifier.go:102:                             continue
+root@0e93b26992ba:/app# /usr/local/go/bin/go vet ./... && /usr/local/go/bin/go test ./... && for d in pkg/tokenizer pkg/classifier pkg/reporter; do echo "--- te
+st $d ---"; (cd "$d" && /usr/local/go/bin/go test ./...); done
+?       paletteops-worker       [no test files]
+--- test pkg/tokenizer ---
+?       paletteops-worker/pkg/tokenizer [no test files]
+--- test pkg/classifier ---
+?       paletteops-worker/pkg/classifier        [no test files]
+--- test pkg/reporter ---
+?       paletteops-worker/pkg/reporter  [no test files]
+root@0e93b26992ba:/app# /usr/local/go/bin/go build -o /tmp/paletteops-worker . && /tmp/paletteops-worker --corpus /app/corpus/terraform_plan_logs.json --apply /
+app/corpus/terraform_apply_logs.ndjson --output /tmp/remediation_snapshot_a.txt >/tmp/stdout_a.txt && /tmp/paletteops-worker --corpus /app/corpus/terraform_plan
+_logs.json --apply /app/corpus/terraform_apply_logs.ndjson --output /tmp/remediation_snapshot_b.txt >/tmp/stdout_b.txt && cmp /tmp/remediation_snapshot_a.txt /t
+mp/remediation_snapshot_b.txt && cmp /tmp/remediation_snapshot_a.txt /tmp/stdout_a.txt && echo 'PASS: build, both corpus parsers, CLI output, and deterministic
+snapshot verified' && wc -l -c /tmp/remediation_snapshot_a.txt && sha256sum /tmp/remediation_snapshot_a.txt
+PASS: build, both corpus parsers, CLI output, and deterministic snapshot verified
+  11 1616 /tmp/remediation_snapshot_a.txt
+a1e4612f23b5c81c2ac78526dc758e4af839305683e97bef295fc84acf62fa7e  /tmp/remediation_snapshot_a.txt
+root@0e93b26992ba:/app#

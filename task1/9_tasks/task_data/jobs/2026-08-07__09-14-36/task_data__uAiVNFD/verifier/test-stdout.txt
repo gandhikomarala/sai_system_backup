@@ -1,0 +1,13 @@
+Running pnpm Telemetry Linkage Verifier Tests...
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /app
+collecting ... collected 3 items
+
+tests/test_outputs.py::test_telemetry_linkage_execution PASSED           [ 33%]
+tests/test_outputs.py::test_anomaly_report_generation PASSED             [ 66%]
+tests/test_outputs.py::test_failed_lifecycle_session PASSED              [100%]
+
+============================== 3 passed in 0.04s ===============================
+VERIFIER SUCCESS

@@ -1,0 +1,276 @@
+New Terminal Output:
+
+root@0e93b26992ba:/app# cat > pkg/classifier/classifier.go <<'EOF'
+> package classifier
+>
+> import (
+> "fmt"
+> "strings"
+>
+> "paletteops-worker/pkg/tokenizer"
+> )
+>
+> type Finding struct {
+> Severity     string
+> PolicyID     string
+> ResourceType string
+> ResourceID   string
+> Reason       string
+> }
+>
+> func Classify(entries []tokenizer.LogEntry) []Finding {
+> findings := make([]Finding, 0)
+> for _, e := range entries {
+f status != "Enabled" || expDays <= 0 || expDays > 90 || nonCurDays <= 0 || nonCurDays > 90 {
+                                        findings = append(findings, Finding{
+                                                Severity: "MEDIUM", PolicyID: "MISSING_RETENTION_LIMIT",
+                                >
+corpus/  go.mod   main.go  pkg/
+> cfg := e.Config
+                ResourceType: e.>
+corpus/  go.mod   main.go  pkg/
+> switch e.ResourceType {
+>
+corpus/  go.mod   main.go  pkg/
+> case "aws_s3_bucket_acl":
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> acl, _ := cfg["acl"].(string)
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> if acl == "public-read" || acl == "public-read-write" {
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> findings = append(findings, Finding{
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> Severity: "CRITICAL", PolicyID: "PUBLIC_GALLERY_EXPOSURE",
+                        break
+                                }
+                        }>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> ResourceType: e.ResourceType, ResourceID: e.ResourceID,
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> Reason: fmt.Sprintf("Bucket ACL '%s' exposes proof gallery to the public", acl),
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> })
+ssi>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> }
+>
+>
+corpus/  go.mod   main.go  pkg/
+> case "aws_s3_bucket_public_access_block":
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> blockACLs, _ := cfg["block_public_acls"].(bool)
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> blockPolicy, _ := cfg["block_public_policy"].(bool)
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> ignoreACLs, _ := cfg["ignore_public_acls"].(bool)
+e>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> restrictBuckets, _ := cfg["restrict_public_buckets"].(bool)
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> // Every control is required; one disabled control is enough to permit
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> // an unintended public exposure path.
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> if !blockACLs || !blockPolicy || !ignoreACLs || !restrictBuckets {
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> findings = append(findings, Finding{
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> Severity: "CRITICAL", PolicyID: "PUBLIC_GALLERY_EXPOSURE",
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> ResourceType: e.ResourceType, ResourceID: e.ResourceID,
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> Reason: "Public access block settings are not fully enabled",
+dings[i].ResourceType < findings[j].ResourceType
+                }
+                return >
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> })
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> }
+>
+>
+corpus/  go.mod   main.go  pkg/
+> case "aws_s3_object":
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> // Only export metadata objects are governed by this policy. Ordinary
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> // S3 objects do not necessarily carry PaletteOps watermark fields.
+g(fmt.Sprintf("FINDINGS COU>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> _, hasEnabled := cfg["watermark_enabled"]
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> _, hasOpacity := cfg["watermark_opacity"]
+("[%s>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> _, hasWatermark := cfg["export_watermark"]
+>
+corpus/  go.mod   main.go  pkg/
+>
+corpus/  go.mod   main.go  pkg/
+> _, hasFormat := cfg["export_format"]
+>
+corpus/  go.mod
+[... output limited to 10000 bytes; 71 interior bytes omitted ...]
+e rendered policy documents.\n\tscanner.Buffer(make([]byte, 64*1024), 4*1024*1024)\n\tlineNumber := 0\n\tfor scanner
+.Scan() {\n\t\tlineNumber++\n\t\tline := strings.TrimSpace(scanner.Text())\n\t\tif line == "" {')
+> s=s.replace('\t\tif err := json.Unmarshal([]byte(line), &e); err != nil {\n\t\t\tcontinue\n\t\t}', '\t\tif err := json.Unmarshal([]byte(line), &e); err != nil
+ {\n\t\t\treturn nil, fmt.Errorf("parse apply log line %d: %w", lineNumber, err)\n\t\t}')
+> open(p,'w').write(s)
+> PY
+root@0e93b26992ba:/app# /usr/local/go/bin/gofmt -w main.go pkg/*/*.go
+root@0e93b26992ba:/app# /usr/local/go/bin/go test ./...
+?       paletteops-worker       [no test files]
+root@0e93b26992ba:/app# for d in pkg/tokenizer pkg/classifier pkg/reporter; do (cd "$d" && /usr/local/go/bin/go test ./...); done
+?       paletteops-worker/pkg/tokenizer [no test files]
+?       paletteops-worker/pkg/classifier        [no test files]
+../classifier/classifier.go:7:2: missing go.sum entry for module providing package paletteops-worker/pkg/tokenizer (imported by paletteops-worker/pkg/classifier
+); to add:
+        go get paletteops-worker/pkg/classifier@v0.0.0
+root@0e93b26992ba:/app# /usr/local/go/bin/go build -o /tmp/paletteops-worker .
+root@0e93b26992ba:/app# /tmp/paletteops-worker --corpus /app/corpus/terraform_plan_logs.json --apply /app/corpus/terraform_apply_logs.ndjson --output /tmp/remed
+iation_snapshot.txt
+=== PALETTEOPS TERRAFORM AUDIT REPORT ===
+FINDINGS COUNT: 8
+[CRITICAL] PUBLIC_GALLERY_EXPOSURE | Resource: aws_s3_bucket_acl.paletteops-poster-proofs-pub-v2-acl | Reason: Bucket ACL 'public-read' exposes proof gallery to
+ the public
+[CRITICAL] PUBLIC_GALLERY_EXPOSURE | Resource: aws_s3_bucket_public_access_block.paletteops-pub-gallery-access-block | Reason: Public access block settings are
+not fully enabled
+[HIGH] BROAD_CDN_CACHE | Resource: aws_cloudfront_distribution.paletteops-preview-cdn-v3 | Reason: Dynamic route /preview/* has unsafe caching (default_ttl=8640
+0, query_string=false)
+[HIGH] BROAD_CDN_CACHE | Resource: aws_cloudfront_distribution.paletteops-proof-cdn-v3 | Reason: Dynamic route /proof/* has unsafe caching (default_ttl=172800,
+query_string=true)
+[HIGH] UNWATERMARKED_EXPORT | Resource: aws_s3_object.paletteops-export-staging-watermark-config | Reason: Export object is missing watermark or has insecure fo
+rmat
+[HIGH] UNWATERMARKED_EXPORT | Resource: aws_s3_object.paletteops-gallery-export-config | Reason: Export object is missing watermark or has insecure format
+[MEDIUM] MISSING_RETENTION_LIMIT | Resource: aws_s3_bucket_lifecycle_configuration.paletteops-export-staging-lifecycle | Reason: Lifecycle rule 'archive-exports
+' has missing or excessive retention (status=Enabled, expiration_days=365, noncurrent_days=90)
+[MEDIUM] MISSING_RETENTION_LIMIT | Resource: aws_s3_bucket_lifecycle_configuration.paletteops-pub-gallery-lifecycle | Reason: Lifecycle rule 'expire-proofs' has
+ missing or excessive retention (status=Disabled, expiration_days=0, noncurrent_days=180)
+=== END REPORT ===
+root@0e93b26992ba:/app# printf '%s\n' '--- deterministic snapshot ---'; cat /tmp/remediation_snapshot.txt
+--- deterministic snapshot ---
+=== PALETTEOPS TERRAFORM AUDIT REPORT ===
+FINDINGS COUNT: 8
+[CRITICAL] PUBLIC_GALLERY_EXPOSURE | Resource: aws_s3_bucket_acl.paletteops-poster-proofs-pub-v2-acl | Reason: Bucket ACL 'public-read' exposes proof gallery to
+ the public
+[CRITICAL] PUBLIC_GALLERY_EXPOSURE | Resource: aws_s3_bucket_public_access_block.paletteops-pub-gallery-access-block | Reason: Public access block settings are
+not fully enabled
+[HIGH] BROAD_CDN_CACHE | Resource: aws_cloudfront_distribution.paletteops-preview-cdn-v3 | Reason: Dynamic route /preview/* has unsafe caching (default_ttl=8640
+0, query_string=false)
+[HIGH] BROAD_CDN_CACHE | Resource: aws_cloudfront_distribution.paletteops-proof-cdn-v3 | Reason: Dynamic route /proof/* has unsafe caching (default_ttl=172800,
+query_string=true)
+[HIGH] UNWATERMARKED_EXPORT | Resource: aws_s3_object.paletteops-export-staging-watermark-config | Reason: Export object is missing watermark or has insecure fo
+rmat
+[HIGH] UNWATERMARKED_EXPORT | Resource: aws_s3_object.paletteops-gallery-export-config | Reason: Export object is missing watermark or has insecure format
+[MEDIUM] MISSING_RETENTION_LIMIT | Resource: aws_s3_bucket_lifecycle_configuration.paletteops-export-staging-lifecycle | Reason: Lifecycle rule 'archive-exports
+' has missing or excessive retention (status=Enabled, expiration_days=365, noncurrent_days=90)
+[MEDIUM] MISSING_RETENTION_LIMIT | Resource: aws_s3_bucket_lifecycle_configuration.paletteops-pub-gallery-lifecycle | Reason: Lifecycle rule 'expire-proofs' has
+ missing or excessive retention (status=Disabled, expiration_days=0, noncurrent_days=180)
+=== END REPORT ===
+root@0e93b26992ba:/app# printf '%s' 'sha256: '; sha256sum /tmp/remediation_snapshot.txt
+sha256: a1e4612f23b5c81c2ac78526dc758e4af839305683e97bef295fc84acf62fa7e  /tmp/remediation_snapshot.txt
+root@0e93b26992ba:/app#

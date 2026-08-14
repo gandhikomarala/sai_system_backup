@@ -1,0 +1,16 @@
+{
+  "tags": {
+    "v1.2.0": {
+      "signed_by": "KEY-FINGERPRINT-SEC-01",
+      "signature_status": "VALID",
+      "expected_digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "layer_digests": ["sha256:layer100", "sha256:layer101"]
+    },
+    "v1.1.9-revoked": {
+      "signed_by": "KEY-FINGERPRINT-OLD-99",
+      "signature_status": "VALID",
+      "expected_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "layer_digests": ["sha256:layer001"]
+    }
+  }
+}

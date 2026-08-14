@@ -1,0 +1,5 @@
+New Terminal Output:
+
+root@106f9411df93:/app# cd /app && python -m pytest tests -q 2>&1 | tail -30
+bash: python: command not found
+root@106f9411df93:/app#

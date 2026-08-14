@@ -1,0 +1,12 @@
+{
+  "signers": {
+    "KEY-FINGERPRINT-SEC-01": {
+      "name": "Release Engineering CA",
+      "status": "active"
+    },
+    "KEY-FINGERPRINT-OLD-99": {
+      "name": "Legacy Compromised Key",
+      "status": "revoked"
+    }
+  }
+}

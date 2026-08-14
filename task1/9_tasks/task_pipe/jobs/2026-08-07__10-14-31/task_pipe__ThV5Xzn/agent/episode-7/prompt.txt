@@ -1,0 +1,81 @@
+New Terminal Output:
+
+root@d4c66d849f10:/app# python3 - <<'PY'
+> import json, urllib.request
+>
+> def post(plan, timeout=15):
+>     req=urllib.request.Request('http://127.0.0.1:5000/v2/fanout', data=json.dumps(plan).encode(), headers={'Content-Type':'application/json'}, method='POST')
+>     with urllib.request.urlopen(req, timeout=timeout) as r:
+>         raw=r.read().decode()
+>         return raw, json.loads(raw)
+>
+> plan={'max_concurrency':3,'keys':[{'key':'z_first','weight':2},{'key':'a_second','weight':1}], 'branches':{'outer':{'branches':{'inner':{'keys':['deep_key']}}
+},'breaker':{'error_policy':'circuit_break','keys':['err_stop','never_sent']}}}
+> raw,obj=post(plan)
+> assert raw.index('z_first') < raw.index('a_second'), raw
+> assert list(obj['results']) == ['z_first','a_second']
+> deep=obj['branches']['outer']['branches']['inner']['results']['deep_key']
+> assert deep['depth']==2 and deep['lineage']=='root -> outer -> inner', deep
+> assert obj['branches']['breaker']['results']['never_sent']['status']=='cancelled'
+> _,over=post({'max_concurrency':2,'keys':[{'key':'too_heavy','weight':3},'ok']})
+> assert over['results']['too_heavy']['max_concurrency']==2
+> assert over['results']['ok']['key']=='ok'
+> print('ordering, lineage, circuit-break, and overweight checks passed')
+> PY
+ordering, lineage, circuit-break, and overweight checks passed
+root@d4c66d849f10:/app# python3 - <<'PY'
+> import json, urllib.request
+> root={'max_concurrency':2}
+> node=root
+> for i in range(1200):
+>     child={}
+>     node['branches']={'b':child}
+>     node=child
+> node['keys']=['bottom']
+> req=urllib.request.Request('http://127.0.0.1:5000/v2/fanout', data=json.dumps(root).encode(), headers={'Content-Type':'application/json'}, method='POST')
+> with urllib.request.urlopen(req, timeout=20) as response:
+>     result=json.load(response)
+> for _ in range(1200):
+>     result=result['branches']['b']
+> assert result['results']['bottom']['depth']==1200
+> print('1200-level deep-plan check passed')
+> PY
+1200-level deep-plan check passed
+root@d4c66d849f10:/app# printf '\n--- surefire ---\n'; grep -R 'tests="\|Failures' target/surefire-reports 2>/dev/null || true
+
+--- surefire ---
+target/surefire-reports/com.shardgateway.FanoutPropertyTest.txt:Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.461 s -- in com.shardgateway.F
+anoutPropertyTest
+target/surefire-reports/TEST-com.shardgateway.FanoutPropertyTest.xml:<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocat
+ion="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.shardgateway.FanoutPropertyTest" time="0.
+461" tests="1" errors="0" skipped="0" failures="0">
+root@d4c66d849f10:/app# printf '\n--- logs ---\n'; tail -n 15 /tmp/shard.log; tail -n 15 /tmp/gateway.log
+
+--- logs ---
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5001
+Press CTRL+C to quit
+127.0.0.1 - - [07/Aug/2026 10:16:10] "POST /reset_stats HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:10] "GET /shard?key=sec_alpha&weight=3&depth=0 HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:10] "GET /shard?key=err_sub_fail&weight=1&depth=1 HTTP/1.1" 502 -
+127.0.0.1 - - [07/Aug/2026 10:16:10] "GET /shard?key=sec_beta&weight=2&depth=0 HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:10] "GET /shard?key=sub_gamma&weight=2&depth=1 HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:10] "GET /stats HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:31] "GET /shard?key=z_first&weight=2&depth=0 HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:31] "GET /shard?key=deep_key&weight=1&depth=2 HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:31] "GET /shard?key=a_second&weight=1&depth=0 HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:31] "GET /shard?key=err_stop&weight=1&depth=1 HTTP/1.1" 502 -
+127.0.0.1 - - [07/Aug/2026 10:16:31] "GET /shard?key=ok&weight=1&depth=0 HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:34] "GET /shard?key=bottom&weight=1&depth=1200 HTTP/1.1" 200 -
+ * Serving Flask app 'gateway'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.25.0.2:5000
+Press CTRL+C to quit
+127.0.0.1 - - [07/Aug/2026 10:16:10] "POST /v2/fanout HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:31] "POST /v2/fanout HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:31] "POST /v2/fanout HTTP/1.1" 200 -
+127.0.0.1 - - [07/Aug/2026 10:16:34] "POST /v2/fanout HTTP/1.1" 200 -
+root@d4c66d849f10:/app#

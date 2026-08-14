@@ -1,0 +1,545 @@
+[?2004hroot@8938004b2e86:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@8938004b2e86:/app# clear
+[?2004l[H[J[3J[?2004hroot@8938004b2e86:/app# sed -n '1,240p' telemetry_linkage.py
+[?2004limport glob
+import gzip
+import json
+import os
+from collections import defaultdict
+
+def link_telemetry_shards(shards_dir: str, output_path: str, anomaly_report_path: str) -> None:
+    """Links pnpm telemetry log shards into session summaries with anomaly tracking."""
+    shard_files = sorted(glob.glob(os.path.join(shards_dir, "*.ndjson.gz")))
+    
+    sessions = defaultdict(list)
+    anomalies = []
+    seen_events = set()
+
+    for shard in shard_files:
+        try:
+            with gzip.open(shard, "rt", encoding="utf-8") as f:
+                for line_no, line in enumerate(f, 1):
+                    line_str = line.strip()
+                    if not line_str:
+                        continue
+                    try:
+                        ev = json.loads(line_str)
+                    except (json.JSONDecodeError, ValueError) as e:
+                        anomalies.append({
+                            "shard": os.path.basename(shard),
+                            "line": line_no,
+                            "error": "malformed_ndjson",
+                            "raw": line_str[:100]
+                        })
+                        continue
+
+                    session_id = ev.get("session_id")
+                    stage = ev.get("stage")
+                    timestamp = ev.get("timestamp")
+
+                    if not session_id or not stage:
+                        anomalies.append({
+                            "shard": os.path.basename(shard),
+                            "line": line_no,
+                            "error": "missing_required_fields"
+                        })
+                        continue
+
+                    # Deduplication key
+                    ev_key = (session_id, stage, ev.get("package"), ev.get("script"), timestamp)
+                    if ev_key in seen_events:
+                        continue
+                    seen_events.add(ev_key)
+
+                    sessions[session_id].append(ev)
+        except Exception as exc:
+            anomalies.append({
+                "shard": os.path.basename(shard),
+                "error": f"file_read_error: {str(exc)}"
+            })
+
+    summaries = []
+    for s_id in sorted(sessions.keys()):
+        ev_list = sessions[s_id]
+        packages = set()
+        cache_hits = 0
+        timestamps = []
+        has_failed_lifecycle = False
+
+        for ev in ev_list:
+            ts = ev.get("timestamp")
+            if ts is not None:
+                timestamps.append(ts)
+
+            stage = ev.get("stage")
+            pkg = ev.get("package")
+
+            if stage == "resolve" and pkg:
+                packages.add(pkg)
+            elif stage == "cache_hit":
+                cache_hits += 1
+            elif stage == "lifecycle_end":
+                if ev.get("exit_code", 0) != 0:
+                    has_failed_lifecycle = True
+
+        pkg_count = len(packages)
+        cache_hit_rate = round(cache_hits / pkg_count, 4) if pkg_count > 0 else 0.0
+        duration = (max(timestamps) - min(timestamps)) if timestamps else 0
+        status = "FAILED" if has_failed_lifecycle else "SUCCESS"
+
+        summaries.append({
+            "session_id": s_id,
+            "package_count": pkg_count,
+            "cache_hit_rate": cache_hit_rate,
+            "total_duration_ms": duration,
+            "has_failed_lifecycle": has_failed_lifecycle,
+            "status": status
+        })
+
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(summaries, f, indent=2)
+
+    os.makedirs(os.path.dirname(os.path.abspath(anomaly_report_path)), exist_ok=True)
+    with open(anomaly_report_path, "w", encoding="utf-8") as f:
+        json.dump(anomalies, f, indent=2)
+[?2004hroot@8938004b2e86:/app# find . -maxdepth 3 -type f -printf '%p\n' | sort
+[?2004l./__pycache__/telemetry_linkage.cpython-314.pyc
+./create_fixtures.py
+./fixtures/golden_summary.json
+./fixtures/log_shards/shard_01.ndjson.gz
+./fixtures/log_shards/shard_02.ndjson.gz
+./telemetry_linkage.py
+./tests/test_outputs.py
+[?2004hroot@8938004b2e86:/app# grep -R "link_telemetry_shards\|cache_hit_rate\|has_failed_lifecycle" -n . --exclude='*.gz'
+[?2004lgrep: ./__pycache__/telemetry_linkage.cpython-314.pyc: binary file matches
+[35m[K./tests/test_outputs.py[m[K[36m[K:[m[K[32m[K17[m[K[36m[K:[m[Kfrom telemetry_linkage import [01;31m[Klink_telemetry_shards[m[K  # noqa: E402
+[35m[K./tests/test_outputs.py[m[K[36m[K:[m[K[32m[K24[m[K[36m[K:[m[K    """Verify that [01;31m[Klink_telemetry_shards[m[K reconstructs sessions matching the golden summary."""
+[35m[K./tests/test_outputs.py[m[K[36m[K:[m[K[32m[K28[m[K[36m[K:[m[K    [01;31m[Klink_telemetry_shards[m[K(SHARDS_DIR, out_json, anomaly_json)
+[35m[K./tests/test_outputs.py[m[K[36m[K:[m[K[32m[K43[m[K[36m[K:[m[K        assert act["[01;31m[Kcache_hit_rate[m[K"] == gold["[01;31m[Kcache_hit_rate[m[K"], f"Cache hit rate mismatch: {act} vs {gold}"
+[35m[K./tests/test_outputs.py[m[K[36m[K:[m[K[32m[K44[m[K[36m[K:[m[K        assert act["[01;31m[Khas_failed_lifecycle[m[K"] == gold["[01;31m[Khas_failed_lifecycle[m[K"], f"Failed lifecycle mismatch: {act} vs {gold}"
+[35m[K./tests/test_outputs.py[m[K[36m[K:[m[K[32m[K53[m[K[36m[K:[m[K    [01;31m[Klink_telemetry_shards[m[K(SHARDS_DIR, out_json, anomaly_json)
+[35m[K./tests/test_outputs.py[m[K[36m[K:[m[K[32m[K64[m[K[36m[K:[m[K    """Verify that a session with an exit code != 0 marks [01;31m[Khas_failed_lifecycle[m[K=True and status=FAILED."""
+[35m[K./tests/test_outputs.py[m[K[36m[K:[m[K[32m[K68[m[K[36m[K:[m[K    [01;31m[Klink_telemetry_shards[m[K(SHARDS_DIR, out_json, anomaly_json)
+[35m[K./tests/test_outputs.py[m[K[36m[K:[m[K[32m[K74[m[K[36m[K:[m[K    assert s2["[01;31m[Khas_failed_lifecycle[m[K"] is True
+[35m[K./create_fixtures.py[m[K[36m[K:[m[K[32m[K40[m[K[36m[K:[m[K        "[01;31m[Kcache_hit_rate[m[K": 0.5,
+[35m[K./create_fixtures.py[m[K[36m[K:[m[K[32m[K42[m[K[36m[K:[m[K        "[01;31m[Khas_failed_lifecycle[m[K": False,
+[35m[K./create_fixtures.py[m[K[36m[K:[m[K[32m[K48[m[K[36m[K:[m[K        "[01;31m[Kcache_hit_rate[m[K": 1.0,
+[35m[K./create_fixtures.py[m[K[36m[K:[m[K[32m[K50[m[K[36m[K:[m[K        "[01;31m[Khas_failed_lifecycle[m[K": True,
+[35m[K./telemetry_linkage.py[m[K[36m[K:[m[K[32m[K7[m[K[36m[K:[m[Kdef [01;31m[Klink_telemetry_shards[m[K(shards_dir: str, output_path: str, anomaly_report_path: str) -> None:
+[35m[K./telemetry_linkage.py[m[K[36m[K:[m[K[32m[K64[m[K[36m[K:[m[K        [01;31m[Khas_failed_lifecycle[m[K = False
+[35m[K./telemetry_linkage.py[m[K[36m[K:[m[K[32m[K80[m[K[36m[K:[m[K                    [01;31m[Khas_failed_lifecycle[m[K = True
+[35m[K./telemetry_linkage.py[m[K[36m[K:[m[K[32m[K83[m[K[36m[K:[m[K        [01;31m[Kcache_hit_rate[m[K = round(cache_hits / pkg_count, 4) if pkg_count > 0 else 0.0
+[35m[K./telemetry_linkage.py[m[K[36m[K:[m[K[32m[K85[m[K[36m[K:[m[K        status = "FAILED" if [01;31m[Khas_failed_lifecycle[m[K else "SUCCESS"
+[35m[K./telemetry_linkage.py[m[K[36m[K:[m[K[32m[K90[m[K[36m[K:[m[K            "[01;31m[Kcache_hit_rate[m[K": [01;31m[Kcache_hit_rate[m[K,
+[35m[K./telemetry_linkage.py[m[K[36m[K:[m[K[32m[K92[m[K[36m[K:[m[K            "[01;31m[Khas_failed_lifecycle[m[K": [01;31m[Khas_failed_lifecycle[m[K,
+[35m[K./fixtures/golden_summary.json[m[K[36m[K:[m[K[32m[K5[m[K[36m[K:[m[K    "[01;31m[Kcache_hit_rate[m[K": 0.5,
+[35m[K./fixtures/golden_summary.json[m[K[36m[K:[m[K[32m[K7[m[K[36m[K:[m[K    "[01;31m[Khas_failed_lifecycle[m[K": false,
+[35m[K./fixtures/golden_summary.json[m[K[36m[K:[m[K[32m[K13[m[K[36m[K:[m[K    "[01;31m[Kcache_hit_rate[m[K": 1.0,
+[35m[K./fixtures/golden_summary.json[m[K[36m[K:[m[K[32m[K15[m[K[36m[K:[m[K    "[01;31m[Khas_failed_lifecycle[m[K": true,
+[?2004hroot@8938004b2e86:/app# sed -n '1,240p' tests/test_outputs.py
+[?2004limport json
+import os
+import sys
+
+
+def get_app_dir():
+    if os.path.exists("/app"):
+        return "/app"
+    if os.path.exists("telemetry_linkage.py"):
+        return os.path.abspath(".")
+    return os.path.abspath("environment/app")
+
+
+APP_DIR = get_app_dir()
+sys.path.insert(0, APP_DIR)
+
+from telemetry_linkage import link_telemetry_shards  # noqa: E402
+
+SHARDS_DIR = os.path.join(APP_DIR, "fixtures/log_shards")
+GOLDEN_PATH = os.path.join(APP_DIR, "fixtures/golden_summary.json")
+
+
+def test_telemetry_linkage_execution(tmp_path):
+    """Verify that link_telemetry_shards reconstructs sessions matching the golden summary."""
+    out_json = str(tmp_path / "summary.json")
+    anomaly_json = str(tmp_path / "anomalies.json")
+
+    link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)
+
+    assert os.path.exists(out_json), f"Output file missing at {out_json}"
+    assert os.path.exists(anomaly_json), f"Anomaly file missing at {anomaly_json}"
+
+    with open(out_json) as f:
+        actual_summary = json.load(f)
+
+    with open(GOLDEN_PATH) as f:
+        golden_summary = json.load(f)
+
+    assert len(actual_summary) == len(golden_summary), f"Expected {len(golden_summary)} sessions, got {len(actual_summary)}"
+    for act, gold in zip(actual_summary, golden_summary):
+        assert act["session_id"] == gold["session_id"], f"Session ID mismatch: {act} vs {gold}"
+        assert act["package_count"] == gold["package_count"], f"Package count mismatch: {act} vs {gold}"
+        assert act["cache_hit_rate"] == gold["cache_hit_rate"], f"Cache hit rate mismatch: {act} vs {gold}"
+        assert act["has_failed_lifecycle"] == gold["has_failed_lifecycle"], f"Failed lifecycle mismatch: {act} vs {gold}"
+        assert act["status"] == gold["status"], f"Status mismatch: {act} vs {gold}"
+
+
+def test_anomaly_report_generation(tmp_path):
+    """Verify that malformed/truncated NDJSON lines are correctly reported in anomaly_report.json."""
+    out_json = str(tmp_path / "summary.json")
+    anomaly_json = str(tmp_path / "anomalies.json")
+
+    link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)
+
+    with open(anomaly_json) as f:
+        anomalies = json.load(f)
+
+    assert len(anomalies) > 0, "Expected at least one malformed line anomaly"
+    malformed = [a for a in anomalies if a.get("error") == "malformed_ndjson"]
+    assert len(malformed) >= 1, f"Expected malformed_ndjson error in anomalies: {anomalies}"
+
+
+def test_failed_lifecycle_session(tmp_path):
+    """Verify that a session with an exit code != 0 marks has_failed_lifecycle=True and status=FAILED."""
+    out_json = str(tmp_path / "summary.json")
+    anomaly_json = str(tmp_path / "anomalies.json")
+
+    link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)
+
+    with open(out_json) as f:
+        actual_summary = json.load(f)
+
+    s2 = next(s for s in actual_summary if s["session_id"] == "session_002")
+    assert s2["has_failed_lifecycle"] is True
+    assert s2["status"] == "FAILED"
+[?2004hroot@8938004b2e86:/app# sed -n '1,240p' create_fixtures.py && printf '\n--- golden ---\n' && cat fixtures/golden_summary.json
+[?2004limport gzip
+import json
+import os
+
+fixtures_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "fixtures"))
+shards_dir = os.path.join(fixtures_dir, "log_shards")
+os.makedirs(shards_dir, exist_ok=True)
+
+shard1_events = [
+    {"session_id": "session_001", "stage": "resolve", "package": "express@4.18.2", "timestamp": 1000},
+    {"session_id": "session_001", "stage": "cache_hit", "package": "express@4.18.2", "timestamp": 1050},
+    {"session_id": "session_001", "stage": "resolve", "package": "lodash@4.17.21", "timestamp": 1010},
+    {"session_id": "session_002", "stage": "resolve", "package": "react@18.2.0", "timestamp": 2000},
+]
+
+shard2_events = [
+    {"session_id": "session_001", "stage": "fetch", "package": "lodash@4.17.21", "timestamp": 1200},
+    {"session_id": "session_001", "stage": "lifecycle_start", "script": "build", "timestamp": 1250},
+    {"session_id": "session_001", "stage": "lifecycle_end", "script": "build", "exit_code": 0, "timestamp": 1400},
+    # Duplicate event to test deduplication
+    {"session_id": "session_001", "stage": "resolve", "package": "express@4.18.2", "timestamp": 1000},
+    {"session_id": "session_002", "stage": "cache_hit", "package": "react@18.2.0", "timestamp": 2020},
+    {"session_id": "session_002", "stage": "lifecycle_start", "script": "postinstall", "timestamp": 2050},
+    {"session_id": "session_002", "stage": "lifecycle_end", "script": "postinstall", "exit_code": 1, "timestamp": 2100},
+]
+
+with gzip.open(os.path.join(shards_dir, "shard_01.ndjson.gz"), "wt") as f:
+    for ev in shard1_events:
+        f.write(json.dumps(ev) + "\n")
+
+with gzip.open(os.path.join(shards_dir, "shard_02.ndjson.gz"), "wt") as f:
+    for ev in shard2_events:
+        f.write(json.dumps(ev) + "\n")
+    f.write('{"session_id": "session_003", "stage": "resolv\n')  # Truncated line
+
+golden_summary = [
+    {
+        "session_id": "session_001",
+        "package_count": 2,
+        "cache_hit_rate": 0.5,
+        "total_duration_ms": 400,
+        "has_failed_lifecycle": False,
+        "status": "SUCCESS"
+    },
+    {
+        "session_id": "session_002",
+        "package_count": 1,
+        "cache_hit_rate": 1.0,
+        "total_duration_ms": 100,
+        "has_failed_lifecycle": True,
+        "status": "FAILED"
+    }
+]
+
+with open(os.path.join(fixtures_dir, "golden_summary.json"), "w") as f:
+    json.dump(golden_summary, f, indent=2)
+
+print("Log shards and golden summary created successfully")
+
+--- golden ---
+[
+  {
+    "session_id": "session_001",
+    "package_count": 2,
+    "cache_hit_rate": 0.5,
+    "total_duration_ms": 400,
+    "has_failed_lifecycle": false,
+    "status": "SUCCESS"
+  },
+  {
+    "session_id": "session_002",
+    "package_count": 1,
+    "cache_hit_rate": 1.0,
+    "total_duration_ms": 100,
+    "has_failed_lifecycle": true,
+    "status": "FAILED"
+  }
+][?2004hroot@8938004b2e86:/app# for f in fixtures/log_shards/*.ndjson.gz; do echo "--- $f ---"; gzip -cd "$f" | nl -ba; done
+[?2004l--- fixtures/log_shards/shard_01.ndjson.gz ---
+     1	{"session_id": "session_001", "stage": "resolve", "package": "express@4.18.2", "timestamp": 1000}
+     2	{"session_id": "session_001", "stage": "cache_hit", "package": "express@4.18.2", "timestamp": 1050}
+     3	{"session_id": "session_001", "stage": "resolve", "package": "lodash@4.17.21", "timestamp": 1010}
+     4	{"session_id": "session_002", "stage": "resolve", "package": "react@18.2.0", "timestamp": 2000}
+--- fixtures/log_shards/shard_02.ndjson.gz ---
+     1	{"session_id": "session_001", "stage": "fetch", "package": "lodash@4.17.21", "timestamp": 1200}
+     2	{"session_id": "session_001", "stage": "lifecycle_start", "script": "build", "timestamp": 1250}
+     3	{"session_id": "session_001", "stage": "lifecycle_end", "script": "build", "exit_code": 0, "timestamp": 1400}
+     4	{"session_id": "session_001", "stage": "resolve", "package": "express@4.18.2", "timestamp": 1000}
+     5	{"session_id": "session_002", "stage": "cache_hit", "package": "react@18.2.0", "timestamp": 2020}
+     6	{"session_id": "session_002", "stage": "lifecycle_start", "script": "postinstall", "timestamp": 2050}
+     7	{"session_id": "session_002", "stage": "lifecycle_end", "script": "postinstall", "exit_code": 1, "timestamp": 2100}
+     8	{"session_id": "session_003", "stage": "resolv
+[?2004hroot@8938004b2e86:/app# cat > telemetry_linkage.py <<'PY'
+[?2004l[?2004h> """Streaming recovery and linkage of compressed pnpm telemetry shards."""
+[?2004l[?2004h> 
+[?2004l[?2004h> import glob
+[?2004l[?2004h> import gzip
+[?2004l[?2004h> import json
+[?2004l[?2004h> import math
+[?2004l[?2004h> import os
+[?2004l[?2004h> from typing import Any, Dict, Optional
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> _PACKAGE_STAGES = frozenset(("resolve", "cache_hit", "fetch"))
+[?2004l[?2004h> _LIFECYCLE_STAGES = frozenset(("lifecycle_start", "lifecycle_end"))
+[?2004l[?2004h> _KNOWN_STAGES = _PACKAGE_STAGES | _LIFECYCLE_STAGES
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def _schema_error(event: Any) -> Optional[str]:
+[?2004l[?2004h>     """Return an anomaly category when *event* is not a supported record."""
+[?2004l[?2004h>     if not isinstance(event, dict):
+[?2004l[?2004h>         return "invalid_schema"
+[?2004l[?2004h> 
+[?2004l[?2004h>     if "session_id" not in event or "stage" not in event or "timestamp" not in event:
+[?2004l[?2004h>         return "missing_required_fields"
+[?2004l[?2004h> 
+[?2004l[?2004h>     session_id = event["session_id"]
+[?2004l[?2004h>     stage = event["stage"]
+[?2004l[?2004h>     timestamp = event["timestamp"]
+[?2004l[?2004h>     if not isinstance(session_id, str) or not session_id:
+[?2004l[?2004h>         return "invalid_schema"
+[?2004l[?2004h>     if not isinstance(stage, str) or stage not in _KNOWN_STAGES:
+[?2004l[?2004h>         return "invalid_schema"
+[?2004l[?2004h>     # bool is an int subclass, but is not a meaningful millisecond timestamp.
+[?2004l[?2004h>     if isinstance(timestamp, bool) or not isinstance(timestamp, (int, float)):
+[?2004l[?2004h>         return "invalid_schema"
+[?2004l[?2004h>     if not math.isfinite(timestamp):
+[?2004l[?2004h>         return "invalid_schema"
+[?2004l[?2004h> 
+[?2004l[?2004h>     if stage in _PACKAGE_STAGES:
+[?2004l[?2004h>         package = event.get("package")
+[?2004l[?2004h>         if not isinstance(package, str) or not package:
+[?2004l[?2004h>             return "missing_required_fields" if "package" not in event else "invalid_schema"
+[?2004l[?2004h> 
+[?2004l[?2004h>     if stage in _LIFECYCLE_STAGES:
+[?2004l[?2004h>         script = event.get("script")
+[?2004l[?2004h>         if not isinstance(script, str) or not script:
+[?2004l[?2004h>             return "missing_required_fields" if "script" not in event else "invalid_schema"
+[?2004l
+
+    summaries[?2004h> 
+[?2004l[?2004h>     if stage == "lifecycle_end":
+[?2004l[?2004h>         if "exit_code" not in event:
+[?2004l[?2004h>             return "missing_required_fields"
+[?2004ls[?2004h>         exit_code = event["exit_code"]
+[?2004l[?2004h>         if isinstance(exit_code, bool) or not isinstance(exit_code, int):
+[?2004l[?2004h>             return "invalid_schema"
+[?2004l[?2004h> 
+[?2004l[?2004h>     return None
+[?2004l[?2004h> 
+[?2004l [?2004h> 
+[?2004l[?2004h> def _new_session() -> Dict[str, Any]:
+[?2004l[?2004h>     return {
+[?2004l[?2004h>         "packages": set(),
+[?2004l[?2004h>         "cache_hits": 0,
+[?2004l"has_faile[?2004h>         "min_timestamp": None,
+[?2004l        summaries[?2004h>         "max_timestamp": None,
+[?2004l[?2004h>         "has_failed_lifecycle": False,
+[?2004l[?2004h>     }
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def link_telemetry_shards(
+[?2004l[?2004h>     shards_dir: str, output_path: str, anomaly_report_path: str
+[?2004l[?2004h> ) -> None:
+[?2004l[?2004h>     """Link gzip NDJSON shards and write session summaries and anomalies.
+[?2004ltotal_duration_ms": duration,
+                "has_failed_lifecycle": fail[?2004h> 
+[?2004l[?2004h>     Input is consumed one line at a time.  Complete event objects are never
+[?2004l[?2004h>     retained: only compact per-session aggregates and identities needed for
+[?2004l[?2004h>     exact cross-shard deduplication are kept in memory.
+[?2004l[?2004h>     """
+[?2004l[?2004h>     shard_files = sorted(glob.glob(os.path.join(shards_dir, "*.ndjson.gz")))
+[?2004l[?2004h>     sessions: Dict[str, Dict[str, Any]] = {}
+[?2004l[?2004h>     anomalies = []
+[?2004l[?2004h>     seen_events = set()
+[?2004l[?2004h> 
+[?2004l[?2004h>     for shard in shard_files:
+[?2004l[?2004h>         basename = os.path.basename(shard)
+[?2004l[?2004h>         try:
+[?2004l[?2004h>             with gzip.open(shard, "rt", encoding="utf-8") as stream:
+[?2004l[?2004h>                 for line_no, line in enumerate(stream, 1):
+[?2004l[?2004h>                     text = line.strip()
+[?2004l[?2004h>                     if not text:
+[?2004l[?2004h>                         continue
+[?2004l[?2004h>                     try:
+[?2004l[?2004h>                         # JSON constants such as NaN are not valid JSON.
+[?2004l[?2004h>                         event = json.loads(
+[?2004l[?2004h>                             text,
+[?2004l[?2004h>                             parse_constant=lambda value: (_ for _ in ()).throw(
+[?2004l[?2004h>                                 ValueError("invalid JSON constant: " + value)
+[?2004l[?2004h>                             ),
+[?2004l[?2004h>                         )
+[?2004l[?2004h>                     except (json.JSONDecodeError, ValueError):
+[?2004l[?2004h>                         anomalies.append(
+[?2004l[?2004h>                             {
+[?2004l[?2004h>                                 "shard": basename,
+[?2004l[?2004h>                                 "line": line_no,
+[?2004l[?2004h>                                 "error": "malformed_ndjson",
+[?2004l[?2004h>                                 "raw": text[:100],
+[?2004l[?2004h>                             }
+[?2004l[?2004h>                         )
+[?2004l[?2004h>                         continue
+[?2004l[?2004h> 
+[?2004l[?2004h>                     error = _schema_error(event)
+[?2004l[?2004h>                     if error is not None:
+[?2004l[?2004h>                         anomalies.append(
+[?2004l[?2004h>                             {"shard": basename, "line": line_no, "error": error}
+[?2004l[?2004h>                         )
+[?2004l[?2004h>                         continue
+[?2004l[?2004h> 
+[?2004l[?2004h>                     # Sorting object keys makes records independent of JSON key
+[?2004l[?2004h>                     # order while retaining every field in the identity.
+[?2004l[?2004h>                     identity = json.dumps(
+[?2004l[?2004h>                         event, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+[?2004l[?2004h>                     )
+[?2004l[?2004h>                     if identity in seen_events:
+[?2004l[?2004h>                         continue
+[?2004l[?2004h>                     seen_events.add(identity)
+[?2004l[?2004h> 
+[?2004l[?2004h>                     session = sessions.setdefault(event["session_id"], _new_session())
+[?2004l[?2004h>                     timestamp = event["timestamp"]
+[?2004l[?2004h>                     if (
+[?2004l[?2004h>                         session["min_timestamp"] is None
+[?2004l[?2004h>                         or timestamp < session["min_timestamp"]
+[?2004l[?2004h>                     ):
+[?2004l[?2004h>                         session["min_timestamp"] = timestamp
+[?2004l[?2004h>                     if (
+[?2004l[?2004h>                         session["max_timestamp"] is None
+[?2004l[?2004h>                         or timestamp > session["max_timestamp"]
+[?2004l[?2004h>                     ):
+[?2004l[?2004h>                         session["max_timestamp"] = timestamp
+[?2004l[?2004h> 
+[?2004l[?2004h>                     stage = event["stage"]
+[?2004l[?2004h>                     if stage == "resolve":
+[?2004l[?2004h>                         session["packages"].add(event["package"])
+[?2004l[?2004h>                     elif stage == "cache_hit":
+[?2004l[?2004h>                         session["cache_hits"] += 1
+[?2004l[?2004h>                     elif stage == "lifecycle_end" and event["exit_code"] != 0:
+[?2004l[?2004h>                         session["has_failed_lifecycle"] = True
+[?2004l[?2004h>         except (OSError, EOFError, UnicodeError) as exc:
+[?2004l[?2004h>             anomalies.append(
+[?2004l[?2004h>                 {"shard": basename, "error": "file_read_error: " + str(exc)}
+[?2004l[?2004h>             )
+[?2004l[?2004h> 
+[?2004l[?2004h>     summaries = []
+[?2004l[?2004h>     for session_id in sorted(sessions):
+[?2004l[?2004h>         session = sessions[session_id]
+[?2004l[?2004h>         package_count = len(session["packages"])
+[?2004l[?2004h>         cache_hit_rate = (
+[?2004l[?2004h>             round(session["cache_hits"] / package_count, 4)
+[?2004l[?2004h>             if package_count
+[?2004l[?2004h>             else 0.0
+[?2004l[?2004h>         )
+[?2004l[?2004h>         duration = session["max_timestamp"] - session["min_timestamp"]
+[?2004l[?2004h>         failed = session["has_failed_lifecycle"]
+[?2004l[?2004h>         summaries.append(
+[?2004l[?2004h>             {
+[?2004l[?2004h>                 "session_id": session_id,
+[?2004l[?2004h>                 "package_count": package_count,
+[?2004l[?2004h>                 "cache_hit_rate": cache_hit_rate,
+[?2004l[?2004h>                 "total_duration_ms": duration,
+[?2004l[?2004h>                 "has_failed_lifecycle": failed,
+[?2004l[?2004h>                 "status": "FAILED" if failed else "SUCCESS",
+[?2004l[?2004h>             }
+[?2004l[?2004h>         )
+[?2004l[?2004h> 
+[?2004l[?2004h>     for path, value in (
+[?2004l[?2004h>         (output_path, summaries),
+[?2004l[?2004h>         (anomaly_report_path, anomalies),
+[?2004l[?2004h>     ):
+[?2004l[?2004h>         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+[?2004l[?2004h>         with open(path, "w", encoding="utf-8") as stream:
+[?2004l[?2004h>             json.dump(value, stream, indent=2, ensure_ascii=False)
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@8938004b2e86:/app# pytest -q
+[?2004l[32m.[0m[32m.[0m[32m.[0m[32m                                                                                                                                                      [100%][0m
+[32m[32m[1m3 passed[0m[32m in 0.03s[0m[0m
+[?2004hroot@8938004b2e86:/app# python - <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> from telemetry_linkage import link_telemetry_shards
+[?2004l[?2004h> link_telemetry_shards('fixtures/log_shards', '/tmp/summary.json', '/tmp/anomalies.json')
+[?2004l[?2004h> print(json.dumps(json.load(open('/tmp/summary.json')), indent=2))
+[?2004l[?2004h> print(json.dumps(json.load(open('/tmp/anomalies.json')), indent=2))
+[?2004l[?2004h> PY
+[?2004lbash: python: command not found
+[?2004hroot@8938004b2e86:/app# python3 -m py_compile telemetry_linkage.py && python3 - <<'PY'
+[?2004l[?2004h> import json
+[?2004l[?2004h> from telemetry_linkage import link_telemetry_shards
+[?2004l[?2004h> link_telemetry_shards('fixtures/log_shards', '/tmp/summary.json', '/tmp/anomalies.json')
+[?2004l[?2004h> print('SUMMARY')
+[?2004l[?2004h> print(json.dumps(json.load(open('/tmp/summary.json')), indent=2))
+[?2004l[?2004h> print('ANOMALIES')
+[?2004l[?2004h> print(json.dumps(json.load(open('/tmp/anomalies.json')), indent=2))
+[?2004l[?2004h> PY
+[?2004lSUMMARY
+[
+  {
+    "session_id": "session_001",
+    "package_count": 2,
+    "cache_hit_rate": 0.5,
+    "total_duration_ms": 400,
+    "has_failed_lifecycle": false,
+    "status": "SUCCESS"
+  },
+  {
+    "session_id": "session_002",
+    "package_count": 1,
+    "cache_hit_rate": 1.0,
+    "total_duration_ms": 100,
+    "has_failed_lifecycle": true,
+    "status": "FAILED"
+  }
+]
+ANOMALIES
+[
+  {
+    "shard": "shard_02.ndjson.gz",
+    "line": 8,
+    "error": "malformed_ndjson",
+    "raw": "{\"session_id\": \"session_003\", \"stage\": \"resolv"
+  }
+]
+[?2004hroot@8938004b2e86:/app# pytest -q && git diff -- telemetry_linkage.py
+[?2004l[32m.[0m[32m.[0m[32m.[0m[32m                                                                                                                                                      [100%][0m
+[32m[32m[1m3 passed[0m[32m in 0.01s[0m[0m
+bash: git: command not found
+[?2004hroot@8938004b2e86:/app# 

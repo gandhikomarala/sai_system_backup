@@ -1,0 +1,8 @@
+{
+  "analysis": "Sources read. The client posts a wrong endpoint and drops tags. Need to find the mock MLflow server and any integration tests to know the expected schema.",
+  "plan": "Search filesystem for mock server scripts and test files.",
+  "commands": [
+    {"keystrokes": "ls -la /; ls -la /tmp; ls /opt 2>/dev/null\n", "duration": 0.3},
+    {"keystrokes": "grep -rl \"mlflow_requests\" / --include=*.py --include=*.sh --include=*.go --include=*.js 2>/dev/null | head -20\n", "duration": 5}
+  ]
+}

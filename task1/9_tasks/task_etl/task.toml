@@ -1,0 +1,36 @@
+name = "migrate-legacy-log-etl"
+category = "data-processing"
+tags = ["python", "sqlite", "etl", "jsonl", "deduplication", "data-pipeline"]
+languages = ["python", "sql", "bash"]
+difficulty = "hard"
+expert_time_estimate_hours = 4
+difficulty_explanation = "Requires streaming gzipped JSONL log shards, deduplicating records by earliest timestamp, performing CSV visitor-to-account mapping, building SQLite daily aggregations, and generating structured JSON and CSV reports."
+solution_explanation = "The oracle solution creates atlas_etl/pipeline.py to stream log shards, apply deduplication, populate cdn_analytics.db, and export billing and endpoint summary reports."
+verification_explanation = "The verifier executes pytest on tests/test_outputs.py in an isolated container to check SQLite table schemas, record counts, deduplication correctness, and generated JSON/CSV report formats."
+relevant_experience = "ETL pipeline development, Python data streaming (gzip, jsonl), SQLite analytics, report generation."
+artifacts = [
+    "/app/output/cdn_analytics.db",
+    "/app/output/reports/account_billing_summary.json",
+    "/app/output/reports/top_endpoints.csv"
+]
+
+[metadata]
+subcategories = ["data-processing"]
+codebase_size = "small"
+number_of_milestones = 4
+expert_time_estimate_min = 60
+junior_time_estimate_min = 180
+
+[verifier]
+timeout_sec = 1800
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800
+
+[environment]
+allow_internet = false
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 8192
+storage_mb = 10240

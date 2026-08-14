@@ -1,0 +1,12 @@
+New Terminal Output:
+
+root@68a74fd79e2a:/app# go version; which go python3; ss -ltnp 2>/dev/null | head
+bash: go: command not found
+/usr/bin/python3
+root@68a74fd79e2a:/app# cat /app/api_fixtures/eval_requests.ndjson
+{"run_id": "run-001", "timestamp": 1690000000000, "metrics": {"accuracy": 0.95, "loss": 0.05}, "metadata": {"model_version": "v1.2", "dataset": "test-2023", "_w
+orker_id": "w-1234"}}
+{"run_id": "run-002", "timestamp": 1690000010, "metrics": {"accuracy": 0.92, "loss": 0.08}, "metadata": {"model_version": "v1.3", "dataset": "test-2023", "exper
+iment": "tuning", "_internal_retry": "1"}}
+{"run_id": "run-003", "timestamp": 1690000020.123, "metrics": {"accuracy": 0.96}, "metadata": {"model_version": "v1.4", "_stage": "pre-prod"}}
+root@68a74fd79e2a:/app#

@@ -1,0 +1,215 @@
+New Terminal Output:
+
+root@d4c66d849f10:/app# printf '%s\n' '--- gateway.py ---'; nl -ba gateway.py; printf '%s\n' '--- shard_backend.py ---'; nl -ba shard_backend.py; printf '%s\n'
+'--- secret metadata ---'; wc -c config/gateway_secret.key; xxd config/gateway_secret.key
+--- gateway.py ---
+     1  import os
+     2  import sys
+     3  import hmac
+     4  import time
+     5  import hashlib
+     6  import threading
+     7  import requests
+     8  from flask import Flask, request, jsonify
+     9  from concurrent.futures import ThreadPoolExecutor
+    10
+    11  app = Flask(__name__)
+    12
+    13  SHARD_BACKEND_URL = os.getenv("SHARD_BACKEND_URL", "http://127.0.0.1:5001")
+    14  SECRET_KEY_PATH = os.getenv("SECRET_KEY_PATH", "/app/config/gateway_secret.key")
+    15  SECRET_KEY = b"s3cr3t_fanout_hmac_key_2026"
+    16  if os.path.exists(SECRET_KEY_PATH):
+    17      with open(SECRET_KEY_PATH, "rb") as f:
+    18          SECRET_KEY = f.read().strip()
+    19
+    20  class WeightedSemaphore:
+    21      def __init__(self, capacity):
+    22          self.capacity = capacity
+    23          self.available = capacity
+    24          self.last_acquire_time = 0
+    25          self.cond = threading.Condition()
+    26
+    27      def acquire(self, weight):
+    28          with self.cond:
+    29              while self.available < weight:
+    30                  self.cond.wait()
+    31              # Enforce 60ms rate-limiting interval between consecutive acquisitions
+    32              now = time.time()
+    33              elapsed = now - self.last_acquire_time
+    34              if elapsed < 0.06:
+    35                  time.sleep(0.06 - elapsed)
+    36              self.last_acquire_time = time.time()
+    37              self.available -= weight
+    38
+    39      def release(self, weight):
+    40          with self.cond:
+    41              self.available += weight
+    42              self.cond.notify_all()
+    43
+    44  def query_single_key(key_obj, lineage, depth, sem):
+    45      if isinstance(key_obj, dict):
+    46          key = key_obj.get("key", "")
+    47          weight = int(key_obj.get("weight", 1))
+    48      else:
+    49          key = str(key_obj)
+    50          weight = 1
+    51
+    52      sem.acquire(weight)
+    53      try:
+    54          payload = f"{lineage}:{key}:{weight}".encode("utf-8")
+    55          sig = hmac.new(SECRET_KEY, payload, hashlib.sha256).hexdigest()
+    56          route_raw = f"{lineage}:{key}:{depth}".encode("utf-8")
+    57          route_token = hashlib.sha256(route_raw).hexdigest()
+    58
+    59          headers = {
+    60              "X-Fanout-Lineage": lineage,
+    61              "X-Fanout-Signature": f"hmac-sha256={sig}",
+    62              "X-Shard-Route-Token": route_token
+    63          }
+    64          resp = requests.get(f"{SHARD_BACKEND_URL}/shard?key={key}&weight={weight}&depth={depth}", headers=headers, timeout=3.0)
+    65          if resp.status_code == 200:
+    66              return key, resp.json(), True
+    67          else:
+    68              return key, {"error": f"Shard returned HTTP {resp.status_code}", "status_code": resp.status_code}, False
+    69      except Exception as e:
+    70          return key, {"error": str(e)}, False
+    71      finally:
+    72          sem.release(weight)
+    73
+    74  def process_plan_node(node, lineage, depth, executor, sem):
+    75      keys = node.get("keys", [])
+    76      error_policy = node.get("error_policy", "best_effort")
+    77
+    78      results = {}
+    79      circuit_broken = False
+    80
+    81      futures = []
+    82      for k_obj in keys:
+    83          if circuit_broken:
+    84              k_name = k_obj.get("key") if isinstance(k_obj, dict) else str(k_obj)
+    85              results[k_name] = {"status": "cancelled", "reason": "parent_circuit_break"}
+    86              continue
+    87
+    88          f = executor.submit(query_single_key, k_obj, lineage, depth, sem)
+    89          futures.append((k_obj, f))
+    90
+    91      for k_obj, f in futures:
+    92          k_name = k_obj.get("key") if isinstance(k_obj, dict) else str(k_obj)
+    93          if circuit_broken:
+    94              results[k_name] = {"status": "cancelled", "reason": "parent_circuit_break"}
+    95              continue
+    96
+    97          key, data, success = f.result()
+    98          results[key] = data
+    99          if not success and error_policy == "circuit_break":
+   100              circuit_broken = True
+   101
+   102      node_output = {"results": results}
+   103
+   104      branches = node.get("branches", {})
+   105      if branches:
+   106          out_branches = {}
+   107          for b_name, b_node in branches.items():
+   108              sub_lineage = f"{lineage} -> {b_name}"
+   109              out_branches[b_name] = process_plan_node(b_node, sub_lineage, depth + 1, executor, sem)
+   110          node_output["branches"] = out_branches
+   111
+   112      return node_output
+   113
+   114  @app.rout
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+
+    50          keys.put(k1);
+    51
+    52          JSONObject k2 = new JSONObject();
+    53          k2.put("key", "sec_beta");
+    54          k2.put("weight", 2);
+    55          keys.put(k2);
+    56
+    57          plan.put("keys", keys);
+    58
+    59          // Branch 1 (depth 1)
+    60          JSONObject branches = new JSONObject();
+    61          JSONObject subBranch1 = new JSONObject();
+    62          JSONArray subKeys1 = new JSONArray();
+    63
+    64          JSONObject sk1 = new JSONObject();
+    65          sk1.put("key", "sub_gamma");
+    66          sk1.put("weight", 2);
+    67          subKeys1.put(sk1);
+    68
+    69          subBranch1.put("keys", subKeys1);
+    70          branches.put("branch_ok", subBranch1);
+    71
+    72          // Branch 2: Circuit break on error key (depth 1)
+    73          JSONObject subBranch2 = new JSONObject();
+    74          subBranch2.put("error_policy", "circuit_break");
+    75          JSONArray subKeys2 = new JSONArray();
+    76
+    77          JSONObject sk2_fail = new JSONObject();
+    78          sk2_fail.put("key", "err_sub_fail");
+    79          sk2_fail.put("weight", 1);
+    80          subKeys2.put(sk2_fail);
+    81
+    82          JSONObject sk2_cancel = new JSONObject();
+    83          sk2_cancel.put("key", "sub_cancelled_k2");
+    84          sk2_cancel.put("weight", 1);
+    85          subKeys2.put(sk2_cancel);
+    86
+    87          subBranch2.put("keys", subKeys2);
+    88          branches.put("branch_fail", subBranch2);
+    89
+    90          plan.put("branches", branches);
+    91
+    92          try (OutputStream os = conn.getOutputStream()) {
+    93              byte[] input = plan.toString().getBytes(StandardCharsets.UTF_8);
+    94              os.write(input, 0, input.length);
+    95          }
+    96
+    97          int responseCode = conn.getResponseCode();
+    98          assertEquals(200, responseCode, "Gateway /v2/fanout endpoint should return HTTP 200");
+    99
+   100          InputStream is = conn.getInputStream();
+   101          String respText = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+   102          JSONObject respJson = new JSONObject(respText);
+   103
+   104          assertTrue(respJson.has("results"), "Response must contain top-level 'results'");
+   105          JSONObject results = respJson.getJSONObject("results");
+   106          assertTrue(results.has("sec_alpha"), "Result for 'sec_alpha' must be present");
+   107
+   108          JSONObject alphaRes = results.getJSONObject("sec_alpha");
+   109          assertEquals("root", alphaRes.getString("lineage"), "Root key 'sec_alpha' must have lineage 'root'");
+   110          assertEquals(0, alphaRes.getInt("depth"), "Root key 'sec_alpha' must have depth 0");
+   111          assertTrue(alphaRes.has("route_token"), "Root key must include verified route_token");
+   112
+   113          // Verify Branch 1 (depth 1)
+   114          assertTrue(respJson.has("branches"), "Response must contain 'branches'");
+   115          JSONObject respBranches = respJson.getJSONObject("branches");
+   116          JSONObject branchOk = respBranches.getJSONObject("branch_ok");
+   117          JSONObject okResults = branchOk.getJSONObject("results");
+   118          JSONObject gammaRes = okResults.getJSONObject("sub_gamma");
+   119          assertEquals(1, gammaRes.getInt("depth"), "Sub-branch key 'sub_gamma' must have depth 1");
+   120
+   121          // Verify Branch Circuit Breaking
+   122          JSONObject branchFail = respBranches.getJSONObject("branch_fail");
+   123          JSONObject branchResults = branchFail.getJSONObject("results");
+   124
+   125          assertTrue(branchResults.has("err_sub_fail"), "Failed key 'err_sub_fail' must be present");
+   126          assertTrue(branchResults.has("sub_cancelled_k2"), "Cancelled sibling key must be present");
+   127          JSONObject cancelledRes = branchResults.getJSONObject("sub_cancelled_k2");
+   128          assertEquals("cancelled", cancelledRes.getString("status"), "Sibling key in circuit-broken branch must be marked as 'cancelled'");
+   129
+   130          // Verify Weighted Concurrency Ceiling (Strictly <= 4)
+   131          URL statsUrl = new URL(getShardBackendUrl() + "/stats");
+   132          HttpURLConnection statsConn = (HttpURLConnection) statsUrl.openConnection();
+   133          statsConn.setRequestMethod("GET");
+   134          InputStream statsIs = statsConn.getInputStream();
+   135          String statsText = new String(statsIs.readAllBytes(), StandardCharsets.UTF_8);
+   136          JSONObject statsJson = new JSONObject(statsText);
+   137
+   138          int maxObservedWeighted = statsJson.getInt("max_observed_weighted_concurrency");
+   139          assertTrue(maxObservedWeighted <= maxConcurrency,
+   140              "Gateway violated weighted max_concurrency! Max observed weighted concurrency: " + maxObservedWeighted + ", allowed: " + maxConcurrency);
+   141      }
+   142  }
+root@d4c66d849f10:/app#

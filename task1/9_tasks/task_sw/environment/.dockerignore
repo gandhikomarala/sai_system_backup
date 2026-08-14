@@ -1,0 +1,8 @@
+**/.git
+**/__pycache__
+**/*.pyc
+Dockerfile
+node_modules
+solution/
+tests/
+.pytest_cache/

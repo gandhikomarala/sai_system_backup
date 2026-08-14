@@ -1,0 +1,41 @@
+New Terminal Output:
+
+root@c05b4b273b83:/app# gofmt -w pkg/harness/harness.go; gofmt -l pkg; go build -o /app/harness . && go build -o /app/eval-harness . && echo BUILD_OK
+BUILD_OK
+root@c05b4b273b83:/app# python3 /tmp/mock_mlflow.py & sleep 1; /app/harness; sleep 0.5; jq '[.[] | {r: .body.run_id, ok: .accepted, ep: .path, t: [.body.tags[].
+key]}]' /tmp/mlflow_requests.json; kill %1
+[1] 1836
+Successfully processed 3 evaluation requests
+[
+  {
+    "r": "run-001",
+    "ok": true,
+    "ep": "/api/2.0/mlflow/runs/log-batch",
+    "t": [
+      "_worker_id",
+      "dataset",
+      "model_version"
+    ]
+  },
+  {
+    "r": "run-002",
+    "ok": true,
+    "ep": "/api/2.0/mlflow/runs/log-batch",
+    "t": [
+      "_internal_retry",
+      "dataset",
+      "experiment",
+      "model_version"
+    ]
+  },
+  {
+    "r": "run-003",
+    "ok": true,
+    "ep": "/api/2.0/mlflow/runs/log-batch",
+    "t": [
+      "_stage",
+      "model_version"
+    ]
+  }
+]
+root@c05b4b273b83:/app#

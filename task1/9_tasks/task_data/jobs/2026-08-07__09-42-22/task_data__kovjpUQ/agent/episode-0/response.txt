@@ -1,0 +1,19 @@
+{
+  "analysis": "We are at an idle shell in /app. The implementation and fixture/test structure have not yet been inspected.",
+  "plan": "Inspect telemetry_linkage.py, list repository files and fixtures, and locate relevant tests or documentation. Then use those findings to implement the required streaming linkage behavior.",
+  "commands": [
+    {
+      "keystrokes": "sed -n '1,240p' telemetry_linkage.py\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "find . -maxdepth 3 -type f -printf '%p\\n' | sort\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "grep -R \"link_telemetry_shards\\|cache_hit_rate\\|has_failed_lifecycle\" -n . --exclude='*.gz'\n",
+      "duration": 0.5
+    }
+  ],
+  "task_complete": false
+}

@@ -1,0 +1,11 @@
+.git
+.gitignore
+Dockerfile
+solution/
+tests/
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bootcache"
+version = "1.0.0"
+description = "Redis Frontend Boot Cache Recovery Package"
+authors = [{ name = "Storefront Team" }]
+dependencies = []
+requires-python = ">=3.10"
+
+[project.scripts]
+boot-cache-recover = "bootcache.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

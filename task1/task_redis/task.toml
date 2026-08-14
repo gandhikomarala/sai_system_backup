@@ -1,0 +1,34 @@
+name = "recover-redis-frontend-boot-cache"
+category = "system-administration"
+tags = ["python", "redis", "aof", "sql", "cache-reconciliation", "cli"]
+languages = ["python", "sql", "bash"]
+difficulty = "hard"
+expert_time_estimate_hours = 4
+difficulty_explanation = "Requires parsing corrupted Redis RESP protocol AOF streams, handling null-byte framing errors, querying SQLite nested category trees, and merging state with TTL eviction rules into a deterministic manifest."
+solution_explanation = "The oracle solution implements robust AOF parsing in aof_parser.py, relational SQLite category tree loading in sql_loader.py, and cache reconciliation with TTL filtering in reconciler.py, then runs boot-cache-recover."
+verification_explanation = "The verifier runs pytest in an isolated container on tests/test_outputs.py to validate the generated /app/output/cache_manifest.json format, SHA-256 checksum header, sorted keys, and TTL eviction logic."
+relevant_experience = "Redis RESP protocol parsing, SQLite relational queries, cache reconciliation algorithms, Python CLI packaging."
+artifacts = [
+  "/app/output/cache_manifest.json"
+]
+
+[metadata]
+subcategories = ["system-administration"]
+codebase_size = "small"
+number_of_milestones = 4
+expert_time_estimate_min = 60
+junior_time_estimate_min = 180
+
+[verifier]
+timeout_sec = 1800
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800
+
+[environment]
+allow_internet = false
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 8192
+storage_mb = 10240

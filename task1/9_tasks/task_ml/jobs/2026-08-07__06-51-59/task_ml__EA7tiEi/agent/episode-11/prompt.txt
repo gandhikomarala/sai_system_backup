@@ -1,0 +1,164 @@
+New Terminal Output:
+
+root@c05b4b273b83:/app# cat > /tmp/mock_mlflow.py <<'EOF'
+> import json, os
+> from http.server import BaseHTTPRequestHandler, HTTPServer
+>
+> OUT = '/tmp/mlflow_requests.json'
+> requests_log = []
+>
+> class H(BaseHTTPRequestHandler):
+>     def do_POST(self):
+>         n = int(self.headers.get('Content-Length', 0))
+>         raw = self.rfile.read(n)
+>         try:
+>             body = json.loads(raw)
+>         except Exception as e:
+>             self.send_response(400); self.end_headers(); self.wfile.write(b'bad json'); return
+>         ok = True
+>         err = ''
+>         if self.path != '/api/2.0/mlflow/runs/log-batch':
+>             ok = False; err = 'wrong endpoint ' + self.path
+>         else:
+>             if not isinstance(body.get('run_id'), str) or not body['run_id']:
+>                 ok = False; err = 'missing run_id'
+>             for key in ('metrics', 'params', 'tags'):
+>                 if key in body and not isinstance(body[key], list):
+>                     ok = False; err = key + ' not array'
+>             for m in body.get('metrics', []):
+>                 if 'key' not in m or 'value' not in m or 'timestamp' not in m:
+>                     ok = False; err = 'metric missing fields'
+>                 elif not isinstance(m['timestamp'], int) or m['timestamp'] <= 0:
+>                     ok = False; err = 'bad timestamp'
+>         requests_log.append({'path': self.path, 'body': body, 'accepted': ok, 'error': err})
+>         with open(OUT, 'w') as f:
+>             json.dump(requests_log, f, indent=2)
+>         if ok:
+>             resp = b'{}'
+>             self.send_response(200)
+>         else:
+>             resp = json.dumps({'error_code': 'INVALID_PARAMETER_VALUE', 'message': err}).encode()
+>             self.send_response(400)
+>         self.send_header('Content-Type', 'application/json')
+>         self.send_header('Content-Length', str(len(resp)))
+>         self.end_headers()
+>         self.wfile.write(resp)
+>     def log_message(self, *a):
+>         pass
+>
+> if __name__ == '__main__':
+>     if os.path.exists(OUT):
+>         os.remove(OUT)
+>     HTTPServer(('127.0.0.1', 5000), H).serve_forever()
+> EOF
+root@c05b4b273b83:/app# python3 /tmp/mock_mlflow.py & sleep 1; cd /app && ./harness
+[1] 1412
+Successfully processed 3 evaluation requests
+root@c05b4b273b83:/app# cat /tmp/mlflow_requests.json
+[
+  {
+    "path": "/api/2.0/mlflow/runs/log-batch",
+    "body": {
+      "run_id": "run-001",
+      "metrics": [
+        {
+          "key": "accuracy",
+          "value": 0.95,
+          "timestamp": 1690000000000,
+          "step": 0
+        },
+        {
+          "key": "loss",
+          "value": 0.05,
+          "timestamp": 1690000000000,
+          "step": 0
+        }
+      ],
+      "params": [],
+      "tags": [
+        {
+          "key": "_worker_id",
+          "value": "w-1234"
+        },
+        {
+          "key": "dataset",
+          "value": "test-2023"
+        },
+        {
+          "key": "model_version",
+          "value": "v1.2"
+        }
+      ]
+    },
+    "accepted": true,
+    "error": ""
+  },
+  {
+    "path": "/api/2.0/mlflow/runs/log-batch",
+    "body": {
+      "run_id": "run-002",
+      "metrics": [
+        {
+          "key": "accuracy",
+          "value": 0.92,
+          "timestamp": 1690000010000,
+          "step": 0
+        },
+        {
+          "key": "loss",
+          "value": 0.08,
+          "timestamp": 1690000010000,
+          "step": 0
+        }
+      ],
+      "params": [],
+      "tags": [
+        {
+          "key": "_internal_retry",
+          "value": "1"
+        },
+        {
+          "key": "dataset",
+          "value": "test-2023"
+        },
+        {
+          "key": "experiment",
+          "value": "tuning"
+        },
+        {
+          "key": "model_version",
+          "value": "v1.3"
+        }
+      ]
+    },
+    "accepted": true,
+    "error": ""
+  },
+  {
+    "path": "/api/2.0/mlflow/runs/log-batch",
+    "body": {
+      "run_id": "run-003",
+      "metrics": [
+        {
+          "key": "accuracy",
+          "value": 0.96,
+          "timestamp": 1690000020123,
+          "step": 0
+        }
+      ],
+      "params": [],
+      "tags": [
+        {
+          "key": "_stage",
+          "value": "pre-prod"
+        },
+        {
+          "key": "model_version",
+          "value": "v1.4"
+        }
+      ]
+    },
+    "accepted": true,
+    "error": ""
+  }
+]root@c05b4b273b83:/app#

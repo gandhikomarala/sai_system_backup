@@ -1,0 +1,15 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found nlohmann_json: /usr/share/cmake/nlohmann_json/nlohmann_jsonConfig.cmake (found version "3.11.3") 
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /app/build
+[ 33%] Building CXX object CMakeFiles/polynest_auditor.dir/src/main.cpp.o
+[ 66%] Building CXX object CMakeFiles/polynest_auditor.dir/src/geometry.cpp.o
+[100%] Linking CXX executable polynest_auditor
+[100%] Built target polynest_auditor
+Solution applied successfully to /app/src/geometry.cpp

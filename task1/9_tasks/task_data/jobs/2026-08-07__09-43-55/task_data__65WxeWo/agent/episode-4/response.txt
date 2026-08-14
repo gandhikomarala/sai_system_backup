@@ -1,0 +1,10 @@
+{
+  "analysis": "All 3 tests pass. Let me do a final sanity check by running the function directly and inspecting outputs.",
+  "plan": "Run the module on the fixtures to /tmp and show the resulting summary/anomaly files.",
+  "commands": [
+    {
+      "keystrokes": "python3 -c \"from telemetry_linkage import link_telemetry_shards as l; l('fixtures/log_shards','/tmp/s.json','/tmp/a.json')\" && cat /tmp/s.json && cat /tmp/a.json\n",
+      "duration": 5
+    }
+  ]
+}

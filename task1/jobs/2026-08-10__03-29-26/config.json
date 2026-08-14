@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-08-10__03-29-26",
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "task_data"
+        }
+    ]
+}

@@ -1,0 +1,139 @@
+New Terminal Output:
+root@8938004b2e86:/app# sed -n '1,240p' telemetry_linkage.py
+import glob
+import gzip
+import json
+import os
+from collections import defaultdict
+
+def link_telemetry_shards(shards_dir: str, output_path: str, anomaly_report_path: str) -> None:
+    """Links pnpm telemetry log shards into session summaries with anomaly tracking."""
+    shard_files = sorted(glob.glob(os.path.join(shards_dir, "*.ndjson.gz")))
+
+    sessions = defaultdict(list)
+    anomalies = []
+    seen_events = set()
+
+    for shard in shard_files:
+        try:
+            with gzip.open(shard, "rt", encoding="utf-8") as f:
+                for line_no, line in enumerate(f, 1):
+                    line_str = line.strip()
+                    if not line_str:
+                        continue
+                    try:
+                        ev = json.loads(line_str)
+                    except (json.JSONDecodeError, ValueError) as e:
+                        anomalies.append({
+                            "shard": os.path.basename(shard),
+                            "line": line_no,
+                            "error": "malformed_ndjson",
+                            "raw": line_str[:100]
+                        })
+                        continue
+
+                    session_id = ev.get("session_id")
+                    stage = ev.get("stage")
+                    timestamp = ev.get("timestamp")
+
+                    if not session_id or not stage:
+                        anomalies.append({
+                            "shard": os.path.basename(shard),
+                            "line": line_no,
+                            "error": "missing_required_fields"
+                        })
+                        continue
+
+                    # Deduplication key
+                    ev_key = (session_id, stage, ev.get("package"), ev.get("script"), timestamp)
+                    if ev_key in seen_events:
+                        continue
+                    seen_events.add(ev_key)
+
+                    sessions[session_id].append(ev)
+        except Exception as exc:
+            anomalies.append({
+                "shard": os.path.basename(shard),
+                "error": f"file_read_error: {str(exc)}"
+            })
+
+    summaries = []
+    for s_id in sorted(sessions.keys()):
+        ev_list = sessions[s_id]
+        packages = set()
+        cache_hits = 0
+        timestamps = []
+        has_failed_lifecycle = False
+
+        for ev in ev_list:
+            ts = ev.get("timestamp")
+            if ts is not None:
+                timestamps.append(ts)
+
+            stage = ev.get("stage")
+            pkg = ev.get("package")
+
+            if stage == "resolve" and pkg:
+                packages.add(pkg)
+            elif stage == "cache_hit":
+                cache_hits += 1
+            elif stage == "lifecycle_end":
+                if ev.get("exit_code", 0) != 0:
+                    has_failed_lifecycle = True
+
+        pkg_count = len(packages)
+        cache_hit_rate = round(cache_hits / pkg_count, 4) if pkg_count > 0 else 0.0
+        duration = (max(timestamps) - min(timestamps)) if timestamps else 0
+        status = "FAILED" if has_failed_lifecycle else "SUCCESS"
+
+        summaries.append({
+            "session_id": s_id,
+            "package_count": pkg_count,
+            "cache_hit_rate": cache_hit_rate,
+            "total_duration_ms": duration,
+            "has_failed_lifecycle": has_failed_lifecycle,
+            "status": status
+        })
+
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(summaries, f, indent=2)
+
+    os.makedirs(os.path.dirname(os.path.abspath(anomaly_report_path)), exist_ok=True)
+    with open(anomaly_report_path, "w", encoding="utf-8") as f:
+        json.dump(anomalies, f, indent=2)
+root@8938004b2e86:/app# find . -maxdepth 3 -type f -printf '%p\n' | sort
+./__pycache__/telemetry_linkage.cpython-314.pyc
+./create_fixtures.py
+./fixtures/golden_summary.json
+./fixtures/log_shards/shard_01.ndjson.gz
+./fixtures/log_shards/shard_02.ndjson.gz
+./telemetry_linkage.py
+./tests/test_outputs.py
+root@8938004b2e86:/app# grep -R "link_telemetry_shards\|cache_hit_rate\|has_failed_lifecycle" -n . --exclude='*.gz'
+grep: ./__pycache__/telemetry_linkage.cpython-314.pyc: binary file matches
+./tests/test_outputs.py:17:from telemetry_linkage import link_telemetry_shards  # noqa: E402
+./tests/test_outputs.py:24:    """Verify that link_telemetry_shards reconstructs sessions matching the golden summary."""
+./tests/test_outputs.py:28:    link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)
+./tests/test_outputs.py:43:        assert act["cache_hit_rate"] == gold["cache_hit_rate"], f"Cache hit rate mismatch: {act} vs {gold}"
+./tests/test_outputs.py:44:        assert act["has_failed_lifecycle"] == gold["has_failed_lifecycle"], f"Failed lifecycle mismatch: {act} vs {gold}"
+./tests/test_outputs.py:53:    link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)
+./tests/test_outputs.py:64:    """Verify that a session with an exit code != 0 marks has_failed_lifecycle=True and status=FAILED."""
+./tests/test_outputs.py:68:    link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)
+./tests/test_outputs.py:74:    assert s2["has_failed_lifecycle"] is True
+./create_fixtures.py:40:        "cache_hit_rate": 0.5,
+./create_fixtures.py:42:        "has_failed_lifecycle": False,
+./create_fixtures.py:48:        "cache_hit_rate": 1.0,
+./create_fixtures.py:50:        "has_failed_lifecycle": True,
+./telemetry_linkage.py:7:def link_telemetry_shards(shards_dir: str, output_path: str, anomaly_report_path: str) -> None:
+./telemetry_linkage.py:64:        has_failed_lifecycle = False
+./telemetry_linkage.py:80:                    has_failed_lifecycle = True
+./telemetry_linkage.py:83:        cache_hit_rate = round(cache_hits / pkg_count, 4) if pkg_count > 0 else 0.0
+./telemetry_linkage.py:85:        status = "FAILED" if has_failed_lifecycle else "SUCCESS"
+./telemetry_linkage.py:90:            "cache_hit_rate": cache_hit_rate,
+./telemetry_linkage.py:92:            "has_failed_lifecycle": has_failed_lifecycle,
+./fixtures/golden_summary.json:5:    "cache_hit_rate": 0.5,
+./fixtures/golden_summary.json:7:    "has_failed_lifecycle": false,
+./fixtures/golden_summary.json:13:    "cache_hit_rate": 1.0,
+./fixtures/golden_summary.json:15:    "has_failed_lifecycle": true,
+root@8938004b2e86:/app#

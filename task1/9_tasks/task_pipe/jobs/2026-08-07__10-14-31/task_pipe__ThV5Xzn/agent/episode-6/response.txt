@@ -1,0 +1,15 @@
+{
+  "analysis": "Maven returned successfully with no errors, so the visible Java property test passes. Additional edge-case verification is still warranted because the task emphasizes deterministic ordering, deep trees, and avoiding deadlocks for token-budget edge cases.",
+  "plan": "Use a Python HTTP probe to validate raw response key ordering, exact nested lineage/depth, circuit-break cancellation, and overweight-key behavior. Then submit a 1,200-level empty nested plan to verify iterative scheduling/serialization does not starve or overflow. Finally inspect service logs and Surefire results.",
+  "commands": [
+    {
+      "keystrokes": "python3 - <<'PY'\nimport json, urllib.request\n\ndef post(plan, timeout=15):\n    req=urllib.request.Request('http://127.0.0.1:5000/v2/fanout', data=json.dumps(plan).encode(), headers={'Content-Type':'application/json'}, method='POST')\n    with urllib.request.urlopen(req, timeout=timeout) as r:\n        raw=r.read().decode()\n        return raw, json.loads(raw)\n\nplan={'max_concurrency':3,'keys':[{'key':'z_first','weight':2},{'key':'a_second','weight':1}], 'branches':{'outer':{'branches':{'inner':{'keys':['deep_key']}}},'breaker':{'error_policy':'circuit_break','keys':['err_stop','never_sent']}}}\nraw,obj=post(plan)\nassert raw.index('z_first') < raw.index('a_second'), raw\nassert list(obj['results']) == ['z_first','a_second']\ndeep=obj['branches']['outer']['branches']['inner']['results']['deep_key']\nassert deep['depth']==2 and deep['lineage']=='root -> outer -> inner', deep\nassert obj['branches']['breaker']['results']['never_sent']['status']=='cancelled'\n_,over=post({'max_concurrency':2,'keys':[{'key':'too_heavy','weight':3},'ok']})\nassert over['results']['too_heavy']['max_concurrency']==2\nassert over['results']['ok']['key']=='ok'\nprint('ordering, lineage, circuit-break, and overweight checks passed')\nPY\n",
+      "duration": 3.0
+    },
+    {
+      "keystrokes": "python3 - <<'PY'\nimport json, urllib.request\nroot={'max_concurrency':2}\nnode=root\nfor i in range(1200):\n    child={}\n    node['branches']={'b':child}\n    node=child\nnode['keys']=['bottom']\nreq=urllib.request.Request('http://127.0.0.1:5000/v2/fanout', data=json.dumps(root).encode(), headers={'Content-Type':'application/json'}, method='POST')\nwith urllib.request.urlopen(req, timeout=20) as response:\n    result=json.load(response)\nfor _ in range(1200):\n    result=result['branches']['b']\nassert result['results']['bottom']['depth']==1200\nprint('1200-level deep-plan check passed')\nPY\nprintf '\\n--- surefire ---\\n'; grep -R 'tests=\"\\|Failures' target/surefire-reports 2>/dev/null || true\nprintf '\\n--- logs ---\\n'; tail -n 15 /tmp/shard.log; tail -n 15 /tmp/gateway.log\n",
+      "duration": 8.0
+    }
+  ],
+  "task_complete": false
+}

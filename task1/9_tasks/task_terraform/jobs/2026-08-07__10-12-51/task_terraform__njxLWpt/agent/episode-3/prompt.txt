@@ -1,0 +1,214 @@
+New Terminal Output:
+
+maxdepth 3 -type f \( -name '*test*' -o -name '*expected*' -o -name '*snapshot*' -o -name 'README*' \) -print
+/usr/local/go/bin/go
+/usr/local/go/bin/go
+GOPATH=/go
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+root@0e93b26992ba:/app# nl -ba pkg/classifier/classifier.go | sed -n '1,110p'
+     1  package classifier
+     2
+     3  import (
+     4          "fmt"
+     5          "strings"
+     6
+     7          "paletteops-worker/pkg/tokenizer"
+     8  )
+     9
+    10  type Finding struct {
+    11          Severity     string
+    12          PolicyID     string
+    13          ResourceType string
+    14          ResourceID   string
+    15          Reason       string
+    16  }
+    17
+    18  func Classify(entries []tokenizer.LogEntry) []Finding {
+    19          var findings []Finding
+    20
+    21          for _, e := range entries {
+    22                  cfg := e.Config
+    23
+    24                  switch e.ResourceType {
+    25
+    26                  case "aws_s3_bucket_acl":
+    27                          if acl, _ := cfg["acl"].(string); acl == "public-read" || acl == "public-read-write" {
+    28                                  findings = append(findings, Finding{
+    29                                          Severity:     "CRITICAL",
+    30                                          PolicyID:     "PUBLIC_GALLERY_EXPOSURE",
+    31                                          ResourceType: e.ResourceType,
+    32                                          ResourceID:   e.ResourceID,
+    33                                          Reason:       fmt.Sprintf("Bucket ACL '%s' exposes proof gallery to the public", acl),
+    34                                  })
+    35                          }
+    36
+    37                  case "aws_s3_bucket_public_access_block":
+    38                          blockACLs, _ := cfg["block_public_acls"].(bool)
+    39                          blockPolicy, _ := cfg["block_public_policy"].(bool)
+    40                          ignoreACLs, _ := cfg["ignore_public_acls"].(bool)
+    41                          restrictBuckets, _ := cfg["restrict_public_buckets"].(bool)
+    42                          // FIX: ALL four must be false to be fully unprotected
+    43                          if !blockACLs && !blockPolicy && !ignoreACLs && !restrictBuckets {
+    44                                  findings = append(findings, Finding{
+    45                                          Severity:     "CRITICAL",
+    46                                          PolicyID:     "PUBLIC_GALLERY_EXPOSURE",
+    47                                          ResourceType: e.ResourceType,
+    48                                          ResourceID:   e.ResourceID,
+    49                                          Reason:       "Public access block settings are not fully enabled",
+    50                                  })
+    51                          }
+    52
+    53                  case "aws_s3_object":
+    54                          wmEnabled, _ := cfg["watermark_enabled"].(bool)
+    55                          wmOpacity, _ := cfg["watermark_opacity"].(float64)
+    56                          exportWM, _ := cfg["export_watermark"].(string)
+    57                          exportFmt, _ := cfg["export_format"].(string)
+    58                          if !wmEnabled || wmOpacity < 0.5 || exportWM == "none" || strings.HasPrefix(exportFmt, "raw") {
+    59                                  findings = append(findings, Finding{
+    60                                          Severity:     "HIGH",
+    61                                          PolicyID:     "UNWATERMARKED_EXPORT",
+    62                                          ResourceType: e.ResourceType,
+    63                                          ResourceID:   e.ResourceID,
+    64                                          Reason:       "Export object is missing watermark or has insecure format",
+    65                                  })
+    66                          }
+    67
+    68                  case "aws_cloudfront_distribution":
+    69                          if dcb, ok := cfg["default_cache_behavior"].(map[string]interface{}); ok {
+    70                                  pathPattern, _ := dcb["path_pattern"].(string)
+    71                                  defaultTTL, _ := dcb["default_ttl"].(float64)
+    72                                  fwdValues, _ := dcb["forwarded_values"].(map[string]interface{})
+    73                                  queryString, _ := fwdValues["query_string"].(bool)
+    74                                  isPreviewRoute := strings.HasPrefix(pathPattern, "/preview") || strings.HasPrefix(pathPattern, "/proof")
+    75                                  // FIX: >= 86400 (not strictly greater)
+    76                                  if isPreviewRoute && defaultTTL >= 86400 && !queryString {
+    77                                          findings = append(findings, Finding{
+    78         
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+ndings[i].PolicyID < findings[j].PolicyID
+    26                  }
+    27                  if findings[i].ResourceType != findings[j].ResourceType {
+    28                          return findings[i].ResourceType < findings[j].ResourceType
+    29                  }
+    30                  return findings[i].ResourceID < findings[j].ResourceID
+    31          })
+    32
+    33          var sb strings.Builder
+    34          sb.WriteString("=== PALETTEOPS TERRAFORM AUDIT REPORT ===\n")
+    35          sb.WriteString(fmt.Sprintf("FINDINGS COUNT: %d\n", len(findings)))
+    36          for _, f := range findings {
+    37                  sb.WriteString(fmt.Sprintf("[%s] %s | Resource: %s.%s | Reason: %s\n",
+    38                          f.Severity, f.PolicyID, f.ResourceType, f.ResourceID, f.Reason))
+    39          }
+    40          sb.WriteString("=== END REPORT ===\n")
+    41          return sb.String()
+    42  }
+root@0e93b26992ba:/app# nl -ba pkg/tokenizer/tokenizer.go; nl -ba main.go
+     1  package tokenizer
+     2
+     3  import (
+     4          "bufio"
+     5          "encoding/json"
+     6          "os"
+     7  )
+     8
+     9  type LogEntry struct {
+    10          Timestamp    string                 `json:"timestamp"`
+    11          ResourceType string                 `json:"resource_type"`
+    12          ResourceID   string                 `json:"resource_id"`
+    13          ChangeType   string                 `json:"change_type"`
+    14          Module       string                 `json:"module"`
+    15          Config       map[string]interface{} `json:"config"`
+    16  }
+    17
+    18  func ParsePlanLogs(path string) ([]LogEntry, error) {
+    19          data, err := os.ReadFile(path)
+    20          if err != nil {
+    21                  return nil, err
+    22          }
+    23          var entries []LogEntry
+    24          if err := json.Unmarshal(data, &entries); err != nil {
+    25                  return nil, err
+    26          }
+    27          return entries, nil
+    28  }
+    29
+    30  func ParseApplyLogs(path string) ([]LogEntry, error) {
+    31          f, err := os.Open(path)
+    32          if err != nil {
+    33                  return nil, err
+    34          }
+    35          defer f.Close()
+    36
+    37          var entries []LogEntry
+    38          scanner := bufio.NewScanner(f)
+    39          for scanner.Scan() {
+    40                  line := scanner.Text()
+    41                  if line == "" {
+    42                          continue
+    43                  }
+    44                  var e LogEntry
+    45                  if err := json.Unmarshal([]byte(line), &e); err != nil {
+    46                          continue
+    47                  }
+    48                  entries = append(entries, e)
+    49          }
+    50          return entries, scanner.Err()
+    51  }
+     1  package main
+     2
+     3  import (
+     4          "flag"
+     5          "fmt"
+     6          "os"
+     7
+     8          "paletteops-worker/pkg/classifier"
+     9          "paletteops-worker/pkg/reporter"
+    10          "paletteops-worker/pkg/tokenizer"
+    11  )
+    12
+    13  func main() {
+    14          corpusPath := flag.String("corpus", "/app/corpus/terraform_plan_logs.json", "Path to Terraform log corpus")
+    15          applyPath := flag.String("apply", "/app/corpus/terraform_apply_logs.ndjson", "Path to Terraform apply log corpus (NDJSON)")
+    16          outputPath := flag.String("output", "/tmp/remediation_snapshot.txt", "Path to write remediation snapshot")
+    17          flag.Parse()
+    18
+    19          planEntries, err := tokenizer.ParsePlanLogs(*corpusPath)
+    20          if err != nil {
+    21                  fmt.Fprintf(os.Stderr, "ERROR parsing plan logs: %v\n", err)
+    22                  os.Exit(1)
+    23          }
+    24
+    25          applyEntries, err := tokenizer.ParseApplyLogs(*applyPath)
+    26          if err != nil {
+    27                  fmt.Fprintf(os.Stderr, "ERROR parsing apply logs: %v\n", err)
+    28                  os.Exit(1)
+    29          }
+    30
+    31          allEntries := append(planEntries, applyEntries...)
+    32
+    33          findings := classifier.Classify(allEntries)
+    34
+    35          report := reporter.Render(findings)
+    36          fmt.Print(report)
+    37
+    38          if err := os.WriteFile(*outputPath, []byte(report), 0644); err != nil {
+    39                  fmt.Fprintf(os.Stderr, "ERROR writing output: %v\n", err)
+    40                  os.Exit(1)
+    41          }
+    42  }
+root@0e93b26992ba:/app# which apt-get curl wget gcc || true; cat /etc/os-release | head
+/usr/bin/apt-get
+/usr/bin/curl
+/usr/bin/wget
+/usr/bin/gcc
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+root@0e93b26992ba:/app#

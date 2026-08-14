@@ -1,0 +1,3 @@
+/mnt/c/Users/balas/OneDrive/Documents/task1/task_cmake/environment/app/build/CMakeFiles/polynest_auditor.dir
+/mnt/c/Users/balas/OneDrive/Documents/task1/task_cmake/environment/app/build/CMakeFiles/edit_cache.dir
+/mnt/c/Users/balas/OneDrive/Documents/task1/task_cmake/environment/app/build/CMakeFiles/rebuild_cache.dir

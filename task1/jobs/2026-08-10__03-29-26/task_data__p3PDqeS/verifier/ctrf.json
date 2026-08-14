@@ -1,0 +1,56 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 3,
+            "passed": 0,
+            "failed": 3,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1786332600.5526423,
+            "stop": 1786332600.7924984
+        },
+        "tests": [
+            {
+                "name": "tests/test_outputs.py::test_telemetry_linkage_execution",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.018597304999275366,
+                "start": 1786332600.6801214,
+                "stop": 1786332600.758788,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py",
+                "trace": "tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_telemetry_linkage_executi0')\n\n    def test_telemetry_linkage_execution(tmp_path):\n        \"\"\"Verify that link_telemetry_shards reconstructs sessions matching the golden summary.\"\"\"\n        out_json = str(tmp_path / \"summary.json\")\n        anomaly_json = str(tmp_path / \"anomalies.json\")\n    \n        link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)\n    \n        assert os.path.exists(out_json), f\"Output file missing at {out_json}\"\n        assert os.path.exists(anomaly_json), f\"Anomaly file missing at {anomaly_json}\"\n    \n        with open(out_json) as f:\n            actual_summary = json.load(f)\n    \n        with open(GOLDEN_PATH) as f:\n            golden_summary = json.load(f)\n    \n>       assert len(actual_summary) == len(golden_summary), f\"Expected {len(golden_summary)} sessions, got {len(actual_summary)}\"\nE       AssertionError: Expected 2 sessions, got 0\nE       assert 0 == 2\nE        +  where 0 = len([])\nE        +  and   2 = len([{'cache_hit_rate': 0.5, 'has_failed_lifecycle': False, 'package_count': 2, 'session_id': 'session_001', ...}, {'cache_hit_rate': 1.0, 'has_failed_lifecycle': True, 'package_count': 1, 'session_id': 'session_002', ...}])\n\ntests/test_outputs.py:39: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "tests/test_outputs.py::test_anomaly_report_generation",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.012394643001243821,
+                "start": 1786332600.7598927,
+                "stop": 1786332600.7786124,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py",
+                "trace": "tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_anomaly_report_generation0')\n\n    def test_anomaly_report_generation(tmp_path):\n        \"\"\"Verify that malformed/truncated NDJSON lines are correctly reported in anomaly_report.json.\"\"\"\n        out_json = str(tmp_path / \"summary.json\")\n        anomaly_json = str(tmp_path / \"anomalies.json\")\n    \n        link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)\n    \n        with open(anomaly_json) as f:\n            anomalies = json.load(f)\n    \n>       assert len(anomalies) > 0, \"Expected at least one malformed line anomaly\"\nE       AssertionError: Expected at least one malformed line anomaly\nE       assert 0 > 0\nE        +  where 0 = len([])\n\ntests/test_outputs.py:58: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "tests/test_outputs.py::test_failed_lifecycle_session",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.005537908002224867,
+                "start": 1786332600.7808707,
+                "stop": 1786332600.7921047,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py",
+                "trace": "tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_failed_lifecycle_session0')\n\n    def test_failed_lifecycle_session(tmp_path):\n        \"\"\"Verify that a session with an exit code != 0 marks has_failed_lifecycle=True and status=FAILED.\"\"\"\n        out_json = str(tmp_path / \"summary.json\")\n        anomaly_json = str(tmp_path / \"anomalies.json\")\n    \n        link_telemetry_shards(SHARDS_DIR, out_json, anomaly_json)\n    \n        with open(out_json) as f:\n            actual_summary = json.load(f)\n    \n>       s2 = next(s for s in actual_summary if s[\"session_id\"] == \"session_002\")\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       StopIteration\n\ntests/test_outputs.py:73: StopIteration",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "signers": {
+    "KEY-FINGERPRINT-SEC-01": {
+      "signer_name": "Gatehouse Security Team A",
+      "status": "active"
+    },
+    "KEY-FINGERPRINT-OLD-99": {
+      "signer_name": "Legacy Deprecated Key B",
+      "status": "revoked"
+    }
+  }
+}

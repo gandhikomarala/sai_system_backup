@@ -1,0 +1,27 @@
+New Terminal Output:
+
+root@d9893cb81821:/app# /app/build/polynest_auditor /app/docs/floorplan_spec.md /app/audit_report.json && cat /app/audit_report.json
+{
+  "polygons_analyzed": 4,
+  "summary": {
+    "boundary_id": "outer_shell",
+    "total_violations": 2,
+    "valid_zones": 1
+  },
+  "violations": [
+    {
+      "polygon_id": "zone_dup_vertex",
+      "violation_type": "duplicate_vertices",
+      "details": "Removed 1 duplicate consecutive vertex/vertices before analysis"
+    },
+    {
+      "polygon_id": "zone_spillover",
+      "violation_type": "outside_boundary",
+      "details": "Zone geometry extends outside boundary 'outer_shell'"
+    }
+  ]
+}
+root@d9893cb81821:/app# cd /app && python3 -m pytest tests/ -q 2>&1 | tail -20
+...                                                                      [100%]
+3 passed in 0.09s
+root@d9893cb81821:/app#

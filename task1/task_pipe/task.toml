@@ -1,0 +1,32 @@
+version = "2.0"
+name = "implement-bounded-fanout-maven"
+category = "Software"
+subcategory = "Systems"
+difficulty = "frontier"
+languages = [ "python", "java"]
+tags = [ "python", "java", "maven", "fanout", "concurrency", "http-api"]
+expert_time_estimate_hours = 2
+artifacts = [ "/app"]
+author_name = "anonymous"
+author_email = "anonymous@example.com"
+difficulty_explanation = "Requires handling bounded concurrency across nested JSON request trees, tree depth ordering, and partial shard error metadata preservation."
+solution_explanation = "Derives bounded worker pool with semaphore concurrency limits, depth-first response tree reconstruction, and structured error metadata embedding."
+verification_explanation = "Maven Java property test harness generates random nested JSON trees, validating bounded concurrency, branch ordering, and partial failure handling."
+relevant_experience = "Distributed systems, Java Maven property testing, Python HTTP API development."
+
+[package]
+name = "security-bench/task_pipe"
+
+[verifier]
+timeout_sec = 450.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+network_mode = "public"
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

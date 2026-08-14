@@ -1,0 +1,8 @@
+{
+  "analysis": "Starting fresh. Need to explore /app to understand the Go harness, the MLflow adapter, fixtures, and tests.",
+  "plan": "List files in /app, look at Go sources, fixtures, and any test scripts or mock server.",
+  "commands": [
+    {"keystrokes": "ls -la /app\n", "duration": 0.2},
+    {"keystrokes": "find /app -type f | head -100\n", "duration": 0.3}
+  ]
+}

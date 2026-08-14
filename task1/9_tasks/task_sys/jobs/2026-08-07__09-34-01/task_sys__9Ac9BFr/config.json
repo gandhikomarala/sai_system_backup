@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "."
+    },
+    "trial_name": "task_sys__9Ac9BFr",
+    "trials_dir": "jobs/2026-08-07__09-34-01",
+    "environment": {
+        "type": "docker",
+        "force_build": true
+    },
+    "job_id": "4efa54f3-057d-404b-8bdb-15f412c100d0"
+}

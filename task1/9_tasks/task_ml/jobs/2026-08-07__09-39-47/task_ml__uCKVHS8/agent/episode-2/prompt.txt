@@ -1,0 +1,215 @@
+New Terminal Output:
+
+root@d8a42c5ad0ff:/app# cat /app/main.go /app/go.mod
+package main
+
+import (
+        "bufio"
+        "encoding/json"
+        "fmt"
+        "log"
+        "os"
+
+        "eval-harness/pkg/harness"
+        "eval-harness/pkg/mlflow"
+)
+
+func main() {
+        mlflowURL := os.Getenv("MLFLOW_TRACKING_URI")
+        if mlflowURL == "" {
+                mlflowURL = "http://localhost:5000"
+        }
+
+        client := mlflow.NewClient(mlflowURL)
+        evalHarness := harness.New(client)
+
+        f, err := os.Open("api_fixtures/eval_requests.ndjson")
+        if err != nil {
+                log.Fatalf("Failed to open fixtures: %v", err)
+        }
+        defer f.Close()
+
+        scanner := bufio.NewScanner(f)
+        count := 0
+        for scanner.Scan() {
+                line := scanner.Text()
+                if line == "" {
+                        continue
+                }
+
+                var req harness.EvalRequest
+                if err := json.Unmarshal([]byte(line), &req); err != nil {
+                        log.Printf("Failed to parse line: %v", err)
+                        continue
+                }
+
+                if err := evalHarness.Process(req); err != nil {
+                        log.Printf("Failed to process request %s: %v", req.RunID, err)
+                } else {
+                        count++
+                }
+        }
+
+        if err := scanner.Err(); err != nil {
+                log.Fatalf("Error reading fixtures: %v", err)
+        }
+
+        fmt.Printf("Successfully processed %d evaluation requests\n", count)
+}
+module eval-harness
+
+go 1.22
+root@d8a42c5ad0ff:/app# cat /app/pkg/harness/harness.go
+package harness
+
+import (
+        "fmt"
+)
+
+// EvalRequest represents the legacy submission format
+type EvalRequest struct {
+        RunID     string             `json:"run_id"`
+        Timestamp interface{}        `json:"timestamp"`
+        Metrics   map[string]float64 `json:"metrics"`
+        Metadata  map[string]string  `json:"metadata"`
+}
+
+// Logger defines the interface for experiment tracking
+type Logger interface {
+        LogRun(req EvalRequest) error
+}
+
+type Harness struct {
+        logger Logger
+}
+
+func New(logger Logger) *Harness {
+        return &Harness{
+                logger: logger,
+        }
+}
+
+func (h *Harness) Process(req EvalRequest) error {
+        if req.RunID == "" {
+                return fmt.Errorf("missing run_id")
+        }
+
+        // Delegate to the tracking logger
+        return h.logger.LogRun(req)
+}
+root@d8a42c5ad0ff:/app# cat /app/pkg/mlflow/client.go
+package mlflow
+
+import (
+        "bytes"
+        "encoding/json"
+        "fmt"
+        "math"
+        "net/http"
+        "strings"
+
+        "eval-harness/pkg/harness"
+)
+
+type Client struct {
+        baseURL    string
+        httpClient *http.Client
+}
+
+func NewClient(url string) *Client {
+        return &Client{
+                baseURL:    url,
+                httpClient: &http.Client{},
+        }
+}
+
+type Metric struct {
+        Key       string  `json:"key"`
+        Value     float64 `json:"value"`
+        Timestamp int64   `json:"timestamp"`
+}
+
+type logRequest struct {
+        RunID   string   `json:"run_id"`
+        Metrics []Metric `json:"metrics,omitempty"`
+        Tags    []Tag    `json:"tags,omitempty"`
+}
+
+type Tag struct {
+        Key   string `json:"key"`
+        Value string `json:"value"`
+}
+
+func (c *Client) LogRun(req harness.EvalRequest) error {
+        var tags []Tag
+        for k, v := range req.Metadata {
+                // Filter out internal metadata
+                if strings.HasPrefix(k, "_") {
+                        continue
+                }
+                tags = append(tags, Tag{
+                        Key:   k,
+                        Value: v,
+                })
+        }
+
+        // Parse mixed radix timestamp safely
+        var tsMs int64
+        switch v := req.Timestamp.(type) {
+        case float64:
+                // json.Unmarshal parses all numbers to float64 for interface{}
+                if v < 1000000000000 {
+                        tsMs = int64(math.Round(v * 1000))
+                } else {
+                        tsMs = int64(v)
+                }
+        }
+
+        var metrics []Metric
+        for k, v := range req.Metrics {
+                metrics = append(metrics, Metric{
+                        Key:       k,
+                        Value:     v,
+                        Timestamp: tsMs,
+                })
+        }
+
+        payload := logRequest{
+                RunID:   req.RunID,
+                Metrics: metrics,
+                Tags:    tags,
+        }
+
+        data, err := json.Marshal(payload)
+        if err != nil {
+                return fmt.Errorf("failed to marshal payload: %w", err)
+        }
+
+        url := fmt.Sprintf("%s/api/2.0/mlflow/runs/log-batch", c.baseURL)
+
+        httpReq, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(data))
+        if err != nil {
+                return fmt.Errorf("failed to create request: %w", err)
+        }
+        httpReq.Header.Set("Content-Type", "application/json")
+
+        resp, err := c.httpClient.Do(httpReq)
+        if err != nil {
+                return fmt.Errorf("http error: %w", err)
+        }
+        defer resp.Body.Close()
+
+        if resp.StatusCode >= 400 {
+                return fmt.Errorf("mlflow api rejected request with status: %d", resp.StatusCode)
+        }
+
+        return nil
+}
+root@d8a42c5ad0ff:/app# head -3 /app/api_fixtures/eval_requests.ndjson; wc -l /app/api_fixtures/eval_requests.ndjson
+{"run_id": "run-001", "timestamp": 1690000000000, "metrics": {"accuracy": 0.95, "loss": 0.05}, "metadata": {"model_version": "v1.2", "dataset": "test-2023", "_w
+orker_id": "w-1234"}}
+{"run_id": "run-002", "timestamp": 1690000010, "metrics": {"accuracy": 0.92, "loss": 0.08}, "metadata": {"model_version": "v1.3", "dataset": "test-2023", "exper
+iment": "tuning", "_internal_retry": "1"}}
+{"run_id": "run-003", "timestamp": 1690000020.123, "metrics": {"accuracy": 0.96}, "metadata": {"model_version": "v1.4", "_stage": "pre-prod"}}
+3 /app/api_fixtures/eval_requests.ndjson
+root@d8a42c5ad0ff:/app#

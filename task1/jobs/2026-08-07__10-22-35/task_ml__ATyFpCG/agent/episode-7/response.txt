@@ -1,0 +1,7 @@
+{
+  "analysis": "Go toolchain lives at /usr/local/go. Add to PATH.",
+  "plan": "Export PATH and check go version.",
+  "commands": [
+    {"keystrokes": "export PATH=$PATH:/usr/local/go/bin:/go/bin; go version\n", "duration": 3}
+  ]
+}

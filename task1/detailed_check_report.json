@@ -1,0 +1,155 @@
+[
+  {
+    "folder": "task_ml",
+    "task_name": "security-bench/task_ml",
+    "category": "ML",
+    "difficulty": "frontier",
+    "all_files_present": true,
+    "files": {
+      "task.toml": true,
+      "instruction.md": true,
+      "README.md": true,
+      "environment/Dockerfile": true,
+      "solution/solve.sh": true,
+      "tests/Dockerfile": true,
+      "tests/test.sh": true,
+      "tests/test_outputs.py": true
+    }
+  },
+  {
+    "folder": "task_terraform",
+    "task_name": "security-bench/task_terraform",
+    "category": "Security",
+    "difficulty": "frontier",
+    "all_files_present": true,
+    "files": {
+      "task.toml": true,
+      "instruction.md": true,
+      "README.md": true,
+      "environment/Dockerfile": true,
+      "solution/solve.sh": true,
+      "tests/Dockerfile": true,
+      "tests/test.sh": true,
+      "tests/test_outputs.py": true
+    }
+  },
+  {
+    "folder": "task4_agent",
+    "task_name": "security-bench/task4_agent",
+    "category": "Security",
+    "difficulty": "frontier",
+    "all_files_present": true,
+    "files": {
+      "task.toml": true,
+      "instruction.md": true,
+      "README.md": true,
+      "environment/Dockerfile": true,
+      "solution/solve.sh": true,
+      "tests/Dockerfile": true,
+      "tests/test.sh": true,
+      "tests/test_outputs.py": true
+    }
+  },
+  {
+    "folder": "task_soft",
+    "task_name": "security-bench/task_soft",
+    "category": "Software",
+    "difficulty": "frontier",
+    "all_files_present": true,
+    "files": {
+      "task.toml": true,
+      "instruction.md": true,
+      "README.md": true,
+      "environment/Dockerfile": true,
+      "solution/solve.sh": true,
+      "tests/Dockerfile": true,
+      "tests/test.sh": true,
+      "tests/test_outputs.py": true
+    }
+  },
+  {
+    "folder": "task_pipe",
+    "task_name": "security-bench/task_pipe",
+    "category": "Software",
+    "difficulty": "frontier",
+    "all_files_present": true,
+    "files": {
+      "task.toml": true,
+      "instruction.md": true,
+      "README.md": true,
+      "environment/Dockerfile": true,
+      "solution/solve.sh": true,
+      "tests/Dockerfile": true,
+      "tests/test.sh": true,
+      "tests/test_outputs.py": true
+    }
+  },
+  {
+    "folder": "task_sys",
+    "task_name": "reconcile-homebrew-formula-deps-git-tags-c",
+    "category": "Software",
+    "difficulty": "frontier",
+    "all_files_present": true,
+    "files": {
+      "task.toml": true,
+      "instruction.md": true,
+      "README.md": true,
+      "environment/Dockerfile": true,
+      "solution/solve.sh": true,
+      "tests/Dockerfile": true,
+      "tests/test.sh": true,
+      "tests/test_outputs.py": true
+    }
+  },
+  {
+    "folder": "task_data",
+    "task_name": "recover-pnpm-ndjson-telemetry-python-linkage",
+    "category": "Software",
+    "difficulty": "frontier",
+    "all_files_present": true,
+    "files": {
+      "task.toml": true,
+      "instruction.md": true,
+      "README.md": true,
+      "environment/Dockerfile": true,
+      "solution/solve.sh": true,
+      "tests/Dockerfile": true,
+      "tests/test.sh": true,
+      "tests/test_outputs.py": true
+    }
+  },
+  {
+    "folder": "task_doc",
+    "task_name": "recover-polars-backed-log-storage-engine",
+    "category": "Software",
+    "difficulty": "frontier",
+    "all_files_present": true,
+    "files": {
+      "task.toml": true,
+      "instruction.md": true,
+      "README.md": true,
+      "environment/Dockerfile": true,
+      "solution/solve.sh": true,
+      "tests/Dockerfile": true,
+      "tests/test.sh": true,
+      "tests/test_outputs.py": true
+    }
+  },
+  {
+    "folder": "task_cmake",
+    "task_name": "repair-cmake-cpp-polygon-nesting-audit-pipeline",
+    "category": "Software",
+    "difficulty": "frontier",
+    "all_files_present": true,
+    "files": {
+      "task.toml": true,
+      "instruction.md": true,
+      "README.md": true,
+      "environment/Dockerfile": true,
+      "solution/solve.sh": true,
+      "tests/Dockerfile": true,
+      "tests/test.sh": true,
+      "tests/test_outputs.py": true
+    }
+  }
+]

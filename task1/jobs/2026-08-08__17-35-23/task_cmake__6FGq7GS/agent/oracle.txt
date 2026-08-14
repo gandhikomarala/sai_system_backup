@@ -1,0 +1,2 @@
+CMake Error: The current CMakeCache.txt directory /app/build/CMakeCache.txt is different than the directory /mnt/c/Users/balas/OneDrive/Documents/task1/task_cmake/environment/app/build where CMakeCache.txt was created. This may result in binaries being created in the wrong place. If you are not sure, reedit the CMakeCache.txt
+CMake Error: The source "/app/CMakeLists.txt" does not match the source "/mnt/c/Users/balas/OneDrive/Documents/task1/task_cmake/environment/app/CMakeLists.txt" used to generate cache.  Re-run cmake with a different source directory.

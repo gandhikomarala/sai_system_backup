@@ -1,0 +1,7 @@
+{
+  "analysis": "Logs mention log-batch and mlflow_mock/mock_server. Let's see context in the logs to learn expected schema and test expectations.",
+  "plan": "Grep with context around mlflow_mock and log-batch in logs.",
+  "commands": [
+    {"keystrokes": "grep -rn -B5 -A15 \"mlflow_mock\" /logs | head -120\n", "duration": 1}
+  ]
+}

@@ -1,0 +1,177 @@
+New Terminal Output:
+
+root@d9893cb81821:/app# cat /app/CMakeLists.txt; echo ===; cat /app/src/geometry.hpp
+cmake_minimum_required(VERSION 3.16)
+project(polynest_auditor CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(nlohmann_json REQUIRED)
+
+add_executable(polynest_auditor
+    src/main.cpp
+    src/geometry.cpp
+)
+
+target_include_directories(polynest_auditor PRIVATE src)
+target_link_libraries(polynest_auditor PRIVATE nlohmann_json::nlohmann_json)
+===
+#ifndef GEOMETRY_HPP
+#define GEOMETRY_HPP
+
+#include <string>
+#include <vector>
+#include <nlohmann/json.hpp>
+
+struct Point {
+    double x;
+    double y;
+};
+
+struct Polygon {
+    std::string id;
+    std::string role; // "boundary" or "zone"
+    std::vector<Point> vertices;
+};
+
+struct Violation {
+    std::string polygon_id;
+    std::string violation_type;
+    std::string details;
+};
+
+struct AuditReport {
+    int polygons_analyzed = 0;
+    std::string boundary_id;
+    int total_violations = 0;
+    int valid_zones = 0;
+    std::vector<Violation> violations;
+};
+
+std::string extract_json_block(const std::string& markdown_content);
+std::vector<Polygon> parse_polygons(const std::string& json_str);
+AuditReport run_audit(const std::vector<Polygon>& polygons);
+void save_report(const AuditReport& report, const std::string& output_path);
+
+#endif // GEOMETRY_HPP
+root@d9893cb81821:/app# cat -n /app/src/geometry.cpp
+     1  #include "geometry.hpp"
+     2  #include <fstream>
+     3  #include <iostream>
+     4  #include <sstream>
+     5  #include <algorithm>
+     6  #include <cmath>
+     7
+     8  std::string extract_json_block(const std::string& markdown_content) {
+     9      size_t start = markdown_content.find("```json");
+    10      if (start == std::string::npos) return "";
+    11      start += 7;
+    12      size_t end = markdown_content.find("```", start);
+    13      if (end == std::string::npos) return "";
+    14      return markdown_content.substr(start, end - start);
+    15  }
+    16
+    17  std::vector<Polygon> parse_polygons(const std::string& json_str) {
+    18      std::vector<Polygon> result;
+    19      auto j = nlohmann::json::parse(json_str);
+    20      for (const auto& item : j["polygons"]) {
+    21          Polygon p;
+    22          p.id = item["id"].get<std::string>();
+    23          p.role = item["role"].get<std::string>();
+    24          for (const auto& v : item["vertices"]) {
+    25              p.vertices.push_back({v[0].get<double>(), v[1].get<double>()});
+    26          }
+    27          result.push_back(p);
+    28      }
+    29      return result;
+    30  }
+    31
+    32  AuditReport run_audit(const std::vector<Polygon>& polygons) {
+    33      AuditReport report;
+    34      report.polygons_analyzed = static_cast<int>(polygons.size());
+    35
+    36      const Polygon* boundary = nullptr;
+    37      for (const auto& p : polygons) {
+    38          if (p.role == "boundary") {
+    39              boundary = &p;
+    40              report.boundary_id = p.id;
+    41              break;
+    42          }
+    43      }
+    44
+    45      std::vector<Violation> violations;
+    46      int valid_zones = 0;
+    47
+    48      for (const auto& poly : polygons) {
+    49          if (poly.role == "boundary") continue;
+    50
+    51          bool has_violation = false;
+    52          std::vector<Point> cleaned;
+    53
+    54          // 1. Check duplicate consecutive vertices
+    55          for (size_t i = 0; i < poly.vertices.size(); ++i) {
+    56              if (i > 0 && std::abs(poly.vertices[i].x - poly.vertices[i - 1].x) < 1e-6 &&
+    57                  std::abs(poly.vertices[i].y - poly.vertices[i - 1].y) < 1e-6) {
+    58                  violations.push_back({poly.id, "duplicate_vertices", "Consecutive duplicate vertex found and removed"});
+    59                  has_violation = true;
+    60              } else {
+    61                  cleaned.push_back(poly.vertices[i]);
+    62              }
+    63          }
+    64
+    65          // 2. Check boundary containment
+    66          if (boundary) {
+    67              bool spill = false;
+    68              for (const auto& pt : cleaned) {
+    69                  if (pt.x < 0.0 || pt.x > 100.0 || pt.y < 0.0 || pt.y > 100.0) {
+    70                      spill = true;
+    71                      break;
+    72                  }
+    73              }
+    74              if (spill) {
+    75                  violations.push_back({poly.id, "outside_boundary", "Zone vertices extend outside outer boundary limits"});
+    76                  has_violation = true;
+    77              }
+    78          }
+    79
+    80          if (!has_violation) {
+    81              valid_zones++;
+    82          }
+    83      }
+    84
+    85      // Sort violations deterministically by polygon_id then violation_type
+    86      std::sort(violations.begin(), violations.end(), [](const Violation& a, const Violation& b) {
+    87          if (a.polygon_id != b.polygon_id) return a.polygon_id < b.polygon_id;
+    88          return a.violation_type < b.violation_type;
+    89      });
+    90
+    91      report.violations = violations;
+    92      report.total_violations = static_cast<int>(violations.size());
+    93      report.valid_zones = valid_zones;
+    94
+    95      return report;
+    96  }
+    97
+    98  void save_report(const AuditReport& report, const std::string& output_path) {
+    99      nlohmann::json j;
+   100      j["polygons_analyzed"] = report.polygons_analyzed;
+   101      j["summary"] = {
+   102          {"boundary_id", report.boundary_id},
+   103          {"total_violations", report.total_violations},
+   104          {"valid_zones", report.valid_zones}
+   105      };
+   106
+   107      j["violations"] = nlohmann::json::array();
+   108      for (const auto& v : report.violations) {
+   109          j["violations"].push_back({
+   110              {"polygon_id", v.polygon_id},
+   111              {"violation_type", v.violation_type},
+   112              {"details", v.details}
+   113          });
+   114      }
+   115
+   116      std::ofstream out(output_path);
+   117      out << j.dump(2) << std::endl;
+   118  }
+root@d9893cb81821:/app#

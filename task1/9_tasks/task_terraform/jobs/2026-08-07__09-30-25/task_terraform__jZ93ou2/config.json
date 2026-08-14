@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "."
+    },
+    "trial_name": "task_terraform__jZ93ou2",
+    "trials_dir": "jobs/2026-08-07__09-30-25",
+    "environment": {
+        "type": "docker",
+        "force_build": true
+    },
+    "job_id": "5d4a305e-5e08-405b-b7fc-81cc25699617"
+}

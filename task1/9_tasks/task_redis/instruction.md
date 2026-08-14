@@ -1,0 +1,8 @@
+A multi-tenant e-commerce storefront crashed during a database migration, corrupting its Redis hydration cache. You must restore the frontend boot cache using the damaged AOF dump (/app/data/dump.aof) and the production SQLite database (/app/data/seed.db).
+
+The recovery utility in /app/src/bootcache must process the input artifacts and generate a deterministic hydration cache manifest at /app/output/cache_manifest.json:
+- RESP Protocol Streaming: Parse /app/data/dump.aof, supporting Redis SET, HSET, HMSET, ZADD, and PEXPIREAT commands. The parser must handle corrupted frame headers, truncated bulk strings, null-byte payloads, and invalid stream offsets by resynchronizing at valid framing markers.
+- Relational SQL Hydration Engine: Query /app/data/seed.db to reconstruct nested navigation category hierarchies from nav_categories and category_hierarchy, resolve multi-tenant variant overrides from tenant_config and variant_overrides, and load feature_flags.
+- Cache Reconciliation & Invariants: Merge AOF and SQL data. SQL master records override nav:v2:* and flag:v2:* keys. Filter out expired AOF keys based on PEXPIREAT timestamps against reference epoch 1770000000000. Reconstruct missing component hydration structures (hydration:v2:*) by computing recursive component tree hashes and applying active tenant variant rules.
+
+The CLI command boot-cache-recover --aof /app/data/dump.aof --db /app/data/seed.db --output /app/output/cache_manifest.json must serialize the reconciled cache into /app/output/cache_manifest.json with keys sorted lexicographically, formatted with a SHA-256 root checksum and metadata header. All pytest unit tests in /app/tests must pass.

@@ -1,0 +1,171 @@
+Previous response had warnings:
+WARNINGS: - Extra text detected before JSON object
+
+New Terminal Output:
+
+root@79743a1479d5:/app# cat >> src/server.c <<'EOF'
+>
+> /* ---------- glob matching (supports * and ?) ---------- */
+> static int glob_match(const char *pat, const char *str) {
+>     if (!pat || !str) return 0;
+>     if (*pat == '\0') return *str == '\0';
+>     if (*pat == '*') {
+>         while (*(pat + 1) == '*') pat++;
+>         for (const char *s = str; ; s++) {
+>             if (glob_match(pat + 1, s)) return 1;
+>             if (*s == '\0') return 0;
+>         }
+>     }
+>     if (*str == '\0') return 0;
+>     if (*pat == '?' || *pat == *str) return glob_match(pat + 1, str + 1);
+>     return 0;
+> }
+>
+> /* ---------- object member iteration ---------- */
+> /* p points just after '{' or after a ','. Returns 1 when a member was read. */
+> static int obj_iter(const char **pp, char **key, const char **val) {
+>     const char *p = skip_ws(*pp);
+>     if (*p == ',') p = skip_ws(p + 1);
+>     if (*p == '}' || *p == '\0') return 0;
+>     const char *kp = p;
+>     char *k = parse_json_string(&kp);
+>     if (!k) return 0;
+>     p = skip_ws(kp);
+>     if (*p != ':') { free(k); return 0; }
+>     p = skip_ws(p + 1);
+>     *key = k;
+>     *val = p;
+>     *pp = skip_json_value(p);
+>     return 1;
+> }
+>
+> static char *read_file(const char *path) {
+>     FILE *f = fopen(path, "rb");
+>     if (!f) return NULL;
+>     fseek(f, 0, SEEK_END);
+>     long sz = ftell(f);
+>     if (sz < 0) { fclose(f); return NULL; }
+>     fseek(f, 0, SEEK_SET);
+>     char *buf = malloc((size_t)sz + 1);
+>     if (!buf) { fclose(f); return NULL; }
+>     size_t rd = fread(buf, 1, (size_t)sz, f);
+>     buf[rd] = '\0';
+>     fclose(f);
+>     return buf;
+> }
+> EOF
+root@79743a1479d5:/app# cat >> src/server.c <<'EOF'
+>
+> /* ---------- schema driven compose validation ---------- */
+> /* Collect the strings of a JSON array of strings into out (max n). */
+> static int array_strings(const char *arr, char out[][64], int n) {
+>     const char *p = skip_ws(arr);
+>     if (*p != '[') return 0;
+>     p++;
+>     int c = 0;
+>     while (1) {
+>         p = skip_ws(p);
+>         if (*p == ']' || *p == '\0') break;
+>         if (*p == '"') {
+>             const char *q = p;
+>             char *s = parse_json_string(&q);
+>             if (s) {
+>                 if (c < n) { snprintf(out[c], 64, "%s", s); c++; }
+>                 free(s);
+>             }
+>             p = q;
+>         } else {
+>             p = skip_json_value(p);
+>         }
+>         p = skip_ws(p);
+>         if (*p == ',') p++;
+>     }
+>     return c;
+> }
+>
+> static int validate_compose(const char *manifest, const char *schema,
+>                            err_list *errs, char images[][256], int max_images,
+>                            int *image_count) {
+>     *image_count = 0;
+>     if (!manifest) {
+>         err_add(errs, "Compose manifest missing from request payload");
+>         return 0;
+>     }
+>     const char *m = skip_ws(manifest);
+>     if (*m != '{') {
+>         err_add(errs, "Compose manifest schema validation failed: manifest is not a JSON object");
+>         return 0;
+>     }
+>     int ok = 1;
+>     char required[16][64];
+>     int nreq = 0;
+>     const char *svc_required_arr = NULL;
+>     if (schema) {
+>         const char *req = find_key(schema, "required");
+>         if (req) nreq = array_strings(req, required, 16);
+>         const char *props = find_key(schema, "properties");
+>         if (props) {
+>             const char *svcs = find_key(props, "services");
+>             if (svcs) {
+>                 const char *addl = find_key(svcs, "additionalProperties");
+>                 if (addl) svc_required_arr = find_key(addl, "required");
+>             }
+>         }
+>     }
+>     if (nreq == 0) { snprintf(required[0], 64, "version"); snprintf(required[1], 64, "services"); nreq = 2; }
+>
+>     for (int i = 0; i < nreq; i++) {
+>         if (!find_key(manifest, required[i])) {
+>             char buf[ERR_LEN];
+>             snprintf(buf, ERR_LEN, "Compose schema validation failed: missing required property '%s'", required[i]);
+>             err_add(errs, buf);
+>             ok = 0;
+>         }
+>     }
+>
+>     const char *services = find_key(manifest, "services");
+>     if (services) {
+>         const char *sp = skip_ws(services);
+>         if (*sp != '{') {
+>             err_add(errs, "Compose schema validation failed: 'services' must be an object");
+>             ok = 0;
+>         } else {
+>             const char *p = sp + 1;
+>             int nsvc = 0;
+>             char *key = NULL;
+>             const char *val = NULL;
+>             while (obj_iter(&p, &key, &val)) {
+>                 nsvc++;
+>                 char svc_req[8][64];
+>                 int nsr = 0;
+>                 if (svc_required_arr) nsr = array_strings(svc_required_arr, svc_req, 8);
+>                 if (nsr == 0) { snprintf(svc_req[0], 64, "image"); nsr = 1; }
+>                 for (int i = 0; i < nsr; i++) {
+>                     if (!find_key(val, svc_req[i])) {
+>                         char buf[ERR_LEN];
+>                         snprintf(buf, ERR_LEN, "Compose schema validation failed: service '%s' missing required property '%s'", key, svc_req[i]);
+>                         err_add(errs, buf);
+>                         ok = 0;
+>                     }
+>                 }
+>                 char *img = json_get_string(val, "image");
+>                 if (img) {
+>                     if (*image_count < max_images) {
+>                         snprintf(images[*image_count], 256, "%s", img);
+>                         (*image_count)++;
+>                     }
+>                     free(img);
+>                 }
+>                 free(key);
+>                 key = NULL;
+>             }
+>             if (nsvc == 0) {
+>                 err_add(errs, "Compose schema validation failed: 'services' must define at least one service");
+>                 ok = 0;
+>             }
+>         }
+>     }
+>     return ok;
+> }
+> EOF
+root@79743a1479d5:/app#

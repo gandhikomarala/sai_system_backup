@@ -1,0 +1,52 @@
+New Terminal Output:
+
+root@d9893cb81821:/app# python3 - << 'EOF'
+> import re
+> p='/app/src/geometry.cpp'
+> s=open(p).read()
+> old='''        if (interior_dups > 0 || closing_dups > 0) {
+>             int total = interior_dups + closing_dups;
+>             violations.push_back({poly.id, "duplicate_vertices",
+>                                   "Removed " + std::to_string(total) +
+>                                       " duplicate consecutive vertex/vertices before analysis"});
+>             has_violation = true;
+>         }'''
+> new='''        (void)closing_dups; // an explicit closing vertex is normalized, not a violation
+>         if (interior_dups > 0) {
+>             violations.push_back({poly.id, "duplicate_vertices",
+>                                   "Removed " + std::to_string(interior_dups) +
+>                                       " duplicate consecutive vertex/vertices before analysis"});
+>             has_violation = true;
+>         }'''
+> assert old in s
+> s=s.replace(old,new)
+> open(p,'w').write(s)
+> print('patched')
+> EOF
+patched
+root@d9893cb81821:/app# cmake --build /app/build 2>&1 | tail -5
+[ 33%] Building CXX object CMakeFiles/polynest_auditor.dir/src/geometry.cpp.o
+[ 66%] Linking CXX executable polynest_auditor
+[100%] Built target polynest_auditor
+root@d9893cb81821:/app# /app/build/polynest_auditor /tmp/edge.md /tmp/edge.json && cat /tmp/edge.json
+{
+  "polygons_analyzed": 5,
+  "summary": {
+    "boundary_id": "b",
+    "total_violations": 2,
+    "valid_zones": 2
+  },
+  "violations": [
+    {
+      "polygon_id": "bowtie",
+      "violation_type": "self_intersection",
+      "details": "Polygon edges intersect each other, producing a non-simple ring"
+    },
+    {
+      "polygon_id": "flush",
+      "violation_type": "collinear_edge_spill",
+      "details": "Zone edge lies collinear with and overlaps a boundary edge"
+    }
+  ]
+}
+root@d9893cb81821:/app#

@@ -1,0 +1,28 @@
+New Terminal Output:
+
+root@d8a42c5ad0ff:/app# cat -A /app/pkg/mlflow/client.go | head -20
+package mlflow$
+$
+import ($
+"bytes"$
+"encoding/json"$
+"fmt"$
+"io"$
+"math"$
+"net/http"$
+"sort"$
+"strconv"$
+"strings"$
+"time"$
+$
+"eval-harness/pkg/harness"$
+)$
+$
+type Client struct {$
+baseURL    string$
+httpClient *http.Client$
+root@d8a42c5ad0ff:/app# grep -n 'api_fixtures' /app/pkg/mlflow/client.go | head
+root@d8a42c5ad0ff:/app# which go python3; go version
+/usr/bin/python3
+bash: go: command not found
+root@d8a42c5ad0ff:/app#

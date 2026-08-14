@@ -1,0 +1,29 @@
+New Terminal Output:
+
+root@106f9411df93:/app# python3 -c "from telemetry_linkage import link_telemetry_shards as l; l('fixtures/log_shards','/tmp/s.json','/tmp/a.json')" && cat /tmp/
+s.json && cat /tmp/a.json
+[
+  {
+    "session_id": "session_001",
+    "package_count": 2,
+    "cache_hit_rate": 0.5,
+    "total_duration_ms": 400,
+    "has_failed_lifecycle": false,
+    "status": "SUCCESS"
+  },
+  {
+    "session_id": "session_002",
+    "package_count": 1,
+    "cache_hit_rate": 1.0,
+    "total_duration_ms": 100,
+    "has_failed_lifecycle": true,
+    "status": "FAILED"
+  }
+][
+  {
+    "shard": "shard_02.ndjson.gz",
+    "line": 8,
+    "error": "malformed_ndjson",
+    "raw": "{\"session_id\": \"session_003\", \"stage\": \"resolv"
+  }
+]root@106f9411df93:/app#

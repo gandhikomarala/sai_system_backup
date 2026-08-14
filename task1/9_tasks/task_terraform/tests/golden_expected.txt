@@ -1,0 +1,9 @@
+=== PALETTEOPS TERRAFORM AUDIT REPORT ===
+FINDINGS COUNT: 6
+[CRITICAL] PUBLIC_GALLERY_EXPOSURE | Resource: aws_s3_bucket_acl.paletteops-poster-proofs-pub-v2-acl | Reason: Bucket ACL 'public-read' exposes proof gallery to the public
+[CRITICAL] PUBLIC_GALLERY_EXPOSURE | Resource: aws_s3_bucket_public_access_block.paletteops-pub-gallery-access-block | Reason: Public access block settings are not fully enabled
+[HIGH] BROAD_CDN_CACHE | Resource: aws_cloudfront_distribution.paletteops-preview-cdn-v3 | Reason: Dynamic route /preview/* has excessive default_ttl=86400 with query_string forwarding disabled
+[HIGH] UNWATERMARKED_EXPORT | Resource: aws_s3_object.paletteops-export-staging-watermark-config | Reason: Export object is missing watermark or has insecure format
+[HIGH] UNWATERMARKED_EXPORT | Resource: aws_s3_object.paletteops-gallery-export-config | Reason: Export object is missing watermark or has insecure format
+[MEDIUM] MISSING_RETENTION_LIMIT | Resource: aws_s3_bucket_lifecycle_configuration.paletteops-pub-gallery-lifecycle | Reason: Lifecycle rule 'expire-proofs' has missing or excessive retention (status=Disabled, expiration_days=0, noncurrent_days=180)
+=== END REPORT ===

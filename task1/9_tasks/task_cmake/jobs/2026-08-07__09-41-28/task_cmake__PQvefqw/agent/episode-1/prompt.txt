@@ -1,0 +1,52 @@
+New Terminal Output:
+root@d9893cb81821:/app# ls -la /app
+total 32
+drwxr-xr-x 1 root root 4096 Aug  7 09:36 .
+drwxr-xr-x 1 root root 4096 Aug  7 09:41 ..
+-rwxrwxrwx 1 root root  377 Aug  5 05:38 CMakeLists.txt
+drwxrwxrwx 3 root root 4096 Aug  7 09:21 build
+drwxrwxrwx 2 root root 4096 Aug  5 05:38 docs
+drwxrwxrwx 2 root root 4096 Aug  5 05:38 schemas
+drwxrwxrwx 2 root root 4096 Aug  5 05:38 src
+drwxrwxrwx 2 root root 4096 Aug  7 09:36 tests
+root@d9893cb81821:/app# find /app -type f -not -path '*/.git/*' | head -50
+/app/build/Makefile
+/app/build/CMakeFiles/CMakeDirectoryInformation.cmake
+/app/build/CMakeFiles/TargetDirectories.txt
+/app/build/CMakeFiles/4.2.3/CMakeDetermineCompilerABI_CXX.bin
+/app/build/CMakeFiles/4.2.3/CompilerIdCXX/a.out
+/app/build/CMakeFiles/4.2.3/CompilerIdCXX/CMakeCXXCompilerId.cpp
+/app/build/CMakeFiles/4.2.3/CMakeCXXCompiler.cmake
+/app/build/CMakeFiles/4.2.3/CMakeSystem.cmake
+/app/build/CMakeFiles/InstallScripts.json
+/app/build/CMakeFiles/polynest_auditor.dir/compiler_depend.ts
+/app/build/CMakeFiles/polynest_auditor.dir/compiler_depend.internal
+/app/build/CMakeFiles/polynest_auditor.dir/flags.make
+/app/build/CMakeFiles/polynest_auditor.dir/link.txt
+/app/build/CMakeFiles/polynest_auditor.dir/src/main.cpp.o.d
+/app/build/CMakeFiles/polynest_auditor.dir/src/geometry.cpp.o.d
+/app/build/CMakeFiles/polynest_auditor.dir/src/main.cpp.o
+/app/build/CMakeFiles/polynest_auditor.dir/src/geometry.cpp.o
+/app/build/CMakeFiles/polynest_auditor.dir/depend.make
+/app/build/CMakeFiles/polynest_auditor.dir/progress.make
+/app/build/CMakeFiles/polynest_auditor.dir/cmake_clean.cmake
+/app/build/CMakeFiles/polynest_auditor.dir/compiler_depend.make
+/app/build/CMakeFiles/polynest_auditor.dir/DependInfo.cmake
+/app/build/CMakeFiles/polynest_auditor.dir/link.d
+/app/build/CMakeFiles/polynest_auditor.dir/build.make
+/app/build/CMakeFiles/cmake.check_cache
+/app/build/CMakeFiles/Makefile.cmake
+/app/build/CMakeFiles/progress.marks
+/app/build/CMakeFiles/CMakeConfigureLog.yaml
+/app/build/CMakeFiles/Makefile2
+/app/build/cmake_install.cmake
+/app/build/CMakeCache.txt
+/app/build/polynest_auditor
+/app/src/geometry.hpp
+/app/src/main.cpp
+/app/src/geometry.cpp
+/app/tests/test_outputs.py
+/app/CMakeLists.txt
+/app/schemas/audit_report.schema.json
+/app/docs/floorplan_spec.md
+root@d9893cb81821:/app#

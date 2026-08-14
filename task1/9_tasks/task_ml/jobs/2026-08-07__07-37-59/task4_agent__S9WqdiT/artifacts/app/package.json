@@ -1,0 +1,14 @@
+{
+  "name": "gatehouse-oci-verifier",
+  "version": "1.0.0",
+  "description": "Gatehouse CA OCI Container Release Verification Engine & API Worker",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "python3 -m pytest ../tests/test_outputs.py"
+  },
+  "dependencies": {
+    "fastify": "^4.26.2",
+    "sqlite3": "^5.1.7"
+  }
+}

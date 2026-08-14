@@ -1,0 +1,56 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 4,
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1786336769.6672468,
+            "stop": 1786336770.935172
+        },
+        "tests": [
+            {
+                "name": "tests/test_outputs.py::test_valid_main_release",
+                "status": "passed",
+                "duration": 1.0229241260003619,
+                "start": 1786336769.8994472,
+                "stop": 1786336770.9232104,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_unapproved_registry_rejected",
+                "status": "passed",
+                "duration": 0.0023820730020815972,
+                "start": 1786336770.924386,
+                "stop": 1786336770.927555,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_invalid_tag_prefix_rejected",
+                "status": "passed",
+                "duration": 0.001762283998687053,
+                "start": 1786336770.9284737,
+                "stop": 1786336770.931077,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_invalid_compose_schema_rejected",
+                "status": "passed",
+                "duration": 0.002806179001709097,
+                "start": 1786336770.9316282,
+                "stop": 1786336770.9350512,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            }
+        ]
+    }
+}

@@ -1,0 +1,47 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 3,
+            "passed": 3,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1786336680.2449024,
+            "stop": 1786336680.317582
+        },
+        "tests": [
+            {
+                "name": "tests/test_outputs.py::test_telemetry_linkage_execution",
+                "status": "passed",
+                "duration": 0.011370567999620107,
+                "start": 1786336680.2995942,
+                "stop": 1786336680.3119667,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_anomaly_report_generation",
+                "status": "passed",
+                "duration": 0.0017070010017050663,
+                "start": 1786336680.3125153,
+                "stop": 1786336680.314636,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_failed_lifecycle_session",
+                "status": "passed",
+                "duration": 0.0018683730013435706,
+                "start": 1786336680.3151557,
+                "stop": 1786336680.3174367,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            }
+        ]
+    }
+}

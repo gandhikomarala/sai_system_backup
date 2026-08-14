@@ -1,0 +1,10 @@
+{
+  "analysis": "Docs and schema seen. Now the crucial part: the pytest test suite defines exact expectations.",
+  "plan": "Cat the test file.",
+  "commands": [
+    {
+      "keystrokes": "cat -n /app/tests/test_outputs.py\n",
+      "duration": 0.2
+    }
+  ]
+}

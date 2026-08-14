@@ -1,0 +1,10 @@
+{
+  "analysis": "Docs and schema seen. Now the test file is key.",
+  "plan": "Cat tests/test_outputs.py.",
+  "commands": [
+    {
+      "keystrokes": "cat /app/tests/test_outputs.py\n",
+      "duration": 0.2
+    }
+  ]
+}
